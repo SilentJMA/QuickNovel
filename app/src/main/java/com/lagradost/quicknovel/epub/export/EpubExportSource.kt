@@ -11,6 +11,7 @@ data class EpubExportSource(
     val chaptersDir: File,
     val coverFile: File?,
     val offset: Int,
+    val knownChapterCount: Int? = null,
 )
 
 data class EpubChapterRef(val index: Int, val title: String, val bodyHtml: String)

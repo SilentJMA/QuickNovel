@@ -60,6 +60,26 @@ class EpubArchiveValidatorTest {
     }
 
     @Test
+    fun spineDocumentMustBeWellFormed() {
+        val entries = entries().apply {
+            this["OEBPS/chapter0.html"] =
+                "<html xmlns=\"http://www.w3.org/1999/xhtml\">\u0001</html>".toByteArray()
+        }
+
+        assertSingleViolation(validate(write(entries)), "not well-formed XML")
+    }
+
+    @Test
+    fun spineMustHoldAtLeastOneItemref() {
+        val packageDocument = conformantPackage.replace(
+            "    <itemref idref=\"chapter0\"/>\n",
+            "",
+        )
+
+        assertSingleViolation(validate(write(entries(packageDocument = packageDocument))), "no itemref")
+    }
+
+    @Test
     fun packageMustDeclareVersionTwo() {
         val packageDocument = conformantPackage.replace("version=\"2.0\"", "version=\"3.0\"")
 

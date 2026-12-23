@@ -115,7 +115,7 @@ private class EpubArchive(private val archive: ZipFile) {
 
         checkMetadata(packageElement, metadata, violations)
         checkManifestHrefs(packagePath, items, violations)
-        checkSpine(spine, items, violations)
+        checkSpine(packagePath, spine, items, violations)
         checkNcx(spine, items, violations)
         checkCover(metadata, items, violations)
     }
@@ -149,24 +149,32 @@ private class EpubArchive(private val archive: ZipFile) {
             val href = item.getAttribute("href")
             val reference = href.substringBefore('#')
             if (reference.isBlank()) continue
-            val path = when {
-                reference.startsWith('/') -> reference.substring(1)
-                base.isEmpty() -> reference
-                else -> "$base/$reference"
-            }
+            val path = resolveEntryPath(base, reference)
             if (path !in paths) {
                 violations += "the manifest href '$href' is not in the archive"
             }
         }
     }
 
-    private fun checkSpine(spine: Element?, items: List<Element>, violations: MutableList<String>) {
+    private fun checkSpine(
+        packagePath: String,
+        spine: Element?,
+        items: List<Element>,
+        violations: MutableList<String>,
+    ) {
         if (spine == null) {
             violations += "the package document declares no spine"
             return
         }
+        val itemrefs = children(spine, "itemref")
+        if (itemrefs.isEmpty()) {
+            violations += "the spine declares no itemref"
+            return
+        }
         val itemsById = items.associateBy { it.getAttribute("id") }
-        for (itemref in children(spine, "itemref")) {
+        val base = packagePath.substringBeforeLast('/', "")
+        var resolvedXhtml = 0
+        for (itemref in itemrefs) {
             val idref = itemref.getAttribute("idref")
             if (idref.isBlank()) continue
             val item = itemsById[idref]
@@ -174,8 +182,35 @@ private class EpubArchive(private val archive: ZipFile) {
                 violations += "the spine itemref '$idref' is not declared in the manifest"
             } else if (item.getAttribute("media-type") != XHTML_MEDIA_TYPE) {
                 violations += "the spine itemref '$idref' is not an XHTML document"
+            } else {
+                resolvedXhtml++
+                checkSpineDocument(base, item.getAttribute("href"), violations)
             }
         }
+        val xhtmlItems = items.count { it.getAttribute("media-type") == XHTML_MEDIA_TYPE }
+        if (resolvedXhtml == itemrefs.size && itemrefs.size > xhtmlItems) {
+            violations += "the spine holds ${itemrefs.size} itemrefs but the manifest declares only $xhtmlItems XHTML document(s)"
+        }
+    }
+
+    private fun checkSpineDocument(base: String, href: String, violations: MutableList<String>) {
+        val reference = href.substringBefore('#')
+        if (reference.isBlank()) return
+        val path = resolveEntryPath(base, reference)
+        val entry = entry(path)
+        if (entry == null) {
+            violations += "the spine document '$href' is not in the archive"
+            return
+        }
+        if (parse(entry) == null) {
+            violations += "the spine document '$href' is not well-formed XML"
+        }
+    }
+
+    private fun resolveEntryPath(base: String, reference: String): String = when {
+        reference.startsWith('/') -> reference.substring(1)
+        base.isEmpty() -> reference
+        else -> "$base/$reference"
     }
 
     private fun checkNcx(spine: Element?, items: List<Element>, violations: MutableList<String>) {

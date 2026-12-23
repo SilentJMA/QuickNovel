@@ -179,7 +179,7 @@ class EpubStructureTest {
     }
 
     @Test
-    fun corruptCompilationFailsAndLeavesTheDestinationUntouched() {
+    fun validationFailureIsReportedBeforeTheDestinationIsOpened() {
         val destination = File(folder.newFolder("corrupt"), "book.epub").apply {
             writeBytes("keep me".toByteArray())
         }
@@ -196,10 +196,48 @@ class EpubStructureTest {
         )
 
         assertFailed(result)
-        assertTrue((result as EpubExportResult.Failed).reason.contains("not a readable zip container"))
-        assertFalse(opened)
+        val failure = result as EpubExportResult.Failed
+        assertTrue(failure.reason.contains("not a readable zip container"))
+        assertEquals(EpubExportFailure.ArchiveInvalid, failure.cause)
+        assertFalse("the destination is never opened for an invalid archive", opened)
         assertEquals("keep me", destination.readText())
         assertEquals(emptyList<String>(), fixture.cacheEntries())
+    }
+
+    @Test
+    fun knownChapterCountDrivesTheReportedTotal() {
+        repeat(5) { index -> fixture.chapter(index, "Chapter $index") }
+        val destination = File(folder.newFolder("known-total"), "book.epub")
+
+        val result = exportSelection(
+            cacheDir = fixture.cacheDir,
+            source = fixture.source(knownChapterCount = 500),
+            fileName = destination.name,
+            openDestination = { destination.outputStream() },
+        )
+
+        assertEquals(EpubExportResult.Saved("book.epub", writtenChapters = 5, totalChapters = 500), result)
+    }
+
+    @Test
+    fun coverThatIsNotAnImageIsNotEmbedded() {
+        val destination = File(folder.newFolder("text-cover"), "book.epub")
+        val cover = File(fixture.bookDir, "poster.jpg").apply {
+            writeBytes("<html><body>Not found</body></html>".toByteArray())
+        }
+
+        val result = exportSelection(
+            cacheDir = fixture.cacheDir,
+            source = threeChapters().copy(coverFile = cover),
+            fileName = destination.name,
+            openDestination = { destination.outputStream() },
+        )
+
+        assertTrue(result is EpubExportResult.Saved)
+        assertTrue(validateEpubArchive(destination).isEmpty())
+        val packageDocument = packageDocumentOf(destination)
+        assertTrue(packageDocument.opfElements("meta").none { it.getAttribute("name") == "cover" })
+        assertTrue(packageDocument.manifestItems().none { it.getAttribute("id") == COVER_ID })
     }
 
     @Test

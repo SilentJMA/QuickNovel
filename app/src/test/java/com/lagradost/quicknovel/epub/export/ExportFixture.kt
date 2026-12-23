@@ -22,7 +22,11 @@ internal class ExportFixture(root: File) {
 
     fun cover(): File = File(bookDir, "poster.jpg").apply { writeBytes(coverBytes) }
 
-    fun source(offset: Int = 0, coverFile: File? = null): EpubExportSource = EpubExportSource(
+    fun source(
+        offset: Int = 0,
+        coverFile: File? = null,
+        knownChapterCount: Int? = null,
+    ): EpubExportSource = EpubExportSource(
         bookId = FIXTURE_BOOK_ID,
         apiName = FIXTURE_API,
         title = FIXTURE_TITLE,
@@ -31,6 +35,7 @@ internal class ExportFixture(root: File) {
         chaptersDir = bookDir,
         coverFile = coverFile,
         offset = offset,
+        knownChapterCount = knownChapterCount,
     )
 
     fun cacheEntries(): List<String> = cacheDir.listFiles().orEmpty().map { it.name }

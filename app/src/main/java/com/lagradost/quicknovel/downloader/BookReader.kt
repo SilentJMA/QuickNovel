@@ -2,6 +2,7 @@ package com.lagradost.quicknovel.downloader
 
 import android.app.Activity
 import android.content.Intent
+import android.net.Uri
 import androidx.core.net.toUri
 import com.anggrayudi.storage.extension.closeStreamQuietly
 import com.fasterxml.jackson.annotation.JsonProperty
@@ -9,6 +10,7 @@ import com.lagradost.cloudstream4.AppSettings
 import com.lagradost.quicknovel.BaseApplication.Companion.getKey
 import com.lagradost.quicknovel.BaseApplication.Companion.setKey
 import com.lagradost.quicknovel.BookDownloader2.openEpub
+import com.lagradost.quicknovel.BookDownloader2.openEpubExternally
 import com.lagradost.quicknovel.BookDownloader2Helper
 import com.lagradost.quicknovel.BookDownloader2Helper.IMPORT_SOURCE
 import com.lagradost.quicknovel.BookDownloader2Helper.IMPORT_SOURCE_PDF
@@ -22,6 +24,7 @@ import com.lagradost.quicknovel.DOWNLOAD_OFFSET
 import com.lagradost.quicknovel.EPUB_EXPECTED_CONTENT
 import com.lagradost.quicknovel.ErrorLoadingException
 import com.lagradost.quicknovel.FileHelper
+import com.lagradost.quicknovel.HISTORY_FOLDER
 import com.lagradost.quicknovel.QuickStreamData
 import com.lagradost.quicknovel.QuickStreamMetaData
 import com.lagradost.quicknovel.R
@@ -30,6 +33,7 @@ import com.lagradost.quicknovel.downloader.BookState.updateState
 import com.lagradost.quicknovel.mvvm.logError
 import com.lagradost.quicknovel.ui.common.ImmutableSearchResponse
 import com.lagradost.quicknovel.util.Apis.Companion.getApiFromName
+import com.lagradost.quicknovel.util.ResultCached
 import com.lagradost.quicknovel.util.cmap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.withLock
@@ -53,6 +57,19 @@ import kotlin.contracts.contract
 private data class FileChapter(
     val title: String,
     val content: Element,
+)
+
+/**
+ * One chapter of a book opened from the chapter files stored for it.
+ *
+ * [index] is the provider chapter index, so the offset the download began at is already applied and
+ * the same chapter keeps the same index in the online view. [stored] reports whether the text of
+ * that chapter is on disk right now; a chapter that is not stored is listed, never fetched.
+ */
+data class StoredChapter(
+    val index: Int,
+    val title: String,
+    val stored: Boolean,
 )
 
 /**
@@ -214,7 +231,128 @@ object BookReader {
         ImmutableSearchResponse.addToHistory(response = response)
     }
 
-    @OptIn(ExperimentalContracts::class)
+    /**
+     * Lists the chapter files [directory] holds for a book whose download began at chapter [offset].
+     *
+     * The result is in the book's own reading order: the first entry is chapter [offset] and the
+     * last one is the highest chapter that is stored. A file that is missing keeps its place with
+     * `stored = false` rather than closing the gap, so callers can tell a chapter that is empty
+     * from one that is simply not there. The first line of a chapter file is its title.
+     */
+    fun storedChapters(directory: File, offset: Int): List<StoredChapter> {
+        val files = directory.listFiles()?.mapNotNull { file ->
+            if (!file.isFile) return@mapNotNull null
+            val name = file.nameWithoutExtension
+            /** A name like "007" parses to the same chapter as "7", so skip it */
+            if (name.startsWith("0") && name != "0") return@mapNotNull null
+            val index = name.toIntOrNull() ?: return@mapNotNull null
+            if (index < offset) return@mapNotNull null
+            index to file
+        } ?: return emptyList()
+
+        if (files.isEmpty()) return emptyList()
+
+        val byIndex = files.toMap()
+        val last = files.maxOf { (index, _) -> index }
+        return (offset..last).map { index ->
+            val file = byIndex[index]
+            StoredChapter(
+                index = index,
+                title = file?.chapterTitle().orEmpty(),
+                stored = file != null,
+            )
+        }
+    }
+
+    private fun File.chapterTitle(): String? = try {
+        bufferedReader().use { reader -> reader.readLine() }
+    } catch (_: Throwable) {
+        null
+    }
+
+    /**
+     * Opens [response] in the built-in reader from the chapter files already stored for it, one
+     * stored file per chapter.
+     *
+     * Nothing is merged into an EPUB, regenerated or cached on this path, and no chapter is fetched:
+     * every chapter carries no source url, so a chapter whose file is missing stays unavailable
+     * instead of being downloaded to fill the gap. Positions are the provider's chapter indices,
+     * offset by the chapter the download began at, matching the online view and the stored files.
+     *
+     * Returns false, having done nothing, when the book has no stored chapter file or its stream
+     * could not be written; the caller then keeps the merged EPUB path.
+     */
+    suspend fun openStoredChapters(response: ImmutableSearchResponse): Boolean =
+        withContext(Dispatchers.IO) {
+            try {
+                val activity = activity ?: return@withContext false
+                if (response.isImported) return@withContext false
+                val id = response.id ?: return@withContext false
+
+                val files = BookHandle.from(context = activity, response = response, id = id).files
+                val offset = getKey<Int>(DOWNLOAD_OFFSET, id.toString()) ?: 0
+                val chapters = storedChapters(files.directoryFile(), offset)
+                if (chapters.none { chapter -> chapter.stored }) return@withContext false
+
+                val data = QuickStreamData(
+                    QuickStreamMetaData(
+                        response.author,
+                        response.name,
+                        response.apiName,
+                    ),
+                    null,
+                    chapters.map { chapter ->
+                        ChapterData(name = chapter.title, url = "")
+                    }.toMutableList()
+                )
+
+                val uri = activity.createQuickStream(data) ?: return@withContext false
+                val myIntent = Intent(activity, ReadActivity2::class.java)
+                myIntent.setDataAndType(uri, "quickstream")
+                activity.startActivity(myIntent)
+                ImmutableSearchResponse.addToHistory(response = response)
+                true
+            } catch (t: Throwable) {
+                logError(t)
+                false
+            }
+        }
+
+    /**
+     * Hands the book with [bookId] off as one merged EPUB, writing it first when the stored chapters
+     * changed since the last write, and always passes it to another app rather than to the built-in
+     * EPUB view. The stored chapter files are left untouched.
+     *
+     * The record the book was opened with is read back from history, so a caller holding only the id
+     * of the open book can hand it off without rebuilding a response. A book whose stored chapters
+     * do not form a run has nothing to merge, and reports that instead of an empty file.
+     */
+    suspend fun exportEpub(bookId: Int, generating: () -> Unit = {}) = withContext(Dispatchers.IO) {
+        val activity = activity ?: return@withContext
+        val cached = getKey<ResultCached>(HISTORY_FOLDER, bookId.toString())
+        if (cached == null) {
+            showToast(R.string.error_loading_novel)
+            return@withContext
+        }
+        try {
+            val uri = mergedEpubUri(
+                activity = activity,
+                response = ImmutableSearchResponse.from(cached),
+                allowCache = true,
+                generating = generating
+            )
+            openEpubExternally(activity = activity, uri = uri)
+        } catch (t: Throwable) {
+            logError(t)
+            /** The merge has nothing to write while the stored chapters do not form a run */
+            if (t is IllegalStateException) {
+                showToast(R.string.chapter_not_downloaded)
+            } else {
+                showToast(R.string.error_loading_novel)
+            }
+        }
+    }
+
     @Throws
     private suspend fun readEpub(
         activity: Activity,
@@ -222,6 +360,27 @@ object BookReader {
         allowCache: Boolean,
         generating: () -> Unit = {},
     ) {
+        val uri = mergedEpubUri(
+            activity = activity,
+            response = response,
+            allowCache = allowCache,
+            generating = generating
+        )
+        openEpub(activity, uri)
+    }
+
+    /**
+     * Writes the merged EPUB for [response] and returns its uri, reusing the file already written
+     * when the stored chapters have not changed since.
+     */
+    @OptIn(ExperimentalContracts::class)
+    @Throws
+    private suspend fun mergedEpubUri(
+        activity: Activity,
+        response: ImmutableSearchResponse,
+        allowCache: Boolean,
+        generating: () -> Unit = {},
+    ): Uri {
         contract {
             callsInPlace(generating, InvocationKind.AT_MOST_ONCE)
         }
@@ -237,13 +396,12 @@ object BookReader {
 
         if (!allowCache) {
             generating.invoke()
-            generateAndReadEpub(
+            return generateEpub(
                 activity = activity,
                 response = response,
                 options = options,
                 handle = handle
             )
-            return
         }
 
         val file = FileHelper.epub.openFile(activity, response.name, false)
@@ -270,24 +428,23 @@ object BookReader {
             || (internalEpub.exists() && internalEpub.length() != currentLength)
         ) {
             generating.invoke()
-            generateAndReadEpub(
+            return generateEpub(
                 activity = activity,
                 response = response,
                 options = options,
                 handle = handle
             )
-        } else {
-            openEpub(activity, uri)
         }
+        return uri
     }
 
     @Throws
-    private suspend fun generateAndReadEpub(
+    private suspend fun generateEpub(
         activity: Activity,
         response: ImmutableSearchResponse,
         options: GenerationOptions,
         handle: BookHandle,
-    ) = withContext(Dispatchers.IO) {
+    ): Uri = withContext(Dispatchers.IO) {
         val file = FileHelper.epub.createFile(activity, response.name)
             ?: throw ErrorLoadingException("Unable to create file")
         val writeStream = file.openOutputStream(append = false)
@@ -325,7 +482,7 @@ object BookReader {
                 chapters = ImmutableSearchResponse.epubSize(handle.id)
             )
         )
-        openEpub(activity = activity, uri = file.uri)
+        file.uri
     }
 
     private const val QN_ID = "QuickNovel-id"

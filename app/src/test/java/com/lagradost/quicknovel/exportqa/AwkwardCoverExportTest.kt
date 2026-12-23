@@ -34,18 +34,33 @@ class AwkwardCoverExportTest {
     }
 
     @Test
-    fun coverFileThatIsNotAnImageNeverReachesTheDestination() {
+    fun coverFileThatIsNotAnImageIsDroppedAndTheBookStillSaves() {
         val book = BookOnDisk(folder.newFolder("text-cover"))
         book.chapter(0, "Arrival")
-        val cover = book.cover("poster.txt", "this file is not an image".toByteArray(Charsets.UTF_8))
+        book.chapter(1, "The Long Stair")
+        val cover = book.cover("poster.jpg", "this file is not an image".toByteArray(Charsets.UTF_8))
+        val coverDigest = sha256(cover)
 
         val result = book.export(book.source(cover = cover))
 
-        assertTrue("the export fails instead of saving a broken cover: $result", result is EpubExportResult.Failed)
-        val reason = (result as EpubExportResult.Failed).reason
-        assertTrue("the failure names the archive as invalid: $reason", reason.contains("not a valid EPUB"))
-        assertTrue("the failure names the cover as the defect: $reason", reason.contains("cover"))
-        assertFalse("no destination file is created", book.savedFile.exists())
+        assertEquals(EpubExportResult.Saved("qa-export.epub", 2, 2), result)
+        assertEquals("the dropped cover file is left byte-identical", coverDigest, sha256(cover))
+        EpubArchive(book.savedFile).use { archive ->
+            assertEquals(emptyList<String>(), validateEpubArchive(book.savedFile))
+            assertNull("no cover meta is declared", archive.coverMetaId())
+            assertFalse(
+                "the manifest holds no cover item",
+                archive.manifestItems().any { it.getAttribute("id") == "cover-image" },
+            )
+            assertFalse(
+                "the manifest holds no image item at all",
+                archive.manifestItems().any { it.getAttribute("media-type").startsWith("image/") },
+            )
+            val epub = archive.readBook()
+            assertEquals(listOf("Arrival", "The Long Stair"), epub.tableOfContents.tocReferences.map { it.title })
+            assertEquals(2, epub.spine.spineReferences.size)
+            assertNull("the reader recovers no cover image", epub.coverImage)
+        }
     }
 
     @Test

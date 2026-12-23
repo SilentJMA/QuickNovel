@@ -1,6 +1,8 @@
 package com.lagradost.quicknovel.ui.settings
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.widget.Toast
@@ -43,6 +45,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
+import androidx.core.content.ContextCompat
 import com.lagradost.cloudstream4.compose.BlackButton
 import com.lagradost.cloudstream4.compose.WhiteButton
 import com.lagradost.cloudstream4.compose.circle
@@ -64,6 +67,7 @@ import com.lagradost.quicknovel.update.GithubScreen
 import com.lagradost.quicknovel.R
 import com.lagradost.quicknovel.downloader.BookLimiter
 import com.lagradost.quicknovel.mvvm.logError
+import com.lagradost.quicknovel.network.CloudflareSettings
 import com.lagradost.quicknovel.ui.txt
 import com.lagradost.quicknovel.util.Apis.Companion.apis
 import com.lagradost.quicknovel.util.AppUtils.openInBrowser
@@ -156,6 +160,24 @@ object SettingScreen : SearchableSettings {
             getFilePreference(FileHelper.backup, store, stringResource(R.string.backup_location))
         val downloads =
             getFilePreference(FileHelper.epub, store, stringResource(R.string.download_path_pref))
+
+        // Android 17 gates app access to local network addresses behind a runtime permission, and
+        // FlareSolverr is usually configured with a LAN address.
+        val requestLocalNetwork =
+            rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
+        val localNetworkMissing = Build.VERSION.SDK_INT >= 37 &&
+                settings.cloudflare.enabled.get() &&
+                ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.ACCESS_LOCAL_NETWORK
+                ) != PackageManager.PERMISSION_GRANTED
+
+        LaunchedEffect(localNetworkMissing) {
+            if (localNetworkMissing) {
+                requestLocalNetwork.launch(Manifest.permission.ACCESS_LOCAL_NETWORK)
+            }
+        }
 
         val restoreFileSelector =
             rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -390,6 +412,51 @@ object SettingScreen : SearchableSettings {
                             return@SliderPreference true
                         }
                     )
+                )
+            ),
+            Preference.PreferenceGroup(
+                title = stringResource(R.string.cloudflare_settings),
+                preferenceItems = persistentListOf(
+                    Preference.PreferenceItem.SwitchPreference(
+                        icon = painterResource(R.drawable.ic_baseline_cloud_24),
+                        title = stringResource(R.string.cloudflare_enabled),
+                        subtitle = stringResource(R.string.cloudflare_enabled_desc),
+                        preference = settings.cloudflare.enabled,
+                        onValueChanged = { enabled ->
+                            if (enabled && Build.VERSION.SDK_INT >= 37) {
+                                requestLocalNetwork.launch(Manifest.permission.ACCESS_LOCAL_NETWORK)
+                            }
+                            true
+                        },
+                    ),
+                    Preference.PreferenceItem.EditTextPreference(
+                        preference = settings.cloudflare.url,
+                        title = stringResource(R.string.flare_solverr_url),
+                    ),
+                    Preference.PreferenceItem.SliderPreference(
+                        preference = settings.cloudflare.timeoutSeconds,
+                        title = stringResource(R.string.flare_solverr_timeout),
+                        subtitle = stringResource(R.string.flare_solverr_timeout_desc),
+                        icon = painterResource(R.drawable.ic_baseline_tune_24),
+                        valueRange = 0..CloudflareSettings.MAX_TIMEOUT_SECONDS,
+                    ),
+                    Preference.PreferenceItem.EditTextPreference(
+                        preference = settings.cloudflare.sessionName,
+                        title = stringResource(R.string.flare_solverr_session_name),
+                    ),
+                    Preference.PreferenceItem.SliderPreference(
+                        preference = settings.cloudflare.sessionTtlMinutes,
+                        title = stringResource(R.string.flare_solverr_session_ttl),
+                        subtitle = stringResource(R.string.flare_solverr_session_ttl_desc),
+                        icon = painterResource(R.drawable.ic_baseline_autorenew_24),
+                        valueRange = 0..CloudflareSettings.MAX_SESSION_TTL_MINUTES,
+                    ),
+                    Preference.PreferenceItem.SwitchPreference(
+                        icon = painterResource(R.drawable.ic_baseline_public_24),
+                        title = stringResource(R.string.flare_solverr_response_fallback),
+                        subtitle = stringResource(R.string.flare_solverr_response_fallback_desc),
+                        preference = settings.cloudflare.responseFallback,
+                    ),
                 )
             ),
             Preference.PreferenceGroup(

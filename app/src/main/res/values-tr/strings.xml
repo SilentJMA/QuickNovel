@@ -234,4 +234,13 @@
     <string name="chapter_mark_unread">Okunmadı olarak işaretle</string>
     <string name="chapter_open_external">Başka bir uygulamada aç</string>
     <string name="chapter_untitled">Bölüm %1$d</string>
+    <string name="export_epub">EPUB olarak dışa aktar</string>
+    <string name="export_epub_working">EPUB dışa aktarılıyor…</string>
+    <string name="export_epub_saved">%1$s olarak kaydedildi (%2$d bölüm)</string>
+    <string name="export_epub_partial">%1$s olarak kaydedildi (%2$d / %3$d bölüm)</string>
+    <string name="export_epub_nothing">Bu kitapta dışa aktarılacak indirilmiş bölüm yok</string>
+        <string name="export_epub_failed_archive">EPUB oluşturulamadı: kitap verileri eksik</string>
+    <string name="export_epub_failed_destination">Seçilen konum açılamadı</string>
+    <string name="export_epub_failed_write">Seçilen konuma yazılamadı</string>
+<string name="export_epub_failed">EPUB oluşturulamadı</string>
 </resources>

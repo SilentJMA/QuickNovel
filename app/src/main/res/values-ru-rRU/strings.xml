@@ -319,4 +319,13 @@
     <string name="chapter_mark_unread">Отметить как непрочитанное</string>
     <string name="chapter_open_external">Открыть в другом приложении</string>
     <string name="chapter_untitled">Глава %1$d</string>
+    <string name="export_epub">Экспорт EPUB</string>
+    <string name="export_epub_working">Экспорт EPUB…</string>
+    <string name="export_epub_saved">Сохранено как %1$s (%2$d глав)</string>
+    <string name="export_epub_partial">Сохранено как %1$s (%2$d из %3$d глав)</string>
+    <string name="export_epub_nothing">В этой книге нет загруженных глав для экспорта</string>
+        <string name="export_epub_failed_archive">Не удалось собрать EPUB: данные книги неполные</string>
+    <string name="export_epub_failed_destination">Не удалось открыть выбранное место</string>
+    <string name="export_epub_failed_write">Не удалось записать в выбранное место</string>
+<string name="export_epub_failed">Не удалось создать EPUB</string>
 </resources>

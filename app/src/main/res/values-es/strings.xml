@@ -323,4 +323,13 @@
     <string name="chapter_mark_unread">Marcar como no leído</string>
     <string name="chapter_open_external">Abrir en otra aplicación</string>
     <string name="chapter_untitled">Capítulo %1$d</string>
+    <string name="export_epub">Exportar EPUB</string>
+    <string name="export_epub_working">Exportando EPUB…</string>
+    <string name="export_epub_saved">Guardado como %1$s (%2$d capítulos)</string>
+    <string name="export_epub_partial">Guardado como %1$s (%2$d de %3$d capítulos)</string>
+    <string name="export_epub_nothing">Este libro no tiene capítulos descargados para exportar</string>
+        <string name="export_epub_failed_archive">No se pudo crear el EPUB: faltan datos del libro</string>
+    <string name="export_epub_failed_destination">No se pudo abrir la ubicación elegida</string>
+    <string name="export_epub_failed_write">No se pudo escribir en la ubicación elegida</string>
+<string name="export_epub_failed">No se pudo crear el EPUB</string>
 </resources>

@@ -70,6 +70,7 @@ import com.lagradost.quicknovel.ui.common.SearchResponseOperation
 import com.lagradost.quicknovel.ui.common.downloadOutline
 import com.lagradost.quicknovel.ui.common.html
 import com.lagradost.quicknovel.ui.common.loading
+import com.lagradost.quicknovel.ui.export.EpubExportAction
 import com.lagradost.quicknovel.ui.result.ResultPageAction
 import com.lagradost.quicknovel.ui.result.ResultScreen
 import com.lagradost.quicknovel.ui.result.ResultScreen.IconTextButton
@@ -497,6 +498,11 @@ object MainActivityScreen {
                         ),
                     )
                 }
+
+                EpubExportAction(
+                    modifier = modifier,
+                    response = response,
+                )
             }
         }
     }

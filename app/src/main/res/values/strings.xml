@@ -344,4 +344,10 @@
     <string name="apk_installer_package_installer">PackageInstaller</string>
     <string name="spoilers">Spoilers</string>
     <string name="max_concurrent_downloads">Max parallel downloads</string>
+    <string name="export_epub">Export EPUB</string>
+    <string name="export_epub_working">Exporting EPUB…</string>
+    <string name="export_epub_saved">Saved as %1$s</string>
+    <string name="export_epub_partial">Saved as %1$s (%2$d of %3$d chapters)</string>
+    <string name="export_epub_nothing">This book has no downloaded chapters to export</string>
+    <string name="export_epub_failed">The EPUB could not be created</string>
 </resources>

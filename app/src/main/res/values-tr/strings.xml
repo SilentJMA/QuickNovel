@@ -209,4 +209,10 @@
     <string name="download_path_key">download_path_key</string>
     <string name="download_path_pref">İndirme yolu</string>
     <string name="bionic_reading">Biyonik Okuma</string>
+    <string name="export_epub">EPUB olarak dışa aktar</string>
+    <string name="export_epub_working">EPUB dışa aktarılıyor…</string>
+    <string name="export_epub_saved">%1$s olarak kaydedildi</string>
+    <string name="export_epub_partial">%1$s olarak kaydedildi (%2$d / %3$d bölüm)</string>
+    <string name="export_epub_nothing">Bu kitapta dışa aktarılacak indirilmiş bölüm yok</string>
+    <string name="export_epub_failed">EPUB oluşturulamadı</string>
 </resources>

@@ -346,8 +346,11 @@
     <string name="max_concurrent_downloads">Max parallel downloads</string>
     <string name="export_epub">Export EPUB</string>
     <string name="export_epub_working">Exporting EPUB…</string>
-    <string name="export_epub_saved">Saved as %1$s</string>
+    <string name="export_epub_saved">Saved as %1$s (%2$d chapters)</string>
     <string name="export_epub_partial">Saved as %1$s (%2$d of %3$d chapters)</string>
     <string name="export_epub_nothing">This book has no downloaded chapters to export</string>
-    <string name="export_epub_failed">The EPUB could not be created</string>
+        <string name="export_epub_failed_archive">The EPUB could not be built: the book data is incomplete</string>
+    <string name="export_epub_failed_destination">The chosen location could not be opened</string>
+    <string name="export_epub_failed_write">The chosen location could not be written</string>
+<string name="export_epub_failed">The EPUB could not be created</string>
 </resources>

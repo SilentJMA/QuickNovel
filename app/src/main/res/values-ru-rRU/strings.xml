@@ -296,8 +296,11 @@
     <string name="unable_to_inflate">Не удаётся создать интерфейс корректно — КРИТИЧЕСКАЯ ОШИБКА, срочно сообщите %s</string>
     <string name="export_epub">Экспорт EPUB</string>
     <string name="export_epub_working">Экспорт EPUB…</string>
-    <string name="export_epub_saved">Сохранено как %1$s</string>
+    <string name="export_epub_saved">Сохранено как %1$s (%2$d глав)</string>
     <string name="export_epub_partial">Сохранено как %1$s (%2$d из %3$d глав)</string>
     <string name="export_epub_nothing">В этой книге нет загруженных глав для экспорта</string>
-    <string name="export_epub_failed">Не удалось создать EPUB</string>
+        <string name="export_epub_failed_archive">Не удалось собрать EPUB: данные книги неполные</string>
+    <string name="export_epub_failed_destination">Не удалось открыть выбранное место</string>
+    <string name="export_epub_failed_write">Не удалось записать в выбранное место</string>
+<string name="export_epub_failed">Не удалось создать EPUB</string>
 </resources>

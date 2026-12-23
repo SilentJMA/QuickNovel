@@ -7,6 +7,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.lagradost.quicknovel.R
+import com.lagradost.quicknovel.epub.export.EpubExportFailure
 import com.lagradost.quicknovel.epub.export.EpubExportResult
 
 @Composable
@@ -37,10 +38,17 @@ private fun reportMessage(result: EpubExportResult): String = when (result) {
             result.totalChapters,
         )
     } else {
-        stringResource(R.string.export_epub_saved, result.fileName)
+        stringResource(R.string.export_epub_saved, result.fileName, result.writtenChapters)
     }
 
-    is EpubExportResult.Failed -> stringResource(R.string.export_epub_failed)
+    is EpubExportResult.Failed -> stringResource(
+        when (result.cause) {
+            EpubExportFailure.ArchiveInvalid -> R.string.export_epub_failed_archive
+            EpubExportFailure.DestinationUnavailable -> R.string.export_epub_failed_destination
+            EpubExportFailure.WriteFailed -> R.string.export_epub_failed_write
+            EpubExportFailure.Unknown -> R.string.export_epub_failed
+        }
+    )
 
     EpubExportResult.NothingToExport -> stringResource(R.string.export_epub_nothing)
 }

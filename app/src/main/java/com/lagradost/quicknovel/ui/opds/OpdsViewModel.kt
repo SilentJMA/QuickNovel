@@ -17,6 +17,7 @@ import com.lagradost.quicknovel.downloader.BookDownloader
 import com.lagradost.quicknovel.opds.OpdsAcquisition
 import com.lagradost.quicknovel.opds.OpdsEntry
 import com.lagradost.quicknovel.opds.OpdsFeed
+import com.lagradost.quicknovel.opds.OpdsLibrary
 import com.lagradost.quicknovel.providers.OpdsProvider
 import com.lagradost.quicknovel.ui.common.ImmutableSearchResponse
 import com.lagradost.quicknovel.util.Apis
@@ -234,8 +235,12 @@ class OpdsViewModel(private val api: OpdsProvider?) : ViewModel(),
     private fun download(choice: OpdsChoice) {
         updateState { copy(choices = null) }
         val provider = api ?: return
+        // The entry is kept with the book, so opening it from the library does not have to
+        // find the feed again — many catalogs point their ids at plain pages, not feeds.
+        val siblings = pages.lastOrNull()?.entries.orEmpty()
         viewModelScope.launch {
             try {
+                withContext(Dispatchers.IO) { OpdsLibrary.save(choice.entry, siblings) }
                 val epub = provider.toEpubResponse(
                     choice.entry.copy(
                         title = choice.title,

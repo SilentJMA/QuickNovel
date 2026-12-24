@@ -45,6 +45,8 @@ class OpdsFragment : Fragment() {
                         )
 
                         is OpdsEffect.Failed -> showToast(effect.error.toString())
+
+                        OpdsEffect.NoSearch -> showToast(getString(R.string.opds_no_search))
                     }
                 }
 

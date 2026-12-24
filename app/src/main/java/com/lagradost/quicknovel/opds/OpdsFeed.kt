@@ -4,6 +4,7 @@ import org.jsoup.Jsoup
 import org.jsoup.nodes.Element
 import org.jsoup.parser.Parser
 import java.net.URI
+import java.net.URLEncoder
 import java.util.concurrent.ConcurrentHashMap
 
 /** A single download offered by an OPDS entry, e.g. one EPUB flavour. */
@@ -95,6 +96,26 @@ object OpdsFeedParser {
         }
         val atomUrl = urls.firstOrNull { it.attr("type").contains("atom", ignoreCase = true) }
         return (atomUrl ?: urls.firstOrNull())?.attr("template")
+    }
+
+    /**
+     * Fills [template] with [query]. Parameters the template leaves to the caller, like the
+     * optional `author` or `title` of OpenSearch, are dropped instead of being searched for.
+     * */
+    fun searchUrl(template: String, query: String): String {
+        val filled = template.replace("{searchTerms}", URLEncoder.encode(query, "UTF-8"))
+        val separator = filled.indexOf('?')
+        if (separator < 0) return filled
+
+        val parameters = filled.substring(separator + 1)
+            .split('&')
+            .filterNot { parameter -> parameter.contains('{') }
+            .joinToString("&")
+        return if (parameters.isEmpty()) {
+            filled.substring(0, separator)
+        } else {
+            filled.substring(0, separator + 1) + parameters
+        }
     }
 
     private fun remember(entry: OpdsEntry) {

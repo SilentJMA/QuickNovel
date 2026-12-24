@@ -179,6 +179,32 @@ class OpdsFeedParserTest {
     }
 
     @Test
+    fun `search url fills the query and drops optional parameters`() {
+        assertEquals(
+            "https://wolnelektury.pl/opds/search/?q=quo+vadis",
+            OpdsFeedParser.searchUrl(
+                "https://wolnelektury.pl/opds/search/?q={searchTerms}&author={author}",
+                "quo vadis",
+            )
+        )
+        assertEquals(
+            "https://www.gutenberg.org/ebooks/search.opds/?query=dickens",
+            OpdsFeedParser.searchUrl(
+                "https://www.gutenberg.org/ebooks/search.opds/?query={searchTerms}",
+                "dickens",
+            )
+        )
+    }
+
+    @Test
+    fun `search url keeps a template without a query string`() {
+        assertEquals(
+            "https://example.org/opds/search/dracula",
+            OpdsFeedParser.searchUrl("https://example.org/opds/search/dracula", "dracula")
+        )
+    }
+
+    @Test
     fun `urls that cannot be opened are dropped`() {
         assertNull(OpdsFeedParser.resolve("https://example.org/opds/", "urn:uuid:1234"))
         assertNull(OpdsFeedParser.resolve("https://example.org/opds/", "data:image/png;base64,AA=="))

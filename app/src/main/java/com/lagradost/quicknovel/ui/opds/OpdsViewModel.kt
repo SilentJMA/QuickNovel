@@ -47,6 +47,8 @@ data class OpdsState(
     val error: Throwable? = null,
     val hasMore: Boolean = false,
     val choices: PersistentList<OpdsChoice>? = null,
+    val searchOpen: Boolean = false,
+    val query: String = "",
 ) {
     val section: String? get() = trail.lastOrNull()
     val canGoUp: Boolean get() = trail.size > 1
@@ -59,11 +61,18 @@ sealed class OpdsAction {
     object Refresh : OpdsAction()
     object LoadMore : OpdsAction()
     object DismissChoices : OpdsAction()
+    object OpenSearch : OpdsAction()
+    object CloseSearch : OpdsAction()
+    data class SetQuery(val query: String) : OpdsAction()
+    object SubmitSearch : OpdsAction()
 }
 
 sealed class OpdsEffect {
     data class Downloading(val name: String) : OpdsEffect()
     data class Failed(val error: Throwable) : OpdsEffect()
+
+    /** The catalog declares no OpenSearch template, so it cannot be searched. */
+    object NoSearch : OpdsEffect()
 }
 
 class OpdsViewModel(private val api: OpdsProvider?) : ViewModel(),
@@ -104,6 +113,10 @@ class OpdsViewModel(private val api: OpdsProvider?) : ViewModel(),
             OpdsAction.Refresh -> viewModelScope.launch { reload() }
             OpdsAction.LoadMore -> viewModelScope.launch { loadMore() }
             OpdsAction.DismissChoices -> updateState { copy(choices = null) }
+            OpdsAction.OpenSearch -> updateState { copy(searchOpen = true) }
+            OpdsAction.CloseSearch -> updateState { copy(searchOpen = false) }
+            is OpdsAction.SetQuery -> updateState { copy(query = action.query) }
+            OpdsAction.SubmitSearch -> search()
         }
     }
 
@@ -144,6 +157,32 @@ class OpdsViewModel(private val api: OpdsProvider?) : ViewModel(),
             fail(t)
         } finally {
             updateState { copy(loadingMore = false) }
+        }
+    }
+
+    /**
+     * Pushes the catalog's own search feed as another page, so that going up returns to
+     * whatever the user was browsing before.
+     * */
+    private fun search() {
+        val query = state.value.query.trim()
+        val provider = api ?: return
+        if (query.isEmpty()) return
+
+        viewModelScope.launch {
+            updateState { copy(searchOpen = false, loading = true, error = null) }
+            try {
+                val results = provider.searchFeed(query)
+                if (results == null) {
+                    updateState { copy(loading = false) }
+                    postEffect { OpdsEffect.NoSearch }
+                    return@launch
+                }
+                pages.add(results)
+                render()
+            } catch (t: Throwable) {
+                fail(t)
+            }
         }
     }
 

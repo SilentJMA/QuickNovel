@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -27,18 +29,23 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -63,6 +70,10 @@ fun OpdsScreen(
         action(OpdsAction.Up)
     }
 
+    BackHandler(state.searchOpen) {
+        action(OpdsAction.CloseSearch)
+    }
+
     state.choices?.let { choices ->
         OpdsChoiceSheet(choices, action)
     }
@@ -77,6 +88,12 @@ fun OpdsScreen(
                 },
                 scrollBehavior = scrollBehavior,
                 actions = {
+                    IconButton(onClick = { action(OpdsAction.OpenSearch) }) {
+                        Icon(
+                            painter = painterResource(R.drawable.search_icon),
+                            contentDescription = stringResource(R.string.opds_search_catalog)
+                        )
+                    }
                     IconButton(onClick = { action(OpdsAction.Refresh) }) {
                         Icon(
                             painter = painterResource(R.drawable.refresh),
@@ -88,56 +105,122 @@ fun OpdsScreen(
         },
         modifier = Modifier.fillMaxSize(),
     ) { innerPadding ->
-        val contentModifier = Modifier
-            .fillMaxSize()
-            .padding(innerPadding)
-
-        when {
-            state.error != null && state.entries.isEmpty() -> OpdsMessage(
-                text = state.error.toString(),
-                modifier = contentModifier,
-                action = action,
-            )
-
-            state.loading && state.entries.isEmpty() -> Box(
-                contentAlignment = Alignment.Center,
-                modifier = contentModifier,
-            ) {
-                CircularProgressIndicator()
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        ) {
+            if (state.searchOpen) {
+                OpdsSearchField(
+                    query = state.query,
+                    onQueryChange = { query -> action(OpdsAction.SetQuery(query)) },
+                    onSubmit = { action(OpdsAction.SubmitSearch) },
+                    onClose = { action(OpdsAction.CloseSearch) },
+                )
             }
 
-            state.entries.isEmpty() -> OpdsMessage(
-                text = stringResource(R.string.no_data),
-                modifier = contentModifier,
-                action = null,
+            OpdsContent(
+                state = state,
+                action = action,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
             )
+        }
+    }
+}
 
-            else -> LazyColumn(
-                modifier = contentModifier,
-                contentPadding = PaddingValues(
-                    start = 10.dp,
-                    end = 10.dp,
-                    top = 10.dp,
-                    bottom = 80.dp
-                ),
-                verticalArrangement = Arrangement.spacedBy(5.dp),
-            ) {
-                items(state.entries, key = { entry -> entry.id }) { entry ->
-                    OpdsRow(entry) {
-                        action(OpdsAction.Open(entry))
-                    }
+@Composable
+private fun OpdsContent(
+    state: OpdsState,
+    action: (OpdsAction) -> Unit,
+    modifier: Modifier,
+) {
+    when {
+        state.error != null && state.entries.isEmpty() -> OpdsMessage(
+            text = state.error.toString(),
+            modifier = modifier,
+            action = action,
+        )
+
+        state.loading && state.entries.isEmpty() -> Box(
+            contentAlignment = Alignment.Center,
+            modifier = modifier,
+        ) {
+            CircularProgressIndicator()
+        }
+
+        state.entries.isEmpty() -> OpdsMessage(
+            text = stringResource(R.string.no_data),
+            modifier = modifier,
+            action = null,
+        )
+
+        else -> LazyColumn(
+            modifier = modifier,
+            contentPadding = PaddingValues(
+                start = 10.dp,
+                end = 10.dp,
+                top = 10.dp,
+                bottom = 80.dp
+            ),
+            verticalArrangement = Arrangement.spacedBy(5.dp),
+        ) {
+            items(state.entries, key = { entry -> entry.id }) { entry ->
+                OpdsRow(entry) {
+                    action(OpdsAction.Open(entry))
                 }
+            }
 
-                if (state.hasMore || state.loadingMore) {
-                    item(key = "more") {
-                        LoadMoreRow(state.loadingMore) {
-                            action(OpdsAction.LoadMore)
-                        }
+            if (state.hasMore || state.loadingMore) {
+                item(key = "more") {
+                    LoadMoreRow(state.loadingMore) {
+                        action(OpdsAction.LoadMore)
                     }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun OpdsSearchField(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    onSubmit: () -> Unit,
+    onClose: () -> Unit,
+) {
+    val focusRequester = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focusRequester.requestFocus() }
+
+    OutlinedTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        placeholder = { Text(stringResource(R.string.opds_search_catalog)) },
+        leadingIcon = {
+            Icon(
+                painter = painterResource(R.drawable.search_icon),
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+            )
+        },
+        trailingIcon = {
+            IconButton(onClick = onClose) {
+                Icon(
+                    painter = painterResource(R.drawable.close_24px),
+                    contentDescription = stringResource(R.string.cancel),
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(onSearch = { onSubmit() }),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 10.dp, vertical = 4.dp)
+            .focusRequester(focusRequester),
+    )
 }
 
 @Composable

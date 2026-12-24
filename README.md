@@ -75,9 +75,10 @@ gone and the chapter and progress badges sit on the poster instead. List mode ca
 title on one line, the author underneath when the source provides one, then how far you have read and
 whether new chapters are waiting.
 
-Filter, sort and display sit in the header next to the title rather than behind a floating button. The
+Filter, sort and display sit in the header rather than behind a floating button. The
 filters are *downloaded*, *unread* and *started*, they combine, and the selection survives a restart. The
-three-dot menu holds *Update library* and the two EPUB import actions.
+search field carries a three-dot menu with *Update library* and the two EPUB import actions, so the
+library opens straight into its books with no title bar above them.
 
 Updates answers what changed. Anything downloading, paused, stopped or failed is listed first with its
 chapter count and a pause-or-resume and stop control. Below that, novels that gained chapters since you

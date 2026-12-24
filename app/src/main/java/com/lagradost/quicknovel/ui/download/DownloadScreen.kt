@@ -126,8 +126,8 @@ fun DownloadScreen(
     Scaffold(
         topBar = {
             BaseSearchBar(
-                title = {
-                    LibraryTitleRow(onAction = onAction)
+                trailingIcon = {
+                    LibraryOverflowMenu(onAction = onAction)
                 },
                 content = {
                     LibraryActionRow(
@@ -202,56 +202,38 @@ fun DownloadScreen(
 }
 
 @Composable
-fun LibraryTitleRow(onAction: (DownloadPageAction) -> Unit) {
+fun LibraryOverflowMenu(onAction: (DownloadPageAction) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(
-                start = MaterialTheme.padding.medium,
-                end = MaterialTheme.padding.extraSmall
+    Box {
+        IconButton(onClick = { expanded = true }) {
+            Icon(
+                painter = painterResource(R.drawable.ic_baseline_more_vert_24),
+                contentDescription = stringResource(R.string.history_more_options),
+                tint = MaterialTheme.colorScheme.onBackground
             )
-    ) {
-        Text(
-            text = stringResource(R.string.title_download),
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onBackground,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f)
-        )
-        Box {
-            IconButton(onClick = { expanded = true }) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_baseline_more_vert_24),
-                    contentDescription = stringResource(R.string.history_more_options),
-                    tint = MaterialTheme.colorScheme.onBackground
-                )
-            }
-            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.update_library)) },
-                    onClick = {
-                        expanded = false
-                        onAction(DownloadPageAction.Refresh)
-                    }
-                )
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.import_epub)) },
-                    onClick = {
-                        expanded = false
-                        MainActivity.importEpub()
-                    }
-                )
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.import_epubs)) },
-                    onClick = {
-                        expanded = false
-                        MainActivity.importEpubs()
-                    }
-                )
-            }
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.update_library)) },
+                onClick = {
+                    expanded = false
+                    onAction(DownloadPageAction.Refresh)
+                }
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.import_epub)) },
+                onClick = {
+                    expanded = false
+                    MainActivity.importEpub()
+                }
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.import_epubs)) },
+                onClick = {
+                    expanded = false
+                    MainActivity.importEpubs()
+                }
+            )
         }
     }
 }

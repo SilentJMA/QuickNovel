@@ -29,9 +29,12 @@ behält dieses Fundament und überarbeitet darauf die Bibliothek, die Suche und 
 &middot; Android 6.0 (API 23) und neuer &middot; GPL-3.0
 
 Jede Version wird von GitHub Actions aus `master` gebaut, sobald ein `v*`-Tag gepusht wird, und mit
-einem Schlüssel signiert, der in den Secrets dieses Repositories liegt. Die Anwendungs-ID bleibt
-`com.lagradost.quicknovel` – deinstalliere also die offizielle App, bevor du diesen Build installierst:
-beide zusammen lassen sich nicht installieren.
+einem Schlüssel signiert, der in den Secrets dieses Repositories liegt. Der Versionsname bleibt der
+ursprüngliche `3.9.2`, deshalb trägt jeder Build den UTC-Zeitstempel `DDMMYYHHMMSS`: Tag
+`v3.9.2-241226210811`, Titel `QuickNovel 3.9.2 (241226210811)` und APK
+`QuickNovel-3.9.2-241226210811.apk`. Die Anwendungs-ID bleibt `com.lagradost.quicknovel` –
+deinstalliere also die offizielle App, bevor du diesen Build installierst: beide zusammen lassen sich
+nicht installieren.
 
 ## Funktionen
 

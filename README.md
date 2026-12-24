@@ -29,8 +29,11 @@ library, the search screen and the downloads screen on top of it.
 &middot; Android 6.0 (API 23) and newer &middot; GPL-3.0
 
 Every release is built from `master` by GitHub Actions when a `v*` tag is pushed, and signed with a
-key held in this repository's secrets. The application ID stays `com.lagradost.quicknovel`, so
-uninstall the official app before installing this build — the two cannot be installed side by side.
+key held in this repository's secrets. The version name stays upstream's `3.9.2`, so each build adds
+the UTC build stamp `DDMMYYHHMMSS`: tag `v3.9.2-241226210811`, release title
+`QuickNovel 3.9.2 (241226210811)`, APK `QuickNovel-3.9.2-241226210811.apk`. The application ID stays
+`com.lagradost.quicknovel`, so uninstall the official app before installing this build — the two
+cannot be installed side by side.
 
 ## Features
 

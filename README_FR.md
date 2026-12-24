@@ -29,9 +29,11 @@ par-dessus la bibliothèque, l'écran de recherche et l'écran des téléchargem
 &middot; Android 6.0 (API 23) et plus &middot; GPL-3.0
 
 Chaque version est compilée depuis `master` par GitHub Actions quand une étiquette `v*` est poussée,
-puis signée avec une clé conservée dans les secrets de ce dépôt. L'identifiant d'application reste
-`com.lagradost.quicknovel` : désinstalle l'app officielle avant d'installer celle-ci, les deux ne
-peuvent pas coexister.
+puis signée avec une clé conservée dans les secrets de ce dépôt. Le nom de version reste celui
+d'origine, `3.9.2`, donc chaque build ajoute l'horodatage UTC `DDMMYYHHMMSS` : étiquette
+`v3.9.2-241226210811`, titre `QuickNovel 3.9.2 (241226210811)` et APK
+`QuickNovel-3.9.2-241226210811.apk`. L'identifiant d'application reste `com.lagradost.quicknovel` :
+désinstalle l'app officielle avant d'installer celle-ci, les deux ne peuvent pas coexister.
 
 ## Fonctionnalités
 

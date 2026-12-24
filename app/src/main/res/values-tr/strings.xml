@@ -6,23 +6,14 @@
     <string name="title_home">Keşfet</string>
     <string name="title_download">Kütüphane</string>
 
-    <string name="locale_key" translatable="false">locale_key</string>
-    <string name="provider_lang_key" translatable="false">provider_lang_key</string>
-    <string name="restore_key" translatable="false">restore_key</string>
     <string name="restore_settings">Verileri yedekten geri yükle</string>
 
     <string name="search_hint">Roman Ara</string>
     <string name="synopsis">Özet</string>
     <string name="no_data">Veri Yok</string>
-    <string name="no_author">Yazar bulunamadı</string>
-    <string name="no_chapters">Bölüm Yok</string>
-    <string name="generate_epub">Epub Oluştur</string>
-    <string name="generating_epub">Epub Oluşturuluyor</string>
     <string name="reload_error">Bağlantıyı yeniden dene…</string>
     <string name="download">İndir</string>
     <string name="back_to_search">Aramaya geri dön</string>
-    <string name="open_text">Oku</string>
-    <string name="update_text">Güncelle</string>
     <string name="provider_list_key">provider_list</string>
     <string name="search_providers_list_key">search_providers_list</string>
     <string name="auto_update_key">auto_update</string>
@@ -47,7 +38,6 @@
     <string name="filter_dialog_order_by">Sıralama ölçütü</string>
     <string name="filter_dialog_genre">Tür</string>
     <string name="browse_list_icon">Simge</string>
-    <string name="home_title_text">Keşfet</string>
     <string name="shadow_descript">Gölge</string>
     <string name="user_image_avatar">Avatar</string>
     <string name="change_providers_descript">Sağlayıcı Değiştir</string>
@@ -64,13 +54,9 @@
     <string name="list_view">Liste</string>
 
     <string name="download_open_action">Aç</string>
-    <string name="download_read_action">Oku</string>
-    <string name="download_update_action">Güncelle</string>
-    <string name="download_delete_action">Sil</string>
 
     <!-- rotations -->
     <string name="default_text">Varsayılan</string>
-    <string name="rotation_type">Döndürme türü</string>
     <string name="rotation_free">Serbest</string>
     <string name="rotation_portrait">Dikey</string>
     <string name="rotation_landscape">Yatay</string>
@@ -92,8 +78,6 @@
 
     <string name="read_display_settings">Ayarlar</string>
     <string name="read_text_size">Metin</string>
-    <string name="bigger_font">Daha Büyük Yazı Tipi</string>
-    <string name="smaller_font">Daha Küçük Yazı Tipi</string>
     <string name="scroll_with_volume_keys">Ses tuşlarıyla kaydır</string>
     <string name="general_settings">Genel</string>
     <string name="lock_tts">Metni seslendirme kaydırma alanını kilitle</string>
@@ -116,7 +100,6 @@
     <string name="scroll_type">Kaydırma Türü</string>
     <string name="no_chapters_found">Bölüm bulunamadı</string>
     <string name="error_loading_novel">Roman yüklenirken hata oluştu</string>
-    <string name="error_loading_chapter">Bölüm yüklenirken hata oluştu</string>
 
     <string name="text_padding_top">Metin Üst Boşluğu</string>
 
@@ -127,7 +110,6 @@
     <string name="sort_apply">Uygula</string>
     <string name="sort_cancel">İptal</string>
     <string name="keep_screen_active">Ekranı açık tut</string>
-    <string name="twelve_hour_time">12 Saatlik zaman</string>
 
     <string name="backup_settings">Verileri yedekle</string>
     <string name="restore_success">Yedek dosyası yüklendi</string>
@@ -155,14 +137,12 @@
     <string name="paused">Duraklatıldı</string>
     <string name="stopped">Durduruldu</string>
     <string name="failed">Başarısız</string>
-    <string name="done">Tamamlandı</string>
     <string name="ongoing">Devam Ediyor</string>
     <string name="completed">Tamamlandı</string>
     <string name="dropped">Terk Edildi</string>
     <string name="stubbed">Yarım Kaldı</string>
     <string name="text_to_speech">Metni Seslendirme</string>
     <string name="text_to_speech_channel_description">Metni seslendirme bildirim kanalı</string>
-    <string name="overall_rating_format">Genel %s</string>
     <string name="battery_format">%d%%</string>
     <string name="novel">Roman</string>
     <string name="reviews">Yorumlar</string>
@@ -170,10 +150,8 @@
     <string name="votes_format">%d Oy</string>
     <string name="latest_format">En son: %s</string>
     <string name="new_update_found_format">Yeni güncelleme bulundu!\n %s -> %s</string>
-    <string name="download_started">İndirme başladı</string>
     <string name="download_failed">İndirme başarısız</string>
     <string name="update">Güncelle</string>
-    <string name="dont_show_again">Tekrar gösterme</string>
     <string name="downloaded">İndirildi</string>
     <string name="pause">Duraklat</string>
     <string name="resume">Devam Et</string>
@@ -184,12 +162,6 @@
 
     <string name="default_sort">Varsayılan</string>
     <string name="recently_sort">Yakın zamanda açılan</string>
-    <string name="alpha_sort_az">Alfabetik (A-Z)</string>
-    <string name="alpha_sort_za">Alfabetik (Z-A)</string>
-    <string name="download_sort_hl">"İndirme sayısı (yüksekten düşüğe)"</string>
-    <string name="download_sort_lh">"İndirme sayısı (düşükten yükseğe)"</string>
-    <string name="download_perc_hl">İndirme yüzdesi (yüksekten düşüğe)</string>
-    <string name="download_perc_lh">İndirme yüzdesi (düşükten yükseğe)</string>
     <string name="reload_chapter_format">Bölüm %s yeniden yükleniyor</string>
     <string name="ok">Tamam</string>
     <string name="more_info">Daha Fazla Bilgi</string>

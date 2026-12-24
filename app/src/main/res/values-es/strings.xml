@@ -12,7 +12,6 @@
     <string name="synopsis">Sinopsis</string>
     <string name="tags">Etiquetas</string>
     <string name="views">Vistas</string>
-    <string name="no_author">Autor desconocido</string>
     <string name="no_data">Sin información</string>
     <string name="info">Información</string>
     <string name="home_more_info">Más información</string>
@@ -21,7 +20,6 @@
     <string name="reviews">Reseñas</string>
     <string name="related">Relacionado</string>
     <string name="rating_format">Formato de puntuación</string>
-    <string name="overall_rating_format">General %s</string>
     <string name="votes_format">%d Votos</string>
     <string name="poster_descript">Póster</string>
     <string name="shadow_descript">Sombra</string>
@@ -46,19 +44,14 @@
     <string name="download_from_chapter">Descarga parcial</string>
     <string name="download_path_key">download_path_key</string>
     <string name="download_path_pref">Ruta de descarga</string>
-    <string name="download_started">Descarga iniciada</string>
     <string name="download_failed">Error en descarga</string>
     <string name="downloaded">Descargado</string>
     <string name="re_downloaded">Volver a descargar</string>
-    <string name="generate_epub">Generar EPUB</string>
-    <string name="generating_epub">Generando EPUB</string>
     <string name="import_epub">Importar un libro</string>
     <string name="tab_downloads">Descargas</string>
 
     <!-- Acciones de Usuario -->
-    <string name="open_text">Leer</string>
     <string name="read_epub">Leer libro</string>
-    <string name="update_text">Actualizar</string>
     <string name="update">Actualizar</string>
     <string name="delete">Borrar</string>
     <string name="remove">Eliminar</string>
@@ -67,8 +60,6 @@
     <string name="cancel">Cancelar</string>
     <string name="ok">Aceptar</string>
     <string name="close">Cerrar</string>
-    <string name="done">Hecho</string>
-    <string name="manage">Gestionar</string>
     <string name="pause">Pausar</string>
     <string name="resume">Reanudar</string>
     <string name="stop">Detener</string>
@@ -76,7 +67,6 @@
     <string name="open_in_browser">Navegar</string>
     <string name="history_more_options">Más opciones</string>
     <string name="remove_history">Eliminar historial</string>
-    <string name="dont_show_again">No volver a mostrar</string>
 
     <!-- Estados de Lectura (Bookmark) -->
     <string name="type_reading">Leyendo</string>
@@ -98,8 +88,6 @@
     <string name="read_display_settings">Pantalla</string>
     <string name="tab_translation">Traductor</string>
     <string name="read_text_size">Texto</string>
-    <string name="bigger_font">Fuente más grande</string>
-    <string name="smaller_font">Fuente más pequeña</string>
     <string name="reader_font">Fuente del lector</string>
     <string name="text_font">Fuente del texto</string>
     <string name="font">Fuente</string>
@@ -116,8 +104,6 @@
     <string name="download_format_key">download_format</string>
     <string name="exampleTXT">this is <annotation key="rounded">a regular</annotation> paragraph.</string>
     <string name="paragraph_spacing">Espacio entre parrafos</string>
-    <string name="more_spacing">Más espacio</string>
-    <string name="less_spacing">Menos espacio</string>
 
     <!-- Comportamiento del Lector -->
     <string name="scroll_type">Tipo de desplazamiento</string>
@@ -126,14 +112,12 @@
     <string name="overscroll_scroll">Efecto de rebote (Overscroll)</string>
     <string name="scroll_with_volume_keys">Desplazarse con teclas de volumen</string>
     <string name="keep_screen_active">Mantener pantalla encendida</string>
-    <string name="twelve_hour_time">Formato 12 horas</string>
     <string name="show_battery">Mostrar batería</string>
     <string name="show_time">Mostrar hora</string>
 
     <!-- Rotación de Pantalla -->
     <string name="read_action_screen_rotation">Rotar pantalla</string>
     <string name="default_text">Por defecto</string>
-    <string name="rotation_type">Modo de rotación</string>
     <string name="rotation_free">Libre</string>
     <string name="rotation_portrait">Vertical</string>
     <string name="rotation_landscape">Horizontal</string>
@@ -200,7 +184,6 @@
     <string name="backup_failed_error_format">Error al realizar copia de seguridad %s</string>
 
     <!-- Filtros y Ordenamiento -->
-    <string name="home_title_text">Explorar</string>
     <string name="filter_dialog_sort_by">Ordenar por</string>
     <string name="filter_dialog_order_by">Ordenar por:</string>
     <string name="filter_dialog_general">General</string>
@@ -212,14 +195,8 @@
     <string name="default_sort">Por defecto</string>
     <string name="recently_sort">Abierto recientemente</string>
     <string name="alpha_sort">Alfabético</string>
-    <string name="alpha_sort_az">Alfabético (A-Z)</string>
-    <string name="alpha_sort_za">Alfabético (Z-A)</string>
     <string name="download_sort">Número de descargas</string>
-    <string name="download_sort_hl">Descargas (mayor a menor)</string>
-    <string name="download_sort_lh">Descargas (menor a mayor)</string>
     <string name="download_perc">Porcentaje descargado</string>
-    <string name="download_perc_hl">Descargado (mayor a menor)</string>
-    <string name="download_perc_lh">Descargado (menor a mayor)</string>
     <string name="recently_updated_sort">Actualizado recientemente</string>
 
     <!-- Errores y Estados -->
@@ -227,10 +204,7 @@
     <string name="loading_format" formatted="true">Cargando %s…</string>
     <string name="reload_error">Error de conexión.</string>
     <string name="error_loading_novel">Error al cargar la novela</string>
-    <string name="error_loading_chapter">Error al cargar el capítulo</string>
-    <string name="no_chapters">Sin capítulos</string>
     <string name="no_more_chapters">No hay más capítulos</string>
-    <string name="error_outside_chapter">Posición inválida (fuera del capítulo)</string>
     <string name="ongoing">En curso</string>
     <string name="paused">Pausado</string>
     <string name="stopped">Detenido</string>
@@ -238,7 +212,6 @@
     <string name="dropped">Abandonado</string>
     <string name="stubbed">Recortado (Stubbed)</string>
     <string name="stream_read">Leer en línea</string>
-    <string name="permission_error">Se nececitan permisos</string>
     <string name="unable_to_inflate">ERROR: la ui no se creó correctamente, por favor REPORTAR INMEDIATAMENTE %s</string>
 
 
@@ -270,16 +243,9 @@
     <string name="rating_format_key">rating_format</string>
     <string name="grid_format_key">grid_format</string>
     <string name="download_open_action">Abrir</string>
-    <string name="download_read_action">Leer</string>
-    <string name="download_update_action">Actualizar</string>
-    <string name="download_delete_action">Borrar</string>
     <string name="completed">Completado</string>
     <string name="more_info">Más información</string>
-    <string name="connection_timeout">Tiempo de espera agotado Por favor, inténtalo de nuevo más tarde.</string>
-    <string name="cannot_conect">No se pudo conectar al servidor, inténtalo de nuevo más tarde.</string>
     <string name="error_loading">"Error al cargar, por favor inténtalo de nuevo más tarde."</string>
-    <string name="operation_no_implemented">" Esta operación no está implementada."</string>
-    <string name="conection_error">Error de conexión.</string>
     <string name="unknown">Desconocido</string>
 
     <string name="search_reader_action">Buscar en el libro</string>

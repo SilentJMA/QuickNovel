@@ -20,15 +20,11 @@
     <string name="generate_epub">Создать Epub</string>
     <string name="generating_epub">Создание Epub</string>
     <string name="reload_error">Повторить соединение…</string>
-    <string name="download_text">Скачать</string>
     <string name="download">Скачать</string>
     <string name="download_from_chapter">Частичная загрузка</string>
     <string name="download_ml">Скачать модель перевода</string>
     <string name="download_ml_long">Для локального перевода нужно скачать модель перевода (~30МБ)</string>
-    <string name="novel_imagecover_descript">Обложка новеллы</string>
-    <string name="background_image_descript">Фон</string>
     <string name="back_to_search">Назад к поиску</string>
-    <string name="downloads_text">Загрузки</string>
     <string name="open_text">Читать</string>
     <string name="update_text">Обновить</string>
     <string name="provider_list_key">provider_list</string>
@@ -71,7 +67,6 @@
     <string name="filter_dialog_genre">Жанр</string>
     <string name="browse_list_icon">Иконка</string>
     <string name="home_title_text">Обзор</string>
-    <string name="mainpage_filter">Фильтр</string>
     <string name="shadow_descript">Тень</string>
     <string name="user_image_avatar">Аватар</string>
     <string name="change_providers_descript">Сменить провайдера</string>
@@ -132,15 +127,12 @@
     <string name="font">Шрифт</string>
     <string name="background_color">Цвет фона</string>
     <string name="text_color">Цвет текста</string>
-    <string name="long_download_time">Внимание! У этого источника очень долгая загрузка, лучше читать онлайн</string>
-    <string name="quickstream_novel_text">Чтение новеллы онлайн</string>
     <string name="history_more_options">Другие опции</string>
     <string name="stream_read">Чтение онлай</string>
     <string name="clear_history">Очистить историю</string>
     <string name="nothing_read_recently">Недавно ничего не читалось</string>
     <string name="monke_eating">Обезьяна ест</string>
     <string name="tab_downloads">Загрузки</string>
-    <string name="reviews_to_top">Наверх</string>
     <string name="text_size">Размер текста</string>
     <string name="text_padding">Боковые отступы текста</string>
     <string name="reset_value">Сбросить по умолчанию</string>
@@ -227,7 +219,6 @@
     <string name="download_sort">Количество загрузок</string>
     <string name="download_perc">Процент загрузки</string>
     <string name="recently_updated_sort">Недавно обновленные</string>
-    <string name="chapter_sort">Глава</string>
 
     <string name="alpha_sort_az">По алфавиту (А-Я)</string>
     <string name="alpha_sort_za">По алфавиту (Я-А)</string>
@@ -265,8 +256,6 @@
     <string name="clipboard_permission_error">Ошибка доступа к буферу обмена, попробуйте снова.</string>
     <string name="clipboard_unknown_error">Ошибка копирования. Скопируйте логкат и обратитесь в поддержку.</string>
     <string name="show_log_cat">Показать Логкат 🐈</string>
-    <string name="unread">Непрочитано</string>
-    <string name="bookmarks">Закладки</string>
     <string name="bookmark">Закладка</string>
     <string name="read">Прочитано</string>
     <string name="import_epub">Импорт книги</string>

@@ -24,15 +24,11 @@
     <string name="generate_epub">Generate Epub</string>
     <string name="generating_epub">Generating Epub</string>
     <string name="reload_error">Retry connection…</string>
-    <string name="download_text">Download</string>
     <string name="download">Download</string>
     <string name="download_from_chapter">Partial download</string>
     <string name="download_ml">Download translation model</string>
     <string name="download_ml_long">To translate locally the app needs to download the translation model (~30MB)</string>
-    <string name="novel_imagecover_descript">Novel Imagecover</string>
-    <string name="background_image_descript">Background Image</string>
     <string name="back_to_search">Back to search</string>
-    <string name="downloads_text">Downloads</string>
     <string name="open_text">Read</string>
     <string name="update_text">Update</string>
     <string name="provider_list_key">provider_list</string>
@@ -85,7 +81,6 @@
     <string name="filter_dialog_genre">Genre</string>
     <string name="browse_list_icon">Icon</string>
     <string name="home_title_text">Explore</string>
-    <string name="mainpage_filter">Filter</string>
     <string name="shadow_descript">Shadow</string>
     <string name="user_image_avatar">Avatar</string>
     <string name="change_providers_descript">Change Provider</string>
@@ -154,15 +149,12 @@
     <string name="font">Font</string>
     <string name="background_color">Background Color</string>
     <string name="text_color">Text Color</string>
-    <string name="long_download_time">Warning, This source has extremely long download time, streaming is recommended</string>
-    <string name="quickstream_novel_text">Stream read novel</string>
     <string name="history_more_options">More Options</string>
     <string name="stream_read">Stream Read</string>
     <string name="clear_history">Clear History</string>
     <string name="nothing_read_recently">Nothing read recently</string>
     <string name="monke_eating">Monke Eating</string>
     <string name="tab_downloads">Downloads</string>
-    <string name="reviews_to_top">To top</string>
     <string name="text_size">Text Size</string>
     <string name="text_padding">Text Side Margin</string>
     <string name="reset_value">Reset to default</string>
@@ -258,7 +250,6 @@
     <string name="download_sort">Download count</string>
     <string name="download_perc">Download percentage</string>
     <string name="recently_updated_sort">Recently updated</string>
-    <string name="chapter_sort">Chapter</string>
 
     <string name="alpha_sort_az">Alphabetical (A-Z)</string>
     <string name="alpha_sort_za">Alphabetical (Z-A)</string>
@@ -307,8 +298,6 @@
     <string name="show_log_cat">Show Logcat 🐈</string>
     <string name="log_cat">Logcat 🐈</string>
     <string name="log_cat_location">Logcat location</string>
-    <string name="unread">Unread</string>
-    <string name="bookmarks">Bookmarks</string>
     <string name="bookmark">Bookmark</string>
     <string name="read">Read</string>
     <string name="import_epub">Import a book</string>

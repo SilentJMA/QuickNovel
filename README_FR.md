@@ -39,8 +39,9 @@ désinstalle l'app officielle avant d'installer celle-ci, les deux ne peuvent pa
 
 - **62 sources.** Cherche et télécharge sur des scrapers indépendants, si bien qu'un site qui meurt ne
   coûte que cette source.
-- **Catalogues OPDS.** Parcours Project Gutenberg et Wolne Lektury sans compte, ajoute n'importe quel
-  autre catalogue OPDS par son URL et télécharge l'EPUB directement dans ta bibliothèque.
+- **Catalogues OPDS.** Parcours Project Gutenberg et Wolne Lektury sans compte, cherche dans le
+  catalogue ouvert, ajoute n'importe quel autre catalogue OPDS par son URL et télécharge l'EPUB
+  directement dans ta bibliothèque.
 - **Lecteur EPUB.** Taille du texte, police, couleurs et thèmes, tourne-pages, synthèse vocale avec
   notification de lecture, et remise du livre à un lecteur externe.
 - **Liste des chapitres.** Filtre les chapitres par titre et vois d'un coup d'œil ceux déjà stockés sur

@@ -93,6 +93,36 @@ class OpdsCapturedFeedTest {
         assertEquals("Seweryn Goszczyński", feed.entries.first().author)
     }
 
+    @Test
+    fun `gutenberg search results list the matching books`() {
+        val feed = OpdsFeedParser.parse(
+            fixture("gutenberg-query.xml"),
+            "https://www.gutenberg.org/ebooks/search.opds/?query=dickens"
+        )
+
+        assertEquals("Books: dickens", feed.title)
+        assertEquals(27, feed.entries.size)
+        assertTrue(feed.entries.any { it.title == "David Copperfield" })
+        assertTrue(feed.entries.all { it.sectionUrl != null })
+        assertEquals(
+            "https://www.gutenberg.org/ebooks/search.opds/?query=dickens&start_index=26",
+            feed.nextUrl
+        )
+    }
+
+    @Test
+    fun `wolne lektury search answers with downloadable books`() {
+        val feed = OpdsFeedParser.parse(
+            fixture("wolne-search.xml"),
+            "https://wolnelektury.pl/opds/search/?q=lalka"
+        )
+
+        assertEquals("Wyniki wyszukiwania", feed.title)
+        assertEquals(5, feed.entries.size)
+        assertTrue(feed.entries.all { it.isDownloadable })
+        assertEquals("Lalka", feed.entries[1].title)
+    }
+
     companion object {
         private const val GUTENBERG_SEARCH =
             "https://www.gutenberg.org/ebooks/search.opds/?sort_order=downloads"

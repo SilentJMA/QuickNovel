@@ -39,8 +39,9 @@ cannot be installed side by side.
 
 - **62 sources.** Search and download across independent scrapers, so a site that dies only costs you
   that one source.
-- **OPDS catalogs.** Browse Project Gutenberg and Wolne Lektury without an account, add any other
-  OPDS catalog by URL, and download the EPUB straight into your library.
+- **OPDS catalogs.** Browse Project Gutenberg and Wolne Lektury without an account, search the
+  catalog you are in, add any other OPDS catalog by URL, and download the EPUB straight into your
+  library.
 - **EPUB reader.** Text size, font, colours and themes, page turns, text-to-speech with a playback
   notification, and support for handing a book to an external reader.
 - **Chapter list.** Filter chapters by title and see at a glance which ones are already stored on disk

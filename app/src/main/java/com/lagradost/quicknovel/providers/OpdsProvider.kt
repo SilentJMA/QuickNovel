@@ -14,7 +14,6 @@ import com.lagradost.quicknovel.opds.OpdsCatalog
 import com.lagradost.quicknovel.opds.OpdsEntry
 import com.lagradost.quicknovel.opds.OpdsFeed
 import com.lagradost.quicknovel.opds.OpdsFeedParser
-import java.net.URLEncoder
 
 /**
  * Browses one OPDS catalog. The catalog tree is walked by the OPDS screen; this class
@@ -47,11 +46,14 @@ class OpdsProvider(val catalog: OpdsCatalog) : MainAPI() {
         return HeadMainPageResponse(url, books(feed(url)))
     }
 
-    override suspend fun search(query: String): List<SearchResponse>? {
-        val template = searchTemplate ?: resolveSearchTemplate() ?: return emptyList()
-        val url = template.replace("{searchTerms}", URLEncoder.encode(query, "UTF-8"))
-        return books(feed(url))
+    /** Feed of a search in this catalog, null when it declares no OpenSearch template. */
+    suspend fun searchFeed(query: String): OpdsFeed? {
+        val template = searchTemplate ?: resolveSearchTemplate() ?: return null
+        return feed(OpdsFeedParser.searchUrl(template, query))
     }
+
+    override suspend fun search(query: String): List<SearchResponse>? =
+        searchFeed(query)?.let { feed -> books(feed) } ?: emptyList()
 
     override suspend fun load(url: String): LoadResponse? {
         val seen = OpdsFeedParser.cached(url)

@@ -29,6 +29,7 @@ import com.lagradost.quicknovel.downloader.BookState.setupMutex
 import com.lagradost.quicknovel.downloader.BookStateChanged
 import com.lagradost.quicknovel.ui.ReadType
 import com.lagradost.quicknovel.ui.common.ImmutableSearchList
+import com.lagradost.quicknovel.ui.common.LibraryFilter
 import com.lagradost.quicknovel.ui.common.ImmutableSearchResponse
 import com.lagradost.quicknovel.ui.common.SearchResponseAction
 import com.lagradost.quicknovel.ui.common.SearchResponseOperation
@@ -60,6 +61,7 @@ data class DownloadPageState(
     val downloadSortingMethod: SortingMethodType = SortingMethodType.Default,
     val bookmarkSortingMethod: SortingMethodType = SortingMethodType.Default,
     val activePage: Int = 0,
+    val filters: Set<LibraryFilter> = emptySet(),
     /** null -> not shown */
     val dialog: DownloadDialog? = null,
 )
@@ -68,6 +70,7 @@ data class DownloadPageState(
 sealed class DownloadDialog {
     object SortDownloads : DownloadDialog()
     object SortBookmarks : DownloadDialog()
+    object Filters : DownloadDialog()
     data class DeleteItem(val item: ImmutableSearchResponse) : DownloadDialog()
     data class DeleteBookmark(val item: ImmutableSearchResponse) : DownloadDialog()
 }
@@ -78,6 +81,7 @@ sealed class DownloadPageAction {
     data class Search(val query: String) : DownloadPageAction()
     data class ResultAction(val action: SearchResponseAction) : DownloadPageAction()
     object ShowSorting : DownloadPageAction()
+    object ShowFilters : DownloadPageAction()
     object DismissDialog : DownloadPageAction()
     data class SelectSortingMethod(
         val downloadSortingMethod: SortingMethodType? = null,
@@ -85,6 +89,7 @@ sealed class DownloadPageAction {
     ) : DownloadPageAction()
 
     data class SelectPage(val page: Int) : DownloadPageAction()
+    data class SetFilters(val filters: Set<LibraryFilter>) : DownloadPageAction()
 }
 
 class DownloadViewModel2(
@@ -134,6 +139,19 @@ class DownloadViewModel2(
                             DownloadDialog.SortBookmarks
                         }
                     )
+                }
+            }
+
+            DownloadPageAction.ShowFilters -> {
+                updateState {
+                    copy(dialog = DownloadDialog.Filters)
+                }
+            }
+
+            is DownloadPageAction.SetFilters -> {
+                appSettings.downloads.libraryFilters.set(action.filters.map { it.name }.toSet())
+                updateState {
+                    copy(filters = action.filters, dialog = null)
                 }
             }
 
@@ -514,12 +532,17 @@ class DownloadViewModel2(
             val newBookmarkSortingMethod = appSettings.downloads.bookmarkSortingMethod.get()
             val newQuery = ""
             val startPage = appSettings.downloads.currentPage.get()
+            val newFilters = appSettings.downloads.libraryFilters.get()
+                .mapNotNullTo(mutableSetOf()) { name ->
+                    LibraryFilter.values().firstOrNull { filter -> filter.name == name }
+                }
             updateState {
                 copy(
                     query = newQuery,
                     bookmarkSortingMethod = newBookmarkSortingMethod,
                     downloadSortingMethod = newDownloadSortingMethod,
-                    activePage = startPage
+                    activePage = startPage,
+                    filters = newFilters
                 )
             }
         }

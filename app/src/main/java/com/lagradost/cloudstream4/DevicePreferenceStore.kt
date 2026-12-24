@@ -91,6 +91,7 @@ class DownloadPagePreferences(preferences: PreferenceStore) {
         SortingMethodType.Default,
     )
     val isRow = preferences.getBoolean("download_list_view_key", true)
+    val libraryFilters = preferences.getStringSet("library_filters", emptySet())
 }
 
 class HistoryPagePreferences(preferences: PreferenceStore) {

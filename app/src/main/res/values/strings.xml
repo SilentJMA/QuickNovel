@@ -343,4 +343,11 @@
     <string name="export_epub_failed_destination">The chosen location could not be opened</string>
     <string name="export_epub_failed_write">The chosen location could not be written</string>
 <string name="export_epub_failed">The EPUB could not be created</string>
+    <string name="update_library">Update library</string>
+    <string name="filter">Filter</string>
+    <string name="display">Display</string>
+    <string name="filter_clear">Clear</string>
+    <string name="library_filter_downloaded">Downloaded</string>
+    <string name="library_filter_unread">Unread</string>
+    <string name="library_filter_started">Started</string>
 </resources>

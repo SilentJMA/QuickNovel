@@ -7,9 +7,10 @@ import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
@@ -22,15 +23,15 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.ripple
@@ -55,7 +56,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import com.lagradost.cloudstream4.compose.ActionDialog
+import com.lagradost.cloudstream4.compose.MultiSelectDialog
 import com.lagradost.cloudstream4.compose.Screen
 import com.lagradost.cloudstream4.compose.SinglePairSelectDialog
 import com.lagradost.cloudstream4.compose.rounded
@@ -64,9 +68,9 @@ import com.lagradost.cloudstream4.theme.CloudStreamPreviewTheme
 import com.lagradost.quicknovel.MainActivity
 import com.lagradost.quicknovel.R
 import com.lagradost.quicknovel.compose.BaseSearchBar
-import com.lagradost.quicknovel.compose.IsScrolling
 import com.lagradost.quicknovel.ui.common.HorizontalTab
 import com.lagradost.quicknovel.ui.common.ImmutableSearchList
+import com.lagradost.quicknovel.ui.common.LibraryFilter
 import com.lagradost.quicknovel.ui.common.SearchList
 import com.lagradost.quicknovel.ui.common.SearchResponseAction
 import com.lagradost.quicknovel.ui.common.SearchResponseOperation
@@ -97,10 +101,11 @@ fun DownloadScreen(
     state: DownloadPageState,
     onAction: (DownloadPageAction) -> Unit
 ) {
-    DownloadSort(
+    DownloadDialogs(
         downloadSortingMethod = state.downloadSortingMethod,
         regularSortingMethod = state.bookmarkSortingMethod,
-        sortingMethodDialog = state.dialog,
+        filters = state.filters,
+        dialog = state.dialog,
         onAction = onAction
     )
 
@@ -118,40 +123,22 @@ fun DownloadScreen(
     val downloadIsRow = store.downloads.isRow
     val downloadIsRowState by downloadIsRow.collectAsState()
 
-    var fabExpanded by remember { mutableStateOf(false) }
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(snapAnimationSpec = null)
     Scaffold(
-        floatingActionButton = {
-            ExtendedFloatingActionButton(
-                modifier = Modifier.padding(bottom = 40.dp),
-                onClick = {
-                    onAction(DownloadPageAction.ShowSorting)
-                },
-                // Elevation actually changes the color, because who wanted a sane framework
-                elevation = FloatingActionButtonDefaults.elevation(
-                    defaultElevation = 0.dp,
-                    pressedElevation = 0.dp,
-                    focusedElevation = 0.dp,
-                    hoveredElevation = 0.dp
-                ),
-                containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                contentColor = MaterialTheme.colorScheme.onBackground,
-                text = {
-                    Text(stringResource(R.string.filter_dialog_sort_by))
-                },
-                icon = {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_sort_24dp),
-                        contentDescription = stringResource(R.string.filter_dialog_sort_by)
-                    )
-                },
-                expanded = fabExpanded
-            )
-        },
         topBar = {
             BaseSearchBar(
+                title = {
+                    LibraryTitleRow(onAction = onAction)
+                },
                 content = {
-                    Spacer(modifier = Modifier.height(5.dp))
+                    LibraryActionRow(
+                        filters = state.filters,
+                        isRow = downloadIsRowState,
+                        onToggleDisplay = {
+                            downloadIsRow.set(!downloadIsRowState)
+                        },
+                        onAction = onAction
+                    )
                 },
                 onQueryChange = { query ->
                     onAction(DownloadPageAction.Search(query))
@@ -166,60 +153,6 @@ fun DownloadScreen(
                         contentDescription = stringResource(R.string.search),
                         modifier = Modifier.size(24.dp)
                     )
-                },
-                trailingIcon = {
-                    Row {
-                        var expanded by remember { mutableStateOf(false) }
-
-                        IconButton(onClick = {
-                            expanded = true
-                        }) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_baseline_add_24),
-                                contentDescription = stringResource(R.string.import_epub),
-                                modifier = Modifier.size(24.dp),
-                                tint = MaterialTheme.colorScheme.onBackground
-                            )
-                        }
-
-                        DropdownMenu(
-                            expanded = expanded,
-                            onDismissRequest = { expanded = false }
-                        ) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.import_epub)) },
-                                onClick = {
-                                    expanded = false
-                                    MainActivity.importEpub()
-                                }
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.import_epubs)) },
-                                onClick = {
-                                    expanded = false
-                                    MainActivity.importEpubs()
-                                }
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.refresh)) },
-                                onClick = {
-                                    expanded = false
-                                    onAction(DownloadPageAction.Refresh)
-                                }
-                            )
-                        }
-
-                        IconButton(onClick = {
-                            downloadIsRow.set(!downloadIsRowState)
-                        }) {
-                            Icon(
-                                painter = painterResource(if (downloadIsRowState) R.drawable.ic_baseline_grid_view_24 else R.drawable.ic_baseline_list_24),
-                                contentDescription = stringResource(if (downloadIsRowState) R.string.grid_view else R.string.list_view),
-                                modifier = Modifier.size(24.dp),
-                                tint = MaterialTheme.colorScheme.onBackground
-                            )
-                        }
-                    }
                 },
                 placeholder = stringResource(R.string.search_downloads)
             )
@@ -256,10 +189,7 @@ fun DownloadScreen(
                     isRow = downloadIsRowState,
                     page,
                     state.pages.getOrNull(page) ?: ImmutableSearchList(),
-                    onAction,
-                    scrollingChange = { isScrollingUp ->
-                        fabExpanded = isScrollingUp
-                    })
+                    onAction)
             }
 
             HorizontalTab(
@@ -272,19 +202,154 @@ fun DownloadScreen(
 }
 
 @Composable
-fun DownloadSort(
-    downloadSortingMethod: SortingMethodType,
-    regularSortingMethod: SortingMethodType,
-    sortingMethodDialog: DownloadDialog?,
+fun LibraryTitleRow(onAction: (DownloadPageAction) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(
+                start = MaterialTheme.padding.medium,
+                end = MaterialTheme.padding.extraSmall
+            )
+    ) {
+        Text(
+            text = stringResource(R.string.title_download),
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onBackground,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
+        Box {
+            IconButton(onClick = { expanded = true }) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_baseline_more_vert_24),
+                    contentDescription = stringResource(R.string.history_more_options),
+                    tint = MaterialTheme.colorScheme.onBackground
+                )
+            }
+            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.update_library)) },
+                    onClick = {
+                        expanded = false
+                        onAction(DownloadPageAction.Refresh)
+                    }
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.import_epub)) },
+                    onClick = {
+                        expanded = false
+                        MainActivity.importEpub()
+                    }
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.import_epubs)) },
+                    onClick = {
+                        expanded = false
+                        MainActivity.importEpubs()
+                    }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun LibraryActionRow(
+    filters: Set<LibraryFilter>,
+    isRow: Boolean,
+    onToggleDisplay: () -> Unit,
     onAction: (DownloadPageAction) -> Unit,
 ) {
-    when (sortingMethodDialog) {
+    FlowRow(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = MaterialTheme.padding.small),
+        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall)
+    ) {
+        LibraryAction(
+            label = R.string.filter,
+            icon = R.drawable.ic_baseline_filter_list_24,
+            highlighted = filters.isNotEmpty(),
+            onClick = { onAction(DownloadPageAction.ShowFilters) }
+        )
+        LibraryAction(
+            label = R.string.filter_dialog_sort_by,
+            icon = R.drawable.ic_sort_24dp,
+            onClick = { onAction(DownloadPageAction.ShowSorting) }
+        )
+        LibraryAction(
+            label = R.string.display,
+            icon = if (isRow) R.drawable.ic_baseline_grid_view_24 else R.drawable.ic_baseline_list_24,
+            iconDescription = if (isRow) R.string.grid_view else R.string.list_view,
+            onClick = onToggleDisplay
+        )
+        if (filters.isNotEmpty()) {
+            LibraryAction(
+                label = R.string.filter_clear,
+                onClick = { onAction(DownloadPageAction.SetFilters(emptySet())) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun LibraryAction(
+    @StringRes label: Int,
+    onClick: () -> Unit,
+    @DrawableRes icon: Int? = null,
+    @StringRes iconDescription: Int? = null,
+    highlighted: Boolean = false,
+) {
+    TextButton(
+        onClick = onClick,
+        colors = ButtonDefaults.textButtonColors(
+            contentColor = if (highlighted) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.onBackground
+            }
+        ),
+        contentPadding = PaddingValues(
+            horizontal = MaterialTheme.padding.small,
+            vertical = MaterialTheme.padding.extraSmall
+        )
+    ) {
+        if (icon != null) {
+            Icon(
+                painter = painterResource(icon),
+                contentDescription = iconDescription?.let { stringResource(it) },
+                modifier = Modifier
+                    .padding(end = MaterialTheme.padding.extraSmall)
+                    .size(24.dp)
+            )
+        }
+        Text(
+            text = stringResource(label),
+            style = MaterialTheme.typography.bodyMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Composable
+fun DownloadDialogs(
+    downloadSortingMethod: SortingMethodType,
+    regularSortingMethod: SortingMethodType,
+    filters: Set<LibraryFilter>,
+    dialog: DownloadDialog?,
+    onAction: (DownloadPageAction) -> Unit,
+) {
+    when (dialog) {
         is DownloadDialog.DeleteBookmark -> {
             ActionDialog(
                 title = stringResource(R.string.remove),
                 text = stringResource(
                     R.string.remove_from_bookmarks_format,
-                    sortingMethodDialog.item.name
+                    dialog.item.name
                 ),
                 confirmText = stringResource(R.string.remove),
                 dismissText = stringResource(R.string.cancel),
@@ -296,7 +361,7 @@ fun DownloadSort(
                     onAction(
                         DownloadPageAction.ResultAction(
                             SearchResponseAction(
-                                sortingMethodDialog.item,
+                                dialog.item,
                                 SearchResponseOperation.Delete
                             )
                         )
@@ -310,7 +375,7 @@ fun DownloadSort(
                 title = stringResource(R.string.delete),
                 text = stringResource(
                     R.string.permanently_delete_format,
-                    sortingMethodDialog.item.name
+                    dialog.item.name
                 ),
                 confirmText = stringResource(R.string.delete),
                 dismissText = stringResource(R.string.cancel),
@@ -322,7 +387,7 @@ fun DownloadSort(
                     onAction(
                         DownloadPageAction.ResultAction(
                             SearchResponseAction(
-                                sortingMethodDialog.item,
+                                dialog.item,
                                 SearchResponseOperation.Delete
                             )
                         )
@@ -351,6 +416,18 @@ fun DownloadSort(
                 onAction(DownloadPageAction.DismissDialog)
                 onAction(DownloadPageAction.SelectSortingMethod(downloadSortingMethod = key))
             })
+        }
+
+        DownloadDialog.Filters -> {
+            LibraryFiltersDialog(
+                selected = filters,
+                dismiss = {
+                    onAction(DownloadPageAction.DismissDialog)
+                },
+                confirm = { selectedFilters ->
+                    onAction(DownloadPageAction.SetFilters(selectedFilters))
+                }
+            )
         }
 
         null -> {
@@ -390,6 +467,28 @@ fun DownloadSort(
 }
 
 @Composable
+fun LibraryFiltersDialog(
+    selected: Set<LibraryFilter>,
+    dismiss: () -> Unit,
+    confirm: (Set<LibraryFilter>) -> Unit,
+) {
+    val entries = mapOf(
+        LibraryFilter.Downloaded to stringResource(R.string.library_filter_downloaded),
+        LibraryFilter.Unread to stringResource(R.string.library_filter_unread),
+        LibraryFilter.Started to stringResource(R.string.library_filter_started),
+    )
+    MultiSelectDialog(
+        entries = entries,
+        selectedKeys = selected,
+        title = stringResource(R.string.filter),
+        confirmText = stringResource(R.string.sort_apply),
+        dismissText = stringResource(R.string.sort_cancel),
+        dismiss = dismiss,
+        confirm = confirm
+    )
+}
+
+@Composable
 fun SortDialog(
     items: PersistentList<SortingMethodPair>,
     sortingMethod: SortingMethodType,
@@ -412,8 +511,7 @@ fun DownloadRow(
     isRow: Boolean,
     index: Int,
     row: ImmutableSearchList?,
-    onAction: (DownloadPageAction) -> Unit,
-    scrollingChange: (Boolean) -> Unit
+    onAction: (DownloadPageAction) -> Unit
 ) {
     if (row == null) return
 
@@ -424,12 +522,6 @@ fun DownloadRow(
     }
     var refreshing by remember { mutableStateOf(false) }
     val lazyGridState: LazyGridState = rememberLazyGridState()
-    lazyGridState.IsScrolling(up = {
-        scrollingChange(true)
-    }, down = {
-        scrollingChange(false)
-    })
-
     val scope = rememberCoroutineScope()
     PullToRefreshBox(
         isRefreshing = refreshing,

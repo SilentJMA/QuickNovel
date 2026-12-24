@@ -9,13 +9,19 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -61,6 +67,7 @@ fun BaseSearchBar(
     leadingIcon: @Composable (() -> Unit)? = null,
     scrollBehavior: TopAppBarScrollBehavior,
     placeholder: String = stringResource(R.string.search_hint),
+    title: @Composable (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
 
@@ -72,12 +79,26 @@ fun BaseSearchBar(
                 .background(MaterialTheme.colorScheme.surfaceVariant)
                 .semantics { isTraversalGroup = true },
         ) {
+            if (title != null) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .windowInsetsPadding(WindowInsets.statusBars)
+                ) {
+                    title()
+                }
+            }
             RootBaseSearchBar(
                 onQueryChange = onQueryChange,
                 onSearch = onSearch,
                 textFieldState = textFieldState,
                 trailingIcon = trailingIcon,
                 leadingIcon = leadingIcon,
+                windowInsets = if (title == null) {
+                    SearchBarDefaults.windowInsets
+                } else {
+                    WindowInsets.systemBars.only(WindowInsetsSides.Horizontal)
+                },
                 placeholder = placeholder
             )
             Spacer(modifier = Modifier.height(5.dp))

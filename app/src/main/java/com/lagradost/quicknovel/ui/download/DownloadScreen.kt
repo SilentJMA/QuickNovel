@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.pager.HorizontalPager
@@ -70,6 +71,7 @@ import com.lagradost.quicknovel.R
 import com.lagradost.quicknovel.compose.BaseSearchBar
 import com.lagradost.quicknovel.ui.common.HorizontalTab
 import com.lagradost.quicknovel.ui.common.ImmutableSearchList
+import com.lagradost.quicknovel.ui.common.applyLibraryFilters
 import com.lagradost.quicknovel.ui.common.LibraryFilter
 import com.lagradost.quicknovel.ui.common.SearchList
 import com.lagradost.quicknovel.ui.common.SearchResponseAction
@@ -82,6 +84,7 @@ import com.mihon.material.padding
 import com.mihon.presentation.settings.collectAsState
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
@@ -187,9 +190,10 @@ fun DownloadScreen(
             ) { page ->
                 DownloadRow(
                     isRow = downloadIsRowState,
-                    page,
-                    state.pages.getOrNull(page) ?: ImmutableSearchList(),
-                    onAction)
+                    index = page,
+                    row = state.pages.getOrNull(page) ?: ImmutableSearchList(),
+                    filters = state.filters,
+                    onAction = onAction)
             }
 
             HorizontalTab(
@@ -511,6 +515,7 @@ fun DownloadRow(
     isRow: Boolean,
     index: Int,
     row: ImmutableSearchList?,
+    filters: Set<LibraryFilter>,
     onAction: (DownloadPageAction) -> Unit
 ) {
     if (row == null) return
@@ -522,6 +527,10 @@ fun DownloadRow(
     }
     var refreshing by remember { mutableStateOf(false) }
     val lazyGridState: LazyGridState = rememberLazyGridState()
+    val visible = applyLibraryFilters(
+        row.sorted.mapNotNull { id -> row.data[id] },
+        filters
+    ).toPersistentList()
     val scope = rememberCoroutineScope()
     PullToRefreshBox(
         isRefreshing = refreshing,
@@ -535,22 +544,46 @@ fun DownloadRow(
         },
         modifier = Modifier.fillMaxSize()
     ) {
-        SearchList(
-            isRow = isRow,
-            state = row,
-            searchAction = searchAction,
-            modifier = Modifier,
-            lazyGridState = lazyGridState,
-            footer = if (index == 0) {
-                if (isRow) {
-                    ::RowFooter
-                } else {
-                    ::BoxFooter
+        if (visible.isEmpty()) {
+            LazyColumn(modifier = Modifier.fillMaxSize()) {
+                item {
+                    Box(
+                        modifier = Modifier.fillParentMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = stringResource(
+                                if (filters.isEmpty()) {
+                                    R.string.library_empty
+                                } else {
+                                    R.string.filter_no_matches
+                                }
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onBackground,
+                            modifier = Modifier.padding(MaterialTheme.padding.large)
+                        )
+                    }
                 }
-            } else {
-                null
             }
-        )
+        } else {
+            SearchList(
+                isRow = isRow,
+                items = visible,
+                searchAction = searchAction,
+                modifier = Modifier,
+                lazyGridState = lazyGridState,
+                footer = if (index == 0) {
+                    if (isRow) {
+                        ::RowFooter
+                    } else {
+                        ::BoxFooter
+                    }
+                } else {
+                    null
+                }
+            )
+        }
     }
 }
 

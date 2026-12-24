@@ -47,7 +47,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
@@ -101,6 +100,7 @@ fun SearchList(
     modifier: Modifier,
     items: ImmutableList<ImmutableSearchResponse>,
     searchAction: (SearchResponseAction) -> Unit,
+    footer: @Composable (() -> Unit)? = null,
 ) {
     if (isRow) {
         SearchListRow(
@@ -108,6 +108,7 @@ fun SearchList(
             modifier = modifier,
             items = items,
             searchAction = searchAction,
+            footer = footer
         )
     } else {
         SearchResponseGrid(
@@ -115,6 +116,7 @@ fun SearchList(
             modifier = modifier,
             items = items,
             searchAction = searchAction,
+            footer = footer
         )
     }
 }
@@ -125,6 +127,7 @@ fun SearchListRow(
     modifier: Modifier,
     items: ImmutableList<ImmutableSearchResponse>,
     searchAction: (SearchResponseAction) -> Unit,
+    footer: @Composable (() -> Unit)? = null,
 ) {
     LazyVerticalGrid(
         columns = GridCells.Fixed(if (isLandscape) 2 else 1),
@@ -140,6 +143,11 @@ fun SearchListRow(
             SearchResponseRow(
                 response = item, action = searchAction, modifier = Modifier.animateItem()
             )
+        }
+        if (footer != null) {
+            item(key = "footer") {
+                footer()
+            }
         }
     }
 }
@@ -275,6 +283,16 @@ fun SearchResponseRow(
                 overflow = TextOverflow.Ellipsis
             )
 
+            response.author?.takeIf { it.isNotBlank() }?.let { author ->
+                Text(
+                    text = author,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+
             val chaptersEnding = stringResource(
                 if (response.chapters == 1) {
                     R.string.chapter
@@ -317,16 +335,16 @@ fun SearchResponseRow(
                 response.latestChapterName
             }
 
-            if (text != null) {
-                Text(
-                    text = text,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
+            val estimate = response.downloadState?.estimateDownloadTimeFormat
+            val progressText = if (text != null && estimate != null) {
+                "$text $estimate"
+            } else {
+                text ?: estimate
             }
-            response.downloadState?.estimateDownloadTimeFormat?.let { text ->
+
+            if (progressText != null) {
                 Text(
-                    text = text,
+                    text = progressText,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium,
                 )
@@ -602,23 +620,6 @@ fun SearchResponseItem(
                 }
             }
         }
-
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(45.dp)
-                .padding(horizontal = MaterialTheme.padding.extraSmall),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = response.name,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onBackground,
-                maxLines = 2,
-                textAlign = TextAlign.Center,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
     }
 }
 
@@ -667,6 +668,7 @@ fun SearchResponseGrid(
     items: ImmutableList<ImmutableSearchResponse>,
     searchAction: (SearchResponseAction) -> Unit,
     modifier: Modifier,
+    footer: @Composable (() -> Unit)? = null,
 ) {
     LazyVerticalGrid(
         columns = GridCells.Fixed(if (isLandscape) 6 else 3),
@@ -688,6 +690,11 @@ fun SearchResponseGrid(
                     .fillMaxWidth()
                     .wrapContentHeight()
             )
+        }
+        if (footer != null) {
+            item(key = "footer") {
+                footer()
+            }
         }
     }
 

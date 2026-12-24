@@ -52,6 +52,19 @@ class UpdatesModelTest {
     }
 
     @Test
+    fun pendingStatusIsQueued() {
+        val pending = item("pending", status = BookDownloadStatus.Pending, downloadedAt = TODAY_NOON)
+
+        assertTrue(isQueued(pending))
+
+        val buckets = buildUpdatesBuckets(listOf(pending), NOW_MS, UTC)
+        assertEquals(listOf("pending"), buckets.queue.map { it.name })
+        assertEquals(emptyList<ImmutableSearchResponse>(), buckets.today)
+        assertEquals(emptyList<ImmutableSearchResponse>(), buckets.yesterday)
+        assertEquals(emptyList<ImmutableSearchResponse>(), buckets.earlier)
+    }
+
+    @Test
     fun downloadedChapters_bucketIntoTodayYesterdayEarlier() {
         val buckets = buildUpdatesBuckets(
             listOf(

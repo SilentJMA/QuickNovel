@@ -17,6 +17,7 @@ data class UpdatesBuckets(
 
 private val queuedStatuses = listOf(
     BookDownloadStatus.Downloading,
+    BookDownloadStatus.Pending,
     BookDownloadStatus.Paused,
     BookDownloadStatus.Stopped,
     BookDownloadStatus.Failed,

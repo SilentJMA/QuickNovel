@@ -1,0 +1,329 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- التنقل وعناوين التبويبات -->
+    <string name="app_name">QuickNovel</string>
+    <string name="title_home">استكشاف</string>
+    <string name="title_search">بحث</string>
+    <string name="title_download">المكتبة</string>
+    <string name="title_updates">التحديثات</string>
+    <string name="title_history">السجل</string>
+    <string name="title_settings">الإعدادات</string>
+
+    <!-- التحديثات -->
+    <string name="updates_queue">قائمة التنزيل</string>
+    <string name="updates_queue_progress">%1$d/%2$d</string>
+    <string name="updates_today">اليوم</string>
+    <string name="updates_yesterday">أمس</string>
+    <string name="updates_earlier">سابقًا</string>
+    <string name="updates_empty">ستظهر الفصول المنزّلة هنا.</string>
+    <string name="updates_new_chapters">%1$d جديد</string>
+
+    <!-- الإعدادات العامة -->
+    <string name="app_settings">إعدادات التطبيق</string>
+    <string name="general_settings">عام</string>
+    <string name="general">عام</string>
+    <string name="advanced_search">بحث متقدم</string>
+    <string name="advanced_search_desc">يعرض نتائج البحث مفصولة حسب المصدر</string>
+    <string name="show_app_updates">إظهار تحديثات التطبيق</string>
+    <string name="show_app_updates_desc">البحث تلقائيًا عن إصدار جديد عند التشغيل</string>
+    <string name="external_reader">قارئ خارجي</string>
+    <string name="external_reader_desc">استخدم تطبيقًا آخر للقراءة</string>
+    <string name="remove_bloat">إزالة الزوائد</string>
+    <string name="remove_bloat_desc">يزيل العنوان والمترجم من كل الصفحات، ما يطيل زمن الإنشاء</string>
+    <string name="check_for_update">البحث عن تحديث</string>
+    <string name="translating">جارٍ الترجمة</string>
+    <string name="restore_settings">استعادة البيانات من نسخة احتياطية</string>
+    <string name="provider_lang_settings">لغات المصادر</string>
+    <string name="locale_settings">لغات التطبيق</string>
+    <string name="theme">السمة</string>
+    <string name="primary_color_settings">اللون الرئيسي</string>
+    <string name="color">اللون</string>
+    <string name="transparency">الشفافية</string>
+    <string name="luminance">الإضاءة</string>
+    <string name="library_display_mode">طريقة عرض المكتبة</string>
+    <string name="rating_format">تنسيق التقييم</string>
+    <string name="active_providers">%d مصدر مفعّل</string>
+    <string name="download_path_pref">موقع التنزيل</string>
+    <string name="backup_location">موقع النسخ الاحتياطي</string>
+    <string name="backup_settings">نسخ البيانات احتياطيًا</string>
+    <string name="backup_success">تم حفظ البيانات في %s</string>
+    <string name="backup_failed">أذونات التخزين مفقودة، حاول مرة أخرى</string>
+    <string name="backup_failed_error_format">خطأ في النسخ الاحتياطي: %s</string>
+    <string name="restore_success">تم تحميل ملف النسخة الاحتياطية</string>
+    <string name="restore_failed_format">تعذّرت استعادة البيانات من الملف %s</string>
+    <string name="max_concurrent_downloads">أقصى عدد تنزيلات متوازية</string>
+    <string name="keep_screen_active">إبقاء الشاشة مضيئة</string>
+    <string name="apk_installer_settings">مثبّت APK</string>
+    <string name="apk_installer_settings_des">بعض الأجهزة لا تدعم مثبّت الحزم الجديد. جرّب الخيار القديم إذا لم تُثبَّت التحديثات.</string>
+    <string name="apk_installer_legacy">قديم</string>
+    <string name="apk_installer_package_installer">PackageInstaller</string>
+    <string name="skip_update">تخطي التحديث</string>
+    <string name="update_notification_downloading">جارٍ تنزيل تحديث التطبيق…</string>
+
+    <!-- البحث والمصادر -->
+    <string name="search">بحث</string>
+    <string name="search_hint">ابحث عن رواية…</string>
+    <string name="search_downloads">ابحث في التنزيلات…</string>
+    <string name="search_chapters_hint">ابحث في الفصول…</string>
+    <string name="search_providers">البحث في المصادر</string>
+    <string name="change_providers_descript">تغيير المصدر</string>
+    <string name="poster_open_source_descript">فتح المصدر</string>
+    <string name="back_to_search">العودة إلى البحث</string>
+    <string name="no_chapters_found">لم يتم العثور على فصول</string>
+    <string name="no_data">لا توجد بيانات</string>
+    <string name="error_loading_novel">خطأ في تحميل الرواية</string>
+    <string name="reload_error">إعادة محاولة الاتصال…</string>
+    <string name="action_bar_up_description">العودة للأعلى</string>
+
+    <!-- تفاصيل الرواية -->
+    <string name="synopsis">الوصف</string>
+    <string name="info">معلومات</string>
+    <string name="home_more_info">مزيد من المعلومات</string>
+    <string name="more_info">مزيد من المعلومات</string>
+    <string name="tags">الوسوم</string>
+    <string name="views">المشاهدات</string>
+    <string name="novel">رواية</string>
+    <string name="reviews">المراجعات</string>
+    <string name="related">مشابهة</string>
+    <string name="votes_format">%d صوتًا</string>
+    <string name="latest_format">الأحدث: %s</string>
+    <string name="poster_descript">الغلاف</string>
+    <string name="shadow_descript">ظل</string>
+    <string name="user_image_avatar">الصورة الرمزية</string>
+    <string name="battery_format">%d%%</string>
+    <string name="has_read">تمت قراءته</string>
+    <string name="not_read">لم يُقرأ</string>
+    <string name="chapter">فصل</string>
+    <string name="chapters">الفصول</string>
+    <string name="start_chapter">الفصول المتخطّاة</string>
+    <string name="exampleTXT">"هذه <annotation key="rounded">فقرة</annotation> عادية."</string>
+
+    <!-- الحالة -->
+    <string name="ongoing">مستمر</string>
+    <string name="completed">مكتمل</string>
+    <string name="dropped">متروك</string>
+    <string name="stubbed">مختصر</string>
+    <string name="type_reading">قيد القراءة</string>
+    <string name="type_on_hold">متوقف مؤقتًا</string>
+    <string name="type_completed">مكتمل</string>
+    <string name="type_dropped">متروك</string>
+    <string name="type_plan_to_read">للقراءة لاحقًا</string>
+    <string name="type_none">بلا</string>
+    <string name="unknown">غير معروف</string>
+    <string name="all">الكل</string>
+    <string name="overall">الإجمالي</string>
+
+    <!-- الترتيب والتصفية -->
+    <string name="filter">تصفية</string>
+    <string name="display">العرض</string>
+    <string name="filter_clear">مسح</string>
+    <string name="filter_no_matches">لا شيء يطابق هذه المرشّحات.</string>
+    <string name="library_filter_downloaded">المنزّلة</string>
+    <string name="library_filter_unread">غير المقروءة</string>
+    <string name="library_filter_started">المبدوءة</string>
+    <string name="library_empty">مكتبتك فارغة.</string>
+    <string name="filter_dialog_sort_by">ترتيب حسب</string>
+    <string name="filter_dialog_general">عام</string>
+    <string name="filter_dialog_order_by">الترتيب</string>
+    <string name="filter_dialog_genre">التصنيف</string>
+    <string name="mainpage_sort_by_button_text">ترتيب</string>
+    <string name="sort_downloads_descript">ترتيب التنزيلات</string>
+    <string name="sort_apply">تطبيق</string>
+    <string name="sort_cancel">إلغاء</string>
+    <string name="default_sort">افتراضي</string>
+    <string name="recently_sort">افتُتح حديثًا</string>
+    <string name="recently_checked_sort">أُعيد تحميله حديثًا</string>
+    <string name="recently_visisted_sort">قُرئ حديثًا</string>
+    <string name="alpha_sort">أبجديًا</string>
+    <string name="release_sort">ترتيب الإصدار</string>
+    <string name="download_sort">عدد التنزيلات</string>
+    <string name="download_perc">نسبة التنزيل</string>
+    <string name="recently_updated_sort">حُدّث حديثًا</string>
+    <string name="grid_view">شبكة</string>
+    <string name="list_view">قائمة</string>
+    <string name="browse_list_icon">أيقونة</string>
+
+    <!-- التنزيل -->
+    <string name="download">تنزيل</string>
+    <string name="download_from_chapter">تنزيل جزئي</string>
+    <string name="download_open_action">فتح</string>
+    <string name="downloaded">منزّل</string>
+    <string name="not_downloaded">غير منزّل</string>
+    <string name="download_failed">فشل التنزيل</string>
+    <string name="download_in_progress">جارٍ التنزيل…</string>
+    <string name="re_downloaded">إعادة التنزيل</string>
+    <string name="pause">إيقاف مؤقت</string>
+    <string name="resume">استئناف</string>
+    <string name="stop">إيقاف</string>
+    <string name="paused">متوقف مؤقتًا</string>
+    <string name="stopped">متوقف</string>
+    <string name="failed">فشل</string>
+    <string name="update">تحديث</string>
+    <string name="update_library">تحديث المكتبة</string>
+    <string name="loading">جارٍ التحميل…</string>
+    <string name="loading_format">تحميل %s…</string>
+    <string name="chapter_format">الفصل %s</string>
+    <string name="no_more_chapters">لا مزيد من الفصول</string>
+    <string name="no_update_found">لا توجد تحديثات</string>
+    <string name="new_update_found_format">تم العثور على تحديث جديد!\n %s -> %s</string>
+
+    <!-- EPUB -->
+    <string name="read_epub">قراءة EPUB</string>
+    <string name="import_epub">استيراد كتاب</string>
+    <string name="import_epubs">استيراد كتب</string>
+    <string name="select_chapter">اختر فصلًا</string>
+    <string name="select_location">اختر الموقع</string>
+    <string name="export_epub">تصدير EPUB</string>
+    <string name="export_epub_working">جارٍ تصدير EPUB…</string>
+    <string name="export_epub_saved">حُفظ باسم %1$s (%2$d فصلًا)</string>
+    <string name="export_epub_partial">حُفظ باسم %1$s (%2$d من %3$d فصلًا)</string>
+    <string name="export_epub_nothing">لا فصول منزّلة في هذا الكتاب للتصدير</string>
+    <string name="export_epub_failed_archive">تعذّر إنشاء EPUB: بيانات الكتاب غير مكتملة</string>
+    <string name="export_epub_failed_destination">تعذّر فتح الموقع المختار</string>
+    <string name="export_epub_failed_write">تعذّرت الكتابة في الموقع المختار</string>
+    <string name="export_epub_failed">تعذّر إنشاء EPUB</string>
+
+    <!-- قائمة الفصول -->
+    <string name="chapter_sheet_title">الفصول</string>
+    <string name="chapter_filter_hint">تصفية الفصول</string>
+    <string name="chapter_filter_all">الكل</string>
+    <string name="chapter_filter_unread">غير المقروءة</string>
+    <string name="chapter_filter_bookmarked">المرجعية</string>
+    <string name="chapter_filter_downloaded">المنزّلة</string>
+    <string name="chapter_empty_filter">لا فصول تطابق %1$s</string>
+    <string name="chapter_empty_search">لا فصول تطابق \"%1$s\"</string>
+    <string name="chapter_not_downloaded">غير منزّل</string>
+    <string name="chapter_state_read">مقروء</string>
+    <string name="chapter_state_unread">غير مقروء</string>
+    <string name="chapter_state_bookmarked">مرجعي</string>
+    <string name="chapter_bookmark_add">إضافة إشارة مرجعية</string>
+    <string name="chapter_bookmark_remove">إزالة الإشارة المرجعية</string>
+    <string name="chapter_mark_read">تعليم كمقروء</string>
+    <string name="chapter_mark_unread">تعليم كغير مقروء</string>
+    <string name="chapter_open_external">فتح في تطبيق آخر</string>
+    <string name="chapter_untitled">الفصل %1$d</string>
+    <string name="bookmark">إشارة مرجعية</string>
+    <string name="read">قراءة</string>
+
+    <!-- البحث داخل الكتاب -->
+    <string name="search_reader_action">بحث في الكتاب</string>
+    <string name="search_reader_hint">ابحث في هذا الكتاب</string>
+    <string name="search_reader_counter">%1$d / %2$d</string>
+    <string name="search_reader_previous">التطابق السابق</string>
+    <string name="search_reader_next">التطابق التالي</string>
+    <string name="search_reader_close">إغلاق البحث</string>
+
+    <!-- القارئ -->
+    <string name="reader_settings">إعدادات القارئ</string>
+    <string name="read_display_settings">الإعدادات</string>
+    <string name="read_action_settings">الإعدادات</string>
+    <string name="read_action_chapters">الفصول</string>
+    <string name="read_action_chapters_formatted">%s فصلًا</string>
+    <string name="read_action_tts">تحويل النص إلى كلام</string>
+    <string name="text_to_speech">تحويل النص إلى كلام</string>
+    <string name="read_action_screen_rotation">دوران الشاشة</string>
+    <string name="read_text_size">النص</string>
+    <string name="text_size">حجم النص</string>
+    <string name="text_font">خط النص</string>
+    <string name="reader_font">خط القارئ</string>
+    <string name="font">الخط</string>
+    <string name="text_padding">الهامش الجانبي للنص</string>
+    <string name="text_padding_top">الهامش العلوي للنص</string>
+    <string name="paragraph_spacing">التباعد بين الفقرات</string>
+    <string name="read_color">سمة القارئ</string>
+    <string name="reading_color">لون القراءة</string>
+    <string name="background_color">لون الخلفية</string>
+    <string name="text_color">لون النص</string>
+    <string name="show_battery">إظهار البطارية</string>
+    <string name="show_time">إظهار الوقت</string>
+    <string name="scroll_type">نوع التمرير</string>
+    <string name="inf_scroll">تمرير لا نهائي</string>
+    <string name="button_scroll">أزرار الفصول</string>
+    <string name="overscroll_scroll">تمرير إضافي</string>
+    <string name="scroll_with_volume_keys">التمرير بمفاتيح الصوت</string>
+    <string name="bionic_reading">القراءة البيونية</string>
+    <string name="selectable_text">نص قابل للتحديد</string>
+    <string name="show_authors_notes">إظهار ملاحظات المؤلف</string>
+    <string name="stream_read">قراءة متدفقة</string>
+    <string name="reload_chapter">إعادة تحميل الفصل</string>
+    <string name="reload_chapter_format">إعادة تحميل الفصل %s</string>
+    <string name="tab_translation">ترجمة</string>
+    <string name="translate_from">الترجمة من</string>
+    <string name="translate_to">الترجمة إلى</string>
+    <string name="toWhatLanguague">-></string>
+    <string name="google_translate">ترجمة Google</string>
+    <string name="online_translate">ترجمة عبر الإنترنت</string>
+    <string name="download_ml">تنزيل نموذج الترجمة</string>
+    <string name="download_ml_long">للترجمة محليًا يحتاج التطبيق إلى تنزيل نموذج الترجمة (~30 ميغابايت)</string>
+    <string name="unable_to_download_language">تعذّر تنزيل اللغة</string>
+    <string name="spoilers">حرق الأحداث</string>
+    <string name="result_share">مشاركة</string>
+    <string name="history_more_options">خيارات أكثر</string>
+    <string name="color_wheel">عجلة الألوان</string>
+    <string name="reset_value">إعادة إلى الافتراضي</string>
+
+    <!-- الاتجاه -->
+    <string name="default_text">افتراضي</string>
+    <string name="rotation_free">حر</string>
+    <string name="rotation_portrait">عمودي</string>
+    <string name="rotation_landscape">أفقي</string>
+    <string name="rotation_force_portrait">عمودي مثبّت</string>
+    <string name="rotation_force_landscape">أفقي مثبّت</string>
+
+    <!-- تحويل النص إلى كلام -->
+    <string name="tts_locale">اللغة</string>
+    <string name="tts_voice">الصوت</string>
+    <string name="tts_voice_title">صوت TTS</string>
+    <string name="tts_speed">سرعة TTS</string>
+    <string name="tts_pitch">نبرة TTS</string>
+    <string name="tts_language_error">تعذّر بدء TTS، نزّل اللغة</string>
+    <string name="text_to_speech_channel_description">قناة إشعارات تحويل النص إلى كلام</string>
+    <string name="lock_tts">تثبيت منطقة تمرير TTS</string>
+    <string name="sleep_timer">مؤقت النوم</string>
+    <string name="sleep_format">%d د</string>
+    <string name="sleep_format_stop">سيتوقف TTS خلال %d د</string>
+
+    <!-- Cloudflare -->
+    <string name="cloudflare_settings">Cloudflare</string>
+    <string name="cloudflare_enabled">تجاوز FlareSolverr</string>
+    <string name="cloudflare_enabled_desc">حلّ تحديات Cloudflare عبر FlareSolverr قبل الرجوع إلى WebView</string>
+    <string name="flare_solverr_url">رابط FlareSolverr</string>
+    <string name="flare_solverr_timeout">المهلة (بالثواني)</string>
+    <string name="flare_solverr_timeout_desc">أقصى مدة لطلب FlareSolverr (0-300 ث)</string>
+    <string name="flare_solverr_session_name">اسم الجلسة</string>
+    <string name="flare_solverr_session_ttl">عمر الجلسة (بالدقائق)</string>
+    <string name="flare_solverr_session_ttl_desc">مدة جلسة متصفح FlareSolverr (0-120 دقيقة)</string>
+    <string name="flare_solverr_response_fallback">الرجوع إلى الاستجابة</string>
+    <string name="flare_solverr_response_fallback_desc">استخدم استجابة FlareSolverr عندما تكون متاحة</string>
+
+    <!-- السجل والنوافذ -->
+    <string name="remove_history">حذف السجل</string>
+    <string name="remove_all_history">هل أنت متأكد؟\nسيُفقد السجل بالكامل.</string>
+    <string name="remove_from_history_format">سيؤدي هذا إلى إزالة %s من سجلك.\nهل أنت متأكد؟</string>
+    <string name="permanently_delete_format">سيؤدي هذا إلى حذف %s نهائيًا.\nهل أنت متأكد؟</string>
+    <string name="remove_from_bookmarks_format">سيؤدي هذا إلى إزالة %s من إشاراتك المرجعية.\nهل أنت متأكد؟</string>
+    <string name="delete">حذف</string>
+    <string name="remove">إزالة</string>
+    <string name="cancel">إلغاء</string>
+    <string name="ok">موافق</string>
+    <string name="close">إغلاق</string>
+    <string name="clear">مسح</string>
+    <string name="copylog">نسخ</string>
+    <string name="save">حفظ</string>
+    <string name="explore">استكشاف</string>
+    <string name="open_in_browser">فتح في المتصفح</string>
+    <string name="selected_format">%d محدّدة</string>
+
+    <!-- الأخطاء والتنبيهات -->
+    <string name="error_loading">خطأ في التحميل، حاول لاحقًا.</string>
+    <string name="got_null_data">بيانات فارغة</string>
+    <string name="unable_to_inflate">تعذّر إنشاء الواجهة بشكل صحيح، هذا خلل كبير ويجب الإبلاغ عنه فورًا %s</string>
+    <string name="toast_copied">تم النسخ!</string>
+    <string name="clipboard_too_large">نص كثير جدًا. تعذّر الحفظ في الحافظة.</string>
+    <string name="clipboard_permission_error">خطأ في الوصول إلى الحافظة، حاول مرة أخرى.</string>
+    <string name="clipboard_unknown_error">خطأ في النسخ، انسخ logcat واتصل بالدعم.</string>
+    <string name="show_log_cat">إظهار logcat 🐈</string>
+    <string name="log_cat">logcat 🐈</string>
+    <string name="log_cat_location">موقع logcat</string>
+    <string name="logcat_success">تم حفظ logcat في %s</string>
+</resources>

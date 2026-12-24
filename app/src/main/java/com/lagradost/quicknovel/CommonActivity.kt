@@ -110,6 +110,7 @@ object CommonActivity {
         val config = resources.configuration
         Locale.setDefault(locale)
         config.setLocale(locale)
+        config.setLayoutDirection(locale)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N)
             context.createConfigurationContext(config)

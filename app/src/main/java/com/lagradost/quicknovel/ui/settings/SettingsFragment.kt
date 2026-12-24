@@ -127,6 +127,9 @@ class SettingsFragment : PreferenceFragmentCompat() {
             Triple("", "Türkçe", "tr"),
             Triple("", "Español", "es"),
             Triple("", "Русский", "ru"),
+            Triple("", "Deutsch", "de"),
+            Triple("", "Français", "fr"),
+            Triple("", "العربية", "ar"),
             /* end language list */
         ).sortedBy { it.second.lowercase() } //ye, we go alphabetical, so ppl don't put their lang on top
 
@@ -202,7 +205,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
             val index = languageCodes.indexOf(current)
 
             activity?.showDialog(
-                languageNames, index, getString(R.string.provider_lang_settings), true, { }
+                languageNames, index, getString(R.string.locale_settings), true, { }
             ) { languageIndex ->
                 try {
                     val code = languageCodes[languageIndex]

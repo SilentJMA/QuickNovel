@@ -276,8 +276,82 @@
     <string name="export_epub_saved">Guardado como %1$s (%2$d capítulos)</string>
     <string name="export_epub_partial">Guardado como %1$s (%2$d de %3$d capítulos)</string>
     <string name="export_epub_nothing">Este libro no tiene capítulos descargados para exportar</string>
-        <string name="export_epub_failed_archive">No se pudo crear el EPUB: faltan datos del libro</string>
+    <string name="export_epub_failed_archive">No se pudo crear el EPUB: faltan datos del libro</string>
     <string name="export_epub_failed_destination">No se pudo abrir la ubicación elegida</string>
     <string name="export_epub_failed_write">No se pudo escribir en la ubicación elegida</string>
-<string name="export_epub_failed">No se pudo crear el EPUB</string>
+    <string name="export_epub_failed">No se pudo crear el EPUB</string>
+
+    <!-- Actualizaciones -->
+    <string name="title_updates">Actualizaciones</string>
+    <string name="updates_queue">Cola de descargas</string>
+    <string name="updates_queue_progress">%1$d/%2$d</string>
+    <string name="updates_today">Hoy</string>
+    <string name="updates_yesterday">Ayer</string>
+    <string name="updates_earlier">Anteriores</string>
+    <string name="updates_empty">Los capítulos descargados aparecerán aquí.</string>
+    <string name="updates_new_chapters">%1$d nuevos</string>
+
+    <!-- Biblioteca y filtros -->
+    <string name="update_library">Actualizar biblioteca</string>
+    <string name="filter">Filtrar</string>
+    <string name="display">Vista</string>
+    <string name="filter_clear">Limpiar</string>
+    <string name="filter_no_matches">Nada coincide con estos filtros.</string>
+    <string name="library_filter_downloaded">Descargados</string>
+    <string name="library_filter_unread">Sin leer</string>
+    <string name="library_filter_started">Empezados</string>
+    <string name="library_empty">Tu biblioteca está vacía.</string>
+
+    <!-- Nubes y red -->
+    <string name="cloudflare_settings">Cloudflare</string>
+    <string name="cloudflare_enabled">Omisión con FlareSolverr</string>
+    <string name="cloudflare_enabled_desc">Resuelve los desafíos de Cloudflare con FlareSolverr antes de recurrir al WebView</string>
+    <string name="flare_solverr_url">URL de FlareSolverr</string>
+    <string name="flare_solverr_timeout">Tiempo de espera (segundos)</string>
+    <string name="flare_solverr_timeout_desc">Tiempo máximo de una petición a FlareSolverr (0-300 s)</string>
+    <string name="flare_solverr_session_name">Nombre de sesión</string>
+    <string name="flare_solverr_session_ttl">Duración de sesión (minutos)</string>
+    <string name="flare_solverr_session_ttl_desc">Vida de la sesión del navegador de FlareSolverr (0-120 min)</string>
+    <string name="flare_solverr_response_fallback">Recurrir a la respuesta</string>
+    <string name="flare_solverr_response_fallback_desc">Usar la respuesta de FlareSolverr cuando esté disponible</string>
+
+    <!-- Instalador de APK y actualizaciones -->
+    <string name="apk_installer_settings">Instalador de APK</string>
+    <string name="apk_installer_settings_des">Algunos dispositivos no admiten el nuevo instalador de paquetes. Prueba la opción heredada si las actualizaciones no se instalan.</string>
+    <string name="apk_installer_legacy">Heredado</string>
+    <string name="apk_installer_package_installer">PackageInstaller</string>
+    <string name="skip_update">Omitir actualización</string>
+    <string name="update_notification_downloading">Descargando actualización de la app…</string>
+
+    <!-- Cadenas restantes -->
+    <string name="action_bar_up_description">Volver arriba</string>
+    <string name="active_providers">%d fuentes activadas</string>
+    <string name="all">Todo</string>
+    <string name="app_settings">Ajustes de la app</string>
+    <string name="backup_location">Ubicación de la copia de seguridad</string>
+    <string name="color">Color</string>
+    <string name="color_wheel">Rueda de color</string>
+    <string name="download_in_progress">Descargando…</string>
+    <string name="import_epubs">Importar libros</string>
+    <string name="log_cat">Logcat 🐈</string>
+    <string name="log_cat_location">Ubicación del logcat</string>
+    <string name="logcat_success">Logcat guardado en %s</string>
+    <string name="luminance">Luminancia</string>
+    <string name="max_concurrent_downloads">Descargas simultáneas máximas</string>
+    <string name="not_downloaded">No descargado</string>
+    <string name="not_read">Sin leer</string>
+    <string name="overall">General</string>
+    <string name="reader_settings">Ajustes del lector</string>
+    <string name="recently_checked_sort">Actualizado recientemente</string>
+    <string name="recently_visisted_sort">Leído recientemente</string>
+    <string name="release_sort">Orden de publicación</string>
+    <string name="remove_from_bookmarks_format">Esto quitará %s de tus marcadores.\n¿Seguro?</string>
+    <string name="search_chapters_hint">Buscar capítulos…</string>
+    <string name="select_location">Elegir ubicación</string>
+    <string name="selected_format">%d seleccionados</string>
+    <string name="spoilers">Spoilers</string>
+    <string name="translate_from">Traducir desde</string>
+    <string name="translate_to">Traducir a</string>
+    <string name="transparency">Transparencia</string>
+    <string name="tts_language_error">No se pudo iniciar el TTS, descarga el idioma</string>
 </resources>

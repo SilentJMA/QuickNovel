@@ -11,7 +11,7 @@
 [![License: GPL-3.0](https://img.shields.io/github/license/SilentJMA/QuickNovel?label=license&labelColor=27303D&color=0877d2)](./LICENSE)
 [![Android](https://img.shields.io/badge/Android-6.0%2B-3DDC84?labelColor=27303D&logo=android&logoColor=FFFFFF)](https://github.com/SilentJMA/QuickNovel/releases/latest)
 
-[English](README.md) | [Русский](README_RU.md)
+**English** | [Español](README_ES.md) | [Français](README_FR.md) | [Deutsch](README_DE.md) | [Русский](README_RU.md) | [العربية](README_AR.md)
 
 </div>
 

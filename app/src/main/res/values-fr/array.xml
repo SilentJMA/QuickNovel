@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="RatingFormat">
+        <item>5 étoiles (4.43★)</item>
+        <item>10 points (5/10)</item>
+        <item>10 points décimaux (5.5/10.0)</item>
+        <item>100 points (55/100)</item>
+    </string-array>
+    <string-array name="RatingFormatData">
+        <item>star</item>
+        <item>point10</item>
+        <item>point10d</item>
+        <item>point100</item>
+    </string-array>
+
+    <string-array name="GridFormat">
+        <item>Grille</item>
+        <item>Liste</item>
+        <item>Liste compacte</item>
+    </string-array>
+    <string-array name="GridFormatData">
+        <item>grid</item>
+        <item>list</item>
+        <item>compact_list</item>
+    </string-array>
+
+    <string-array name="DownloadGridFormat">
+        <item>Grille</item>
+        <item>Liste</item>
+    </string-array>
+    <string-array name="DownloadGridFormatData">
+        <item>grid</item>
+        <item>list</item>
+    </string-array>
+
+    <string-array name="themes_names">
+        <item>Sombre</item>
+        <item>Gris</item>
+        <item>Amoled</item>
+        <item>Flashbang</item>
+        <item>Material You</item>
+    </string-array>
+    <string-array name="themes_names_values">
+        <item>AmoledLight</item>
+        <item>Black</item>
+        <item>Amoled</item>
+        <item>Light</item>
+        <item>Monet</item>
+    </string-array>
+
+    <string-array name="themes_overlay_names">
+        <item>Normal</item>
+        <item>Rose giroflée</item>
+        <item>Vert sombre</item>
+        <item>Marron</item>
+        <item>Bleu marine</item>
+        <item>Gris</item>
+        <item>Blanc</item>
+        <item>Brun</item>
+        <item>Frais</item>
+        <item>Feu</item>
+        <item>Violet</item>
+        <item>Vert</item>
+        <item>Pomme</item>
+        <item>Banane</item>
+        <item>Fête</item>
+        <item>Rose</item>
+        <item>Material You</item>
+        <item>Material You (secondaire)</item>
+    </string-array>
+    <string-array name="themes_overlay_names_values">
+        <item>Normal</item>
+        <item>CarnationPink</item>
+        <item>DarkGreen</item>
+        <item>Maroon</item>
+        <item>NavyBlue</item>
+        <item>Grey</item>
+        <item>White</item>
+        <item>Brown</item>
+        <item>Blue</item>
+        <item>Red</item>
+        <item>Purple</item>
+        <item>Green</item>
+        <item>GreenApple</item>
+        <item>Banana</item>
+        <item>Party</item>
+        <item>Pink</item>
+        <item>Monet</item>
+        <item>Monet2</item>
+    </string-array>
+
+    <array name="readerBgColors">
+        <item>@color/readerBackground</item>
+        <item>#2B2C30</item>
+        <item>#F7DFC6</item>
+        <item>#000</item>
+        <item>#FFF</item>
+    </array>
+    <array name="readerTextColors">
+        <item>@color/readerTextColor</item>
+        <item>@color/readerTextColor</item>
+        <item>#593100</item>
+        <item>@color/readerTextColor</item>
+        <item>#111</item>
+    </array>
+
+    <array name="apk_installer_pref">
+        <item>@string/apk_installer_package_installer</item>
+        <item>@string/apk_installer_legacy</item>
+    </array>
+    <array name="apk_installer_values">
+        <item>0</item>
+        <item>1</item>
+    </array>
+</resources>

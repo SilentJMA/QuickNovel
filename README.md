@@ -49,8 +49,8 @@ uninstall the official app before installing this build — the two cannot be in
 - **Background downloads.** A WorkManager queue that keeps running while you read or leave the app,
   with pause, resume and stop from the queue screen.
 - **Library.** Covers only in grid mode, with the chapter and progress badges on the poster; a list
-  mode that carries the title, the author and your progress. Filter by downloaded, unread or started,
-  sort the whole library, and the selection survives a restart.
+  mode that carries the title, the author and your progress. Filter by downloads, reading, on-hold,
+  plan to read or completed, sort the whole library, and the selection survives a restart.
 - **Updates.** One screen for what changed: the download queue first, then novels that gained chapters
   since you last read them, grouped into Today, Yesterday and Earlier.
 - **Cloudflare bypass.** A local FlareSolverr instance when one is reachable, otherwise an in-app

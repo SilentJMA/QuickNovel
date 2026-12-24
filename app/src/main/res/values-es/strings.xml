@@ -297,9 +297,7 @@
     <string name="display">Vista</string>
     <string name="filter_clear">Limpiar</string>
     <string name="filter_no_matches">Nada coincide con estos filtros.</string>
-    <string name="library_filter_downloaded">Descargados</string>
-    <string name="library_filter_unread">Sin leer</string>
-    <string name="library_filter_started">Empezados</string>
+    <string name="library_filter_downloads">Descargas</string>
     <string name="library_empty">Tu biblioteca está vacía.</string>
 
     <!-- Nubes y red -->

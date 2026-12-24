@@ -118,9 +118,7 @@
     <string name="display">العرض</string>
     <string name="filter_clear">مسح</string>
     <string name="filter_no_matches">لا شيء يطابق هذه المرشّحات.</string>
-    <string name="library_filter_downloaded">المنزّلة</string>
-    <string name="library_filter_unread">غير المقروءة</string>
-    <string name="library_filter_started">المبدوءة</string>
+    <string name="library_filter_downloads">المنزّلة</string>
     <string name="library_empty">مكتبتك فارغة.</string>
     <string name="filter_dialog_sort_by">ترتيب حسب</string>
     <string name="filter_dialog_general">عام</string>

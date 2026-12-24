@@ -345,9 +345,7 @@
     <string name="filter">Filter</string>
     <string name="display">Display</string>
     <string name="filter_clear">Clear</string>
-    <string name="library_filter_downloaded">Downloaded</string>
-    <string name="library_filter_unread">Unread</string>
-    <string name="library_filter_started">Started</string>
+    <string name="library_filter_downloads">Downloads</string>
     <string name="filter_no_matches">Nothing matches these filters.</string>
     <string name="library_empty">Your library is empty.</string>
     <string name="opds_catalogs">OPDS Catalogs</string>

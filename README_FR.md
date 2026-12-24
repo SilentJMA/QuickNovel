@@ -51,8 +51,8 @@ peuvent pas coexister.
   tu quittes l'app, avec pause, reprise et arrêt depuis l'écran de la file.
 - **Bibliothèque.** Couvertures seules en mode grille, avec les badges de chapitres et de progression
   sur l'affiche ; un mode liste qui porte le titre, l'auteur et ta progression. Filtre par
-  téléchargés, non lus ou commencés, trie toute la bibliothèque, et la sélection survit à un
-  redémarrage.
+  téléchargements, en cours de lecture, en pause, à lire ou terminé, trie toute la bibliothèque, et la
+  sélection survit à un redémarrage.
 - **Nouveautés.** Un seul écran pour ce qui a changé : la file de téléchargement d'abord, puis les
   romans qui ont gagné des chapitres depuis ta dernière lecture, groupés en Aujourd'hui, Hier et Plus
   tôt.

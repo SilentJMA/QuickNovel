@@ -335,11 +335,7 @@ fun LibraryFiltersDialog(
     dismiss: () -> Unit,
     confirm: (Set<LibraryFilter>) -> Unit,
 ) {
-    val entries = mapOf(
-        LibraryFilter.Downloaded to stringResource(R.string.library_filter_downloaded),
-        LibraryFilter.Unread to stringResource(R.string.library_filter_unread),
-        LibraryFilter.Started to stringResource(R.string.library_filter_started),
-    )
+    val entries = LibraryFilter.entries.associateWith { filter -> stringResource(filter.label) }
     MultiSelectDialog(
         entries = entries,
         selectedKeys = selected,

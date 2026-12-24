@@ -20,6 +20,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.referentialEqualityPolicy
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
+import androidx.core.view.forEach
 import androidx.core.view.isVisible
 import androidx.fragment.app.FragmentActivity
 import androidx.navigation.NavController
@@ -552,6 +553,9 @@ class MainActivity : AppCompatActivity() {
 
         binding?.apply {
             navView.isVisible = isNavVisible
+            // A tap is the only thing that marks a tab, so going back to a section would
+            // leave the tab it came from highlighted.
+            navView.menu.forEach { it.isChecked = destination.matchDestination(it.itemId) }
         }
     }
 
@@ -595,6 +599,10 @@ class MainActivity : AppCompatActivity() {
                 } else detachBackPressedCallback()
             }*/
         }
+
+        // Adding the listener does not replay the current destination, so a restored graph
+        // would keep whatever tab the bar marked on its own.
+        navController.currentDestination?.let { updateNavBar(it) }
 
         val navView: BottomNavigationView = findViewById(R.id.nav_view)
 

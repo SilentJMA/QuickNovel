@@ -34,14 +34,9 @@ import com.lagradost.quicknovel.ui.common.ImmutableSearchResponse
 import com.lagradost.quicknovel.ui.common.SearchResponseAction
 import com.lagradost.quicknovel.ui.common.SearchResponseOperation
 import com.lagradost.quicknovel.ui.common.SortingMethodType
-import com.lagradost.quicknovel.ui.common.updateRow
-import com.lagradost.quicknovel.ui.common.updateRows
 import com.lagradost.quicknovel.ui.download.DownloadDialog.DeleteBookmark
 import com.lagradost.quicknovel.ui.download.DownloadDialog.DeleteItem
 import com.lagradost.quicknovel.util.ResultCached
-import kotlinx.collections.immutable.PersistentList
-import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.toPersistentHashMap
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.collections.immutable.toPersistentMap
 import kotlinx.coroutines.Dispatchers
@@ -57,19 +52,18 @@ const val REVERSE_CHAPTER_SORT = 12
 @Immutable
 data class DownloadPageState(
     val query: String = "",
-    val pages: PersistentList<ImmutableSearchList> = persistentListOf(),
-    val downloadSortingMethod: SortingMethodType = SortingMethodType.Default,
-    val bookmarkSortingMethod: SortingMethodType = SortingMethodType.Default,
-    val activePage: Int = 0,
+    val page: ImmutableSearchList = ImmutableSearchList(),
+    val sortingMethod: SortingMethodType = SortingMethodType.Default,
     val filters: Set<LibraryFilter> = emptySet(),
+    /** False until the first load is done, so the empty state does not flash before it */
+    val loaded: Boolean = false,
     /** null -> not shown */
     val dialog: DownloadDialog? = null,
 )
 
 @Immutable
 sealed class DownloadDialog {
-    object SortDownloads : DownloadDialog()
-    object SortBookmarks : DownloadDialog()
+    object Sorting : DownloadDialog()
     object Filters : DownloadDialog()
     data class DeleteItem(val item: ImmutableSearchResponse) : DownloadDialog()
     data class DeleteBookmark(val item: ImmutableSearchResponse) : DownloadDialog()
@@ -83,12 +77,7 @@ sealed class DownloadPageAction {
     object ShowSorting : DownloadPageAction()
     object ShowFilters : DownloadPageAction()
     object DismissDialog : DownloadPageAction()
-    data class SelectSortingMethod(
-        val downloadSortingMethod: SortingMethodType? = null,
-        val regularSortingMethod: SortingMethodType? = null
-    ) : DownloadPageAction()
-
-    data class SelectPage(val page: Int) : DownloadPageAction()
+    data class SelectSortingMethod(val sortingMethod: SortingMethodType) : DownloadPageAction()
     data class SetFilters(val filters: Set<LibraryFilter>) : DownloadPageAction()
 }
 
@@ -96,27 +85,13 @@ class DownloadViewModel2(
     val appSettings: AppSettings
 ) : ViewModel(), ActionHandler<DownloadPageAction>,
     StateContainer<DownloadPageState> by DefaultStateContainer(DownloadPageState()) {
-    companion object {
-        val readList = persistentListOf(
-            ReadType.READING,
-            ReadType.ON_HOLD,
-            ReadType.PLAN_TO_READ,
-            ReadType.COMPLETED,
-            ReadType.DROPPED,
-        )
-    }
-
     private val searchPipe = DebounceQuery()
     override fun onAction(action: DownloadPageAction) {
         when (action) {
             is DownloadPageAction.Refresh -> {
                 viewModelScope.launch {
-                    val page = state.value.activePage
-                    if (page == 0) {
-                        refreshDownloads()
-                    } else {
-                        refreshPage(page)
-                    }
+                    refreshDownloads()
+                    refreshBookmarks()
                 }
             }
 
@@ -132,13 +107,7 @@ class DownloadViewModel2(
 
             DownloadPageAction.ShowSorting -> {
                 updateState {
-                    copy(
-                        dialog = if (activePage == 0) {
-                            DownloadDialog.SortDownloads
-                        } else {
-                            DownloadDialog.SortBookmarks
-                        }
-                    )
+                    copy(dialog = DownloadDialog.Sorting)
                 }
             }
 
@@ -155,13 +124,6 @@ class DownloadViewModel2(
                 }
             }
 
-            is DownloadPageAction.SelectPage -> {
-                appSettings.downloads.currentPage.set(action.page)
-                updateState {
-                    copy(activePage = action.page)
-                }
-            }
-
             DownloadPageAction.DismissDialog -> {
                 updateState {
                     copy(dialog = null)
@@ -170,24 +132,10 @@ class DownloadViewModel2(
 
             is DownloadPageAction.SelectSortingMethod -> {
                 updateState {
-                    val newBookmarkSortingMethod =
-                        action.regularSortingMethod ?: bookmarkSortingMethod
-                    val newDownloadSortingMethod =
-                        action.downloadSortingMethod ?: downloadSortingMethod
-
-                    appSettings.downloads.downloadSortingMethod.set(newDownloadSortingMethod)
-                    appSettings.downloads.bookmarkSortingMethod.set(newBookmarkSortingMethod)
-
-                    val activeQuery = query
+                    appSettings.downloads.downloadSortingMethod.set(action.sortingMethod)
                     copy(
-                        downloadSortingMethod = newDownloadSortingMethod,
-                        bookmarkSortingMethod = newBookmarkSortingMethod,
-                        pages = pages.updateRows { index ->
-                            search(
-                                query = activeQuery,
-                                sortingMethod = if (index == 0) newDownloadSortingMethod else newBookmarkSortingMethod
-                            )
-                        }
+                        sortingMethod = action.sortingMethod,
+                        page = page.search(sortingMethod = action.sortingMethod)
                     )
                 }
             }
@@ -198,10 +146,8 @@ class DownloadViewModel2(
         // This is a hijack of the "generating" system, however we assume that it is fine
         updateState {
             copy(
-                pages = pages.updateRow(item.page) {
-                    update(item.id) {
-                        copy(generating = item.refreshing)
-                    }
+                page = page.update(item.id) {
+                    copy(generating = item.refreshing)
                 },
             )
         }
@@ -209,35 +155,25 @@ class DownloadViewModel2(
 
     private fun onBookmarkChanged(id: Int) = viewModelScope.launch {
         val result = getKey<ResultCached>(RESULT_BOOKMARK, id.toString())
-        val state = getKey<Int>(RESULT_BOOKMARK_STATE, id.toString())
+        val bookmarkState = getKey<Int>(RESULT_BOOKMARK_STATE, id.toString())
 
-        // Always remove it, and then readd it
         updateState {
-            copy(
-                pages = pages.updateRows { index ->
-                    if (index != 0) {
-                        delete(id)
+            val existing = page.data[id]
+            /** A download owns the row; the bookmark only carries a reading status */
+            if (existing?.downloadState != null) return@updateState this
+
+            if (result == null || ReadType.fromSpinner(bookmarkState) == ReadType.NONE) {
+                copy(page = page.delete(id))
+            } else {
+                val response = ImmutableSearchResponse.from(result)
+                copy(
+                    page = if (existing == null) {
+                        page.insert(id, response)
                     } else {
-                        this
+                        page.update(id) { response }
                     }
-                },
-            )
-        }
-        if (result == null || state == null) {
-            return@launch
-        }
-
-        val newIndex = readList.indexOf(ReadType.fromSpinner(state))
-        if (newIndex == -1) {
-            return@launch
-        }
-        val response = ImmutableSearchResponse.from(result)
-        updateState {
-            copy(
-                pages = pages.updateRow(newIndex + 1) {
-                    insert(id, response)
-                },
-            )
+                )
+            }
         }
     }
 
@@ -247,22 +183,12 @@ class DownloadViewModel2(
             if (BookReader.openStoredChapters(response)) return@launch
             BookReader.readEpub(response, generating = {
                 updateState {
-                    copy(pages = pages.updateRow(0) {
-                        update(id) {
-                            copy(generating = true)
-                        }
-                    })
+                    copy(page = page.update(id) { copy(generating = true) })
                 }
             })
         } finally {
             updateState {
-                copy(pages = pages.updateRow(0) {
-                    update(id) {
-                        copy(
-                            generating = false,
-                        )
-                    }
-                })
+                copy(page = page.update(id) { copy(generating = false) })
             }
         }
     }
@@ -272,22 +198,12 @@ class DownloadViewModel2(
         try {
             BookReader.streamRead(response, generating = {
                 updateState {
-                    copy(pages = pages.updateRow(0) {
-                        update(id) {
-                            copy(generating = true)
-                        }
-                    })
+                    copy(page = page.update(id) { copy(generating = true) })
                 }
             })
         } finally {
             updateState {
-                copy(pages = pages.updateRow(0) {
-                    update(id) {
-                        copy(
-                            generating = false,
-                        )
-                    }
-                })
+                copy(page = page.update(id) { copy(generating = false) })
             }
         }
     }
@@ -324,15 +240,7 @@ class DownloadViewModel2(
                     removeKey(RESULT_BOOKMARK, id.toString())
                     removeKey(RESULT_BOOKMARK_STATE, id.toString())
                     updateState {
-                        copy(
-                            pages = pages.updateRows { index ->
-                                if (index != 0) {
-                                    delete(id)
-                                } else {
-                                    this
-                                }
-                            },
-                        )
+                        copy(page = page.delete(id))
                     }
                 }
             }
@@ -377,17 +285,20 @@ class DownloadViewModel2(
     }
 
 
-    fun refreshPage(page: Int) {
-        val pageData = state.value.pages.getOrNull(page) ?: return
+    suspend fun refreshBookmarks() = withContext(Dispatchers.Default) {
+        val pageData = state.value.page
+        val bookmarked = pageData.sorted
+            .mapNotNull { id -> pageData.data[id] }
+            .filter { response -> response.id?.let { id -> getKey<Int>(RESULT_BOOKMARK_STATE, id.toString()) } != null }
+            .toPersistentList()
+        if (bookmarked.isEmpty()) return@withContext
         BookDownloader.refreshBookmarks(
-            data = BookRefreshListPayload(responses = pageData.sorted.map { pageData.data[it]!! }
-                .toPersistentList(), page = page)
+            data = BookRefreshListPayload(responses = bookmarked, page = 0)
         )
     }
 
     suspend fun refreshDownloads() = withContext(Dispatchers.Default) {
-        val progressState = state.value
-        val downloadPage = progressState.pages.getOrNull(0) ?: return@withContext
+        val downloadPage = state.value.page
 
         val values =
             /** Only refresh the selected ones */
@@ -427,9 +338,7 @@ class DownloadViewModel2(
                 updateState {
                     copy(
                         query = newQuery,
-                        pages = pages.updateRows {
-                            search(newQuery)
-                        }
+                        page = page.search(newQuery)
                     )
                 }
             }
@@ -458,69 +367,68 @@ class DownloadViewModel2(
 
     fun onOpen(id: Int) {
         updateState {
-            copy(pages = pages.updateRows {
-                update(id) {
-                    copy(
-                        lastChaptersRead = ImmutableSearchResponse.lastChaptersRead(name, id),
-                        timeOfPageOpened = ImmutableSearchResponse.timeOfPageOpened(id),
-                        epubSize = ImmutableSearchResponse.epubSize(id)
-                    )
-                }
+            copy(page = page.update(id) {
+                copy(
+                    lastChaptersRead = ImmutableSearchResponse.lastChaptersRead(name, id),
+                    timeOfPageOpened = ImmutableSearchResponse.timeOfPageOpened(id),
+                    epubSize = ImmutableSearchResponse.epubSize(id)
+                )
             })
         }
     }
 
     fun onChapterChanged(name: String) {
         updateState {
-            copy(pages = pages.updateRows {
-                val ids = data.filter { it.value.name == name }
-                if (ids.isEmpty()) return@updateRows this
-
-                var out = this
-                for (id in ids.keys) {
-                    out = out.update(id) {
-                        copy(
-                            lastChaptersRead = ImmutableSearchResponse.lastChaptersRead(name, id),
-                            chaptersRead = ImmutableSearchResponse.chaptersRead(id),
-                            timeOfPageOpened = ImmutableSearchResponse.timeOfPageOpened(id),
-                            epubSize = ImmutableSearchResponse.epubSize(id)
-                        )
-                    }
+            var out = page
+            val ids = out.data.filter { it.value.name == name }
+            for (id in ids.keys) {
+                out = out.update(id) {
+                    copy(
+                        lastChaptersRead = ImmutableSearchResponse.lastChaptersRead(name, id),
+                        chaptersRead = ImmutableSearchResponse.chaptersRead(id),
+                        timeOfPageOpened = ImmutableSearchResponse.timeOfPageOpened(id),
+                        epubSize = ImmutableSearchResponse.epubSize(id)
+                    )
                 }
-                return@updateRows out
-            })
+            }
+            copy(page = out)
         }
     }
 
     fun onDownloadAdded(item: BookStateChanged) = viewModelScope.launch {
         updateState {
+            val newResponse = item.response
             copy(
-                pages = pages.updateRow(0) {
-                    val newResponse = item.response
-                    if (data.containsKey(item.id)) {
-                        update(item.id) {
-                            /**
-                             * We want to keep the uuid stuff here, and avoid setting loadData,
-                             * as that causes a cache problem */
-                            newResponse.copy(
-                                timeOfPageOpened = timeOfPageOpened,
-                                randomUuid = randomUuid,
-                                loadData = null,
-                            )
-                        }
-                    } else {
-                        insert(item.id, newResponse.copy(loadData = null))
+                page = if (page.data.containsKey(item.id)) {
+                    page.update(item.id) {
+                        /** We want to keep the uuid stuff here, and avoid setting loadData,
+                         * as that causes a cache problem */
+                        newResponse.copy(
+                            timeOfPageOpened = timeOfPageOpened,
+                            randomUuid = randomUuid,
+                            loadData = null,
+                        )
                     }
+                } else {
+                    page.insert(item.id, newResponse.copy(loadData = null))
                 },
             )
         }
     }
 
     fun onDownloadRemoved(id: Int) = viewModelScope.launch {
+        val bookmark = getKey<ResultCached>(RESULT_BOOKMARK, id.toString())
+        val bookmarkState = getKey<Int>(RESULT_BOOKMARK_STATE, id.toString())
+        val bookmarkResponse = bookmark
+            ?.takeIf { ReadType.fromSpinner(bookmarkState) != ReadType.NONE }
+            ?.let { ImmutableSearchResponse.from(it.copy(id = id)) }
+
         updateState {
             copy(
-                pages = pages.updateRow(0) {
-                    delete(id)
+                page = when {
+                    bookmarkResponse == null -> page.delete(id)
+                    page.data.containsKey(id) -> page.update(id) { bookmarkResponse }
+                    else -> page.insert(id, bookmarkResponse)
                 },
             )
         }
@@ -528,10 +436,8 @@ class DownloadViewModel2(
 
     suspend fun loadAll() = withContext(Dispatchers.Default) {
         run {
-            val newDownloadSortingMethod = appSettings.downloads.downloadSortingMethod.get()
-            val newBookmarkSortingMethod = appSettings.downloads.bookmarkSortingMethod.get()
+            val newSortingMethod = appSettings.downloads.downloadSortingMethod.get()
             val newQuery = ""
-            val startPage = appSettings.downloads.currentPage.get()
             val newFilters = appSettings.downloads.libraryFilters.get()
                 .mapNotNullTo(mutableSetOf()) { name ->
                     LibraryFilter.values().firstOrNull { filter -> filter.name == name }
@@ -539,24 +445,17 @@ class DownloadViewModel2(
             updateState {
                 copy(
                     query = newQuery,
-                    bookmarkSortingMethod = newBookmarkSortingMethod,
-                    downloadSortingMethod = newDownloadSortingMethod,
-                    activePage = startPage,
+                    sortingMethod = newSortingMethod,
                     filters = newFilters
                 )
             }
         }
 
-        val mapping: HashMap<Int, ArrayList<Pair<Int, ImmutableSearchResponse>>> = hashMapOf(
-            ReadType.PLAN_TO_READ.prefValue to arrayListOf(),
-            ReadType.DROPPED.prefValue to arrayListOf(),
-            ReadType.COMPLETED.prefValue to arrayListOf(),
-            ReadType.ON_HOLD.prefValue to arrayListOf(),
-            ReadType.READING.prefValue to arrayListOf(),
-        )
+        val bookmarks = hashMapOf<Int, ImmutableSearchResponse>()
         val keys = getKeys(RESULT_BOOKMARK_STATE)
         for (key in keys ?: emptyList()) {
             val type = getKey<Int>(key) ?: continue
+            if (ReadType.fromSpinner(type) == ReadType.NONE) continue
             val id = key.replaceFirst(
                 RESULT_BOOKMARK_STATE,
                 RESULT_BOOKMARK
@@ -564,42 +463,28 @@ class DownloadViewModel2(
             val cached = getKey<ResultCached>(id) ?: continue
             // Very weird issue tbh
             val correctId = key.removePrefix("$RESULT_BOOKMARK_STATE/").toIntOrNull() ?: cached.id
-            mapping[type]?.add(
-                correctId to ImmutableSearchResponse.from(cached.copy(id = correctId))
-            )
+            bookmarks[correctId] = ImmutableSearchResponse.from(cached.copy(id = correctId))
         }
 
         /** Somewhat racy here, but we assume that setupMutex is taken by the BookDownloader3 first */
-        val map = setupMutex.withLock {
+        val downloads = setupMutex.withLock {
             BookState.currentStatusMap.entries.associate { it.key to it.value.response }
-                .toPersistentMap()
         }
 
         val stateValue = state.value
 
-        val concat: List<ImmutableSearchList> = buildList {
-            add(
-                ImmutableSearchList.new(
-                    map,
-                    stateValue.query,
-                    stateValue.downloadSortingMethod
-                )
-            )
-            for (x in readList) {
-                add(
-                    ImmutableSearchList.new(
-                        mapping[x.prefValue]!!.toMap().toPersistentHashMap(),
-                        stateValue.query,
-                        stateValue.bookmarkSortingMethod
-                    )
-                )
-            }
-        }
-
-        val pages = concat.toPersistentList()
+        /** A novel is one row even when it is both downloaded and bookmarked; the download wins */
+        val merged = (bookmarks + downloads).toPersistentMap()
 
         updateState {
-            copy(pages = pages)
+            copy(
+                page = ImmutableSearchList.new(
+                    merged,
+                    stateValue.query,
+                    stateValue.sortingMethod
+                ),
+                loaded = true
+            )
         }
     }
 }

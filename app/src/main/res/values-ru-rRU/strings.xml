@@ -111,7 +111,6 @@
     <string name="text_color">Цвет текста</string>
     <string name="history_more_options">Другие опции</string>
     <string name="stream_read">Чтение онлай</string>
-    <string name="tab_downloads">Загрузки</string>
     <string name="text_size">Размер текста</string>
     <string name="text_padding">Боковые отступы текста</string>
     <string name="reset_value">Сбросить по умолчанию</string>

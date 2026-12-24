@@ -78,16 +78,8 @@ class MainPagePreferences(preferences: PreferenceStore) {
 
 class DownloadPagePreferences(preferences: PreferenceStore) {
     val maxConcurrentDownloads = preferences.getInt("download_max_concurrent", 10)
-    val currentPage = preferences.getInt(
-        "download_current_tab",
-        0,
-    )
     val downloadSortingMethod = preferences.getEnum(
         "download_sorting_method",
-        SortingMethodType.Default,
-    )
-    val bookmarkSortingMethod = preferences.getEnum(
-        "bookmark_sorting_method",
         SortingMethodType.Default,
     )
     val isRow = preferences.getBoolean("download_list_view_key", true)

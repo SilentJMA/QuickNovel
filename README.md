@@ -78,7 +78,9 @@ whether new chapters are waiting.
 Filter, sort and display sit in the header rather than behind a floating button. The
 filters are *downloaded*, *unread* and *started*, they combine, and the selection survives a restart. The
 search field carries a three-dot menu with *Update library* and the two EPUB import actions, so the
-library opens straight into its books with no title bar above them.
+library opens straight into its books with no title bar above them. The row of reading-status tabs under
+the grid is gone too: the library is one list of everything downloaded or bookmarked, sorted with the
+same control, and a novel's reading status is set from its own page.
 
 Updates answers what changed. Anything downloading, paused, stopped or failed is listed first with its
 chapter count and a pause-or-resume and stop control. Below that, novels that gained chapters since you

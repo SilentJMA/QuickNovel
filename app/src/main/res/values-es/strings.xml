@@ -48,7 +48,6 @@
     <string name="downloaded">Descargado</string>
     <string name="re_downloaded">Volver a descargar</string>
     <string name="import_epub">Importar un libro</string>
-    <string name="tab_downloads">Descargas</string>
 
     <!-- Acciones de Usuario -->
     <string name="read_epub">Leer libro</string>

@@ -491,22 +491,6 @@ object SettingScreen : SearchableSettings {
                             openInBrowser("https://github.com/LagradOst/QuickNovel")
                         }
                     ),
-                    Preference.PreferenceItem.TextPreference(
-                        icon = painterResource(R.drawable.cs3_cloud),
-                        title = "Anime and Movie app by the same devs",
-                        subtitle = "https://github.com/recloudstream/cloudstream",
-                        onClick = {
-                            openInBrowser("https://github.com/recloudstream/cloudstream")
-                        }
-                    ),
-                    Preference.PreferenceItem.TextPreference(
-                        icon = painterResource(R.drawable.ic_baseline_discord_24),
-                        title = "Join Discord",
-                        subtitle = "https://discord.gg/5Hus6fM",
-                        onClick = {
-                            openInBrowser("https://discord.gg/5Hus6fM")
-                        }
-                    ),
                 )
             ))
     }

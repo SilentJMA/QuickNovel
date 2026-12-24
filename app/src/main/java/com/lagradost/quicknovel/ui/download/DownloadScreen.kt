@@ -21,8 +21,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -34,7 +32,6 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -64,7 +61,6 @@ import com.lagradost.cloudstream4.theme.CloudStreamPreviewTheme
 import com.lagradost.quicknovel.MainActivity
 import com.lagradost.quicknovel.R
 import com.lagradost.quicknovel.compose.BaseSearchBar
-import com.lagradost.quicknovel.ui.common.HorizontalTab
 import com.lagradost.quicknovel.ui.common.ImmutableSearchList
 import com.lagradost.quicknovel.ui.common.ToolbarActionButton
 import com.lagradost.quicknovel.ui.common.applyLibraryFilters
@@ -74,12 +70,10 @@ import com.lagradost.quicknovel.ui.common.SearchResponseAction
 import com.lagradost.quicknovel.ui.common.SearchResponseOperation
 import com.lagradost.quicknovel.ui.common.SortingMethodPair
 import com.lagradost.quicknovel.ui.common.SortingMethodType
-import com.lagradost.quicknovel.ui.common.normalSortingMethods
 import com.lagradost.quicknovel.ui.common.sortingMethods
 import com.mihon.material.padding
 import com.mihon.presentation.settings.collectAsState
 import kotlinx.collections.immutable.PersistentList
-import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -101,20 +95,10 @@ fun DownloadScreen(
     onAction: (DownloadPageAction) -> Unit
 ) {
     DownloadDialogs(
-        downloadSortingMethod = state.downloadSortingMethod,
-        regularSortingMethod = state.bookmarkSortingMethod,
+        sortingMethod = state.sortingMethod,
         filters = state.filters,
         dialog = state.dialog,
         onAction = onAction
-    )
-
-    val pagesNames = persistentListOf(
-        R.string.tab_downloads,
-        R.string.type_reading,
-        R.string.type_on_hold,
-        R.string.type_plan_to_read,
-        R.string.type_completed,
-        R.string.type_dropped,
     )
 
     val store = rememberAppSettings()
@@ -159,43 +143,23 @@ fun DownloadScreen(
             .fillMaxSize()
             .nestedScroll(scrollBehavior.nestedScrollConnection)
     ) { innerPadding ->
-        if (state.pages.isEmpty()) return@Scaffold
+        if (!state.loaded) return@Scaffold
 
-        val pagerState = rememberPagerState(
-            initialPage = state.activePage.coerceIn(0, pagesNames.size - 1),
-            pageCount = { pagesNames.size }
-        )
-
-        val currentPage = pagerState.currentPage
-        LaunchedEffect(currentPage) {
-            onAction(DownloadPageAction.SelectPage(currentPage))
-        }
-
-        Column {
-            HorizontalPager(
-                state = pagerState,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    // This fixes the double padding from the bottom nav bar
-                    .padding(
-                        start = innerPadding.calculateStartPadding(LocalLayoutDirection.current),
-                        end = innerPadding.calculateEndPadding(LocalLayoutDirection.current),
-                        top = innerPadding.calculateTopPadding()
-                    )
-                    .weight(1.0f)
-            ) { page ->
-                DownloadRow(
-                    isRow = downloadIsRowState,
-                    index = page,
-                    row = state.pages.getOrNull(page) ?: ImmutableSearchList(),
-                    filters = state.filters,
-                    onAction = onAction)
-            }
-
-            HorizontalTab(
-                pagerState,
-                pagesNames,
-                containerColor = MaterialTheme.colorScheme.surfaceVariant
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                // This fixes the double padding from the bottom nav bar
+                .padding(
+                    start = innerPadding.calculateStartPadding(LocalLayoutDirection.current),
+                    end = innerPadding.calculateEndPadding(LocalLayoutDirection.current),
+                    top = innerPadding.calculateTopPadding()
+                )
+        ) {
+            DownloadRow(
+                isRow = downloadIsRowState,
+                row = state.page,
+                filters = state.filters,
+                onAction = onAction
             )
         }
     }
@@ -279,8 +243,7 @@ fun LibraryActionRow(
 
 @Composable
 fun DownloadDialogs(
-    downloadSortingMethod: SortingMethodType,
-    regularSortingMethod: SortingMethodType,
+    sortingMethod: SortingMethodType,
     filters: Set<LibraryFilter>,
     dialog: DownloadDialog?,
     onAction: (DownloadPageAction) -> Unit,
@@ -338,25 +301,12 @@ fun DownloadDialogs(
             )
         }
 
-        DownloadDialog.SortBookmarks -> {
-            SortDialog(
-                items = normalSortingMethods,
-                sortingMethod = regularSortingMethod,
-                dismiss = {
-                    onAction(DownloadPageAction.DismissDialog)
-                },
-                select = { key ->
-                    onAction(DownloadPageAction.DismissDialog)
-                    onAction(DownloadPageAction.SelectSortingMethod(regularSortingMethod = key))
-                })
-        }
-
-        DownloadDialog.SortDownloads -> {
-            SortDialog(items = sortingMethods, sortingMethod = downloadSortingMethod, dismiss = {
+        DownloadDialog.Sorting -> {
+            SortDialog(items = sortingMethods, sortingMethod = sortingMethod, dismiss = {
                 onAction(DownloadPageAction.DismissDialog)
             }, select = { key ->
                 onAction(DownloadPageAction.DismissDialog)
-                onAction(DownloadPageAction.SelectSortingMethod(downloadSortingMethod = key))
+                onAction(DownloadPageAction.SelectSortingMethod(key))
             })
         }
 
@@ -377,35 +327,6 @@ fun DownloadDialogs(
         }
     }
 
-    /*val data = if (sortingMethodDialog) {
-        sortingMethods
-    } else {
-        normalSortingMethods
-    }
-    val key = if (sortingMethodDialog) {
-        downloadSortingMethod
-    } else {
-        regularSortingMethod
-    }
-
-    SinglePairSelectDialog(
-        entries = data.associate { (it.id to it.inverse) to stringResource(it.name) },
-        selectedKey = key,
-        title = stringResource(R.string.filter_dialog_sort_by),
-        confirmText = stringResource(R.string.sort_apply),
-        dismissText = stringResource(R.string.sort_cancel),
-        dismiss = {
-            action(DownloadPageAction.DismissDialog)
-        },
-        confirm = { key ->
-            if (sortingMethodDialog) {
-                action(DownloadPageAction.SelectSortingMethod(downloadSortingMethod = key))
-            } else {
-                action(DownloadPageAction.SelectSortingMethod(regularSortingMethod = key))
-            }
-            action(DownloadPageAction.DismissDialog)
-        }
-    )*/
 }
 
 @Composable
@@ -451,7 +372,6 @@ fun SortDialog(
 @Composable
 fun DownloadRow(
     isRow: Boolean,
-    index: Int,
     row: ImmutableSearchList?,
     filters: Set<LibraryFilter>,
     onAction: (DownloadPageAction) -> Unit
@@ -511,14 +431,10 @@ fun DownloadRow(
                 searchAction = searchAction,
                 modifier = Modifier,
                 lazyGridState = lazyGridState,
-                footer = if (index == 0) {
-                    if (isRow) {
-                        ::RowFooter
-                    } else {
-                        ::BoxFooter
-                    }
+                footer = if (isRow) {
+                    ::RowFooter
                 } else {
-                    null
+                    ::BoxFooter
                 }
             )
         }

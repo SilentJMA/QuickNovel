@@ -59,7 +59,7 @@ estar instaladas a la vez.
 
 ## Capturas
 
-<img src="./.github/library.jpg" height="400"/><img src="./.github/search.jpg" height="400"/><img src="./.github/history.jpg" height="400"/><img src="./.github/updates.jpg" height="400"/><img src="./.github/reader.jpg" height="400"/>
+<img src="./.github/library.jpg" height="400"/><img src="./.github/search.jpg" height="400"/><img src="./.github/history.jpg" height="400"/><img src="./.github/updates.jpg" height="400"/>
 
 ## Fuentes
 

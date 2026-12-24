@@ -14,6 +14,7 @@ import com.lagradost.quicknovel.opds.OpdsCatalog
 import com.lagradost.quicknovel.opds.OpdsEntry
 import com.lagradost.quicknovel.opds.OpdsFeed
 import com.lagradost.quicknovel.opds.OpdsFeedParser
+import com.lagradost.quicknovel.opds.OpdsLibrary
 
 /**
  * Browses one OPDS catalog. The catalog tree is walked by the OPDS screen; this class
@@ -56,20 +57,20 @@ class OpdsProvider(val catalog: OpdsCatalog) : MainAPI() {
         searchFeed(query)?.let { feed -> books(feed) } ?: emptyList()
 
     override suspend fun load(url: String): LoadResponse? {
-        val seen = OpdsFeedParser.cached(url)
-        if (seen != null && seen.isDownloadable) return toEpubResponse(seen)
+        val saved = OpdsLibrary.find(url)
+        val seen = OpdsFeedParser.cached(url) ?: saved?.entry
+        if (seen != null && seen.isDownloadable) return toEpubResponse(seen, saved?.related.orEmpty())
         // A section entry only points at the page the downloads live on.
         return toEpubResponse(resolveEntry(seen?.sectionUrl ?: url))
     }
 
-    fun books(feed: OpdsFeed): List<SearchResponse> = feed.entries.map { entry ->
-        newSearchResponse(name = entry.title, url = entry.id, fix = false) {
-            posterUrl = entry.coverUrl?.takeIf { it.startsWith("http") }
-            synopsis = entry.summary
-        }
-    }
+    fun books(feed: OpdsFeed): List<SearchResponse> = feed.entries.map { it.asSearchResponse() }
 
-    suspend fun toEpubResponse(entry: OpdsEntry): EpubResponse = newEpubResponse(
+    /** [siblings] are the other books of the feed, shown on the page as related. */
+    suspend fun toEpubResponse(
+        entry: OpdsEntry,
+        siblings: List<OpdsEntry> = emptyList(),
+    ): EpubResponse = newEpubResponse(
         name = entry.title,
         url = entry.id,
         links = entry.acquisitions.map { DownloadLink(it.url, it.label ?: EPUB) },
@@ -78,7 +79,15 @@ class OpdsProvider(val catalog: OpdsCatalog) : MainAPI() {
         author = entry.author
         posterUrl = entry.coverUrl?.takeIf { it.startsWith("http") }
         synopsis = entry.summary
+        related = siblings.filter { it.isDownloadable && it.id != entry.id }
+            .take(RELATED_LIMIT).map { it.asSearchResponse() }
     }
+
+    private fun OpdsEntry.asSearchResponse(): SearchResponse =
+        newSearchResponse(name = title, url = id, fix = false) {
+            posterUrl = coverUrl?.takeIf { it.startsWith("http") }
+            synopsis = summary
+        }
 
     private suspend fun resolveEntry(url: String): OpdsEntry {
         val entry = feed(url).entries.firstOrNull { it.isDownloadable }
@@ -111,5 +120,8 @@ class OpdsProvider(val catalog: OpdsCatalog) : MainAPI() {
 
     companion object {
         private const val EPUB = "EPUB"
+
+        /** Enough to fill the related row without dragging the whole feed along. */
+        private const val RELATED_LIMIT = 12
     }
 }

@@ -545,6 +545,7 @@ class MainActivity : AppCompatActivity() {
             R.id.navigation_homepage,
             R.id.navigation_history,
             R.id.navigation_download,
+            R.id.navigation_updates,
             R.id.navigation_search,
             R.id.navigation_settings,
         ).contains(destination.id)

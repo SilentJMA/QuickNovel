@@ -35,8 +35,10 @@ QuickNovel написал [LagradOst](https://github.com/LagradOst). Этот р
 
 ## Возможности
 
-- **61 источник.** Поиск и загрузка через независимые скраперы: если сайт перестал работать, теряется
+- **62 источника.** Поиск и загрузка через независимые скраперы: если сайт перестал работать, теряется
   только он.
+- **Каталоги OPDS.** Project Gutenberg и Wolne Lektury без регистрации, любой другой каталог OPDS
+  добавляется по ссылке, а EPUB скачивается прямо в библиотеку.
 - **Читалка EPUB.** Размер текста, шрифт, цвет и темы, перелистывание, синтез речи с уведомлением о
   воспроизведении и передача книги во внешнюю читалку.
 - **Список глав.** Фильтр глав по названию и сразу видно, какие главы уже лежат на диске, а какие ещё
@@ -63,8 +65,9 @@ QuickNovel написал [LagradOst](https://github.com/LagradOst). Этот р
 
 ## Провайдеры
 
-В `app/src/main/java/com/lagradost/quicknovel/util/Apis.kt` включён 61 скрапер, при запуске они
-сортируются по названию:
+Источников 62: в `app/src/main/java/com/lagradost/quicknovel/util/Apis.kt` включены 60 скраперов, при
+запуске они сортируются по названию, плюс два каталога OPDS. Любой другой каталог OPDS
+добавляется по ссылке на экране поиска:
 
 <details>
 <summary>Включённые источники</summary>
@@ -112,11 +115,12 @@ QuickNovel написал [LagradOst](https://github.com/LagradOst). Этот р
 - https://sakuranovel.id
 - https://tunovelaligera.com
 - https://wtr-lab.com
+- https://wolnelektury.pl/opds/
 - https://wuxia.click
 - https://www.69shuba.com
 - https://www.asianovel.net
 - https://www.fanmtl.com
-- https://www.gutenberg.org
+- https://www.gutenberg.org/ebooks.opds/
 - https://www.mvlempyr.io
 - https://www.nobadnovel.com
 - https://www.quanben.io

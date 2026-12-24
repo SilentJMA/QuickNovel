@@ -568,6 +568,10 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         mainActivity = this
 
+        // Catalogs are stored, so the provider list has to pick them up before anything
+        // resolves a provider by name, e.g. a downloaded book in the library.
+        Apis.reload()
+
         BookState.setup(this)
 
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)

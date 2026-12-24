@@ -35,8 +35,10 @@ peuvent pas coexister.
 
 ## Fonctionnalités
 
-- **61 sources.** Cherche et télécharge sur des scrapers indépendants, si bien qu'un site qui meurt ne
+- **62 sources.** Cherche et télécharge sur des scrapers indépendants, si bien qu'un site qui meurt ne
   coûte que cette source.
+- **Catalogues OPDS.** Parcours Project Gutenberg et Wolne Lektury sans compte, ajoute n'importe quel
+  autre catalogue OPDS par son URL et télécharge l'EPUB directement dans ta bibliothèque.
 - **Lecteur EPUB.** Taille du texte, police, couleurs et thèmes, tourne-pages, synthèse vocale avec
   notification de lecture, et remise du livre à un lecteur externe.
 - **Liste des chapitres.** Filtre les chapitres par titre et vois d'un coup d'œil ceux déjà stockés sur
@@ -65,8 +67,9 @@ peuvent pas coexister.
 
 ## Sources
 
-61 scrapers sont activés dans `app/src/main/java/com/lagradost/quicknovel/util/Apis.kt`, triés par nom
-à l'exécution :
+Les 62 sources viennent de `app/src/main/java/com/lagradost/quicknovel/util/Apis.kt` : 60 scrapers,
+triés par nom à l'exécution, et deux catalogues OPDS. Tout autre catalogue OPDS peut être ajouté par
+URL depuis l'écran de recherche :
 
 <details>
 <summary>Enabled sources</summary>
@@ -114,11 +117,12 @@ peuvent pas coexister.
 - https://sakuranovel.id
 - https://tunovelaligera.com
 - https://wtr-lab.com
+- https://wolnelektury.pl/opds/
 - https://wuxia.click
 - https://www.69shuba.com
 - https://www.asianovel.net
 - https://www.fanmtl.com
-- https://www.gutenberg.org
+- https://www.gutenberg.org/ebooks.opds/
 - https://www.mvlempyr.io
 - https://www.nobadnovel.com
 - https://www.quanben.io

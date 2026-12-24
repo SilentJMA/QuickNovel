@@ -35,8 +35,10 @@ beide zusammen lassen sich nicht installieren.
 
 ## Funktionen
 
-- **61 Quellen.** Suche und Download über unabhängige Scraper, eine sterbende Seite kostet dich also
+- **62 Quellen.** Suche und Download über unabhängige Scraper, eine sterbende Seite kostet dich also
   nur diese eine Quelle.
+- **OPDS-Kataloge.** Durchstöbere Project Gutenberg und Wolne Lektury ohne Konto, füge jeden anderen
+  OPDS-Katalog per URL hinzu und lade das EPUB direkt in deine Bibliothek.
 - **EPUB-Reader.** Textgröße, Schrift, Farben und Designs, Blättern, Text zu Sprache mit
   Wiedergabe-Benachrichtigung und Übergabe eines Buchs an einen externen Reader.
 - **Kapitelliste.** Kapitel nach Titel filtern und auf einen Blick sehen, welche schon auf dem Gerät
@@ -63,8 +65,9 @@ beide zusammen lassen sich nicht installieren.
 
 ## Quellen
 
-61 Scraper sind in `app/src/main/java/com/lagradost/quicknovel/util/Apis.kt` aktiviert und werden zur
-Laufzeit nach Namen sortiert:
+62 Quellen kommen aus `app/src/main/java/com/lagradost/quicknovel/util/Apis.kt`: 60 Scraper, zur
+Laufzeit nach Namen sortiert, und zwei OPDS-Kataloge. Jeder weitere OPDS-Katalog lässt sich per URL
+im Suchbildschirm hinzufügen:
 
 <details>
 <summary>Enabled sources</summary>
@@ -112,11 +115,12 @@ Laufzeit nach Namen sortiert:
 - https://sakuranovel.id
 - https://tunovelaligera.com
 - https://wtr-lab.com
+- https://wolnelektury.pl/opds/
 - https://wuxia.click
 - https://www.69shuba.com
 - https://www.asianovel.net
 - https://www.fanmtl.com
-- https://www.gutenberg.org
+- https://www.gutenberg.org/ebooks.opds/
 - https://www.mvlempyr.io
 - https://www.nobadnovel.com
 - https://www.quanben.io

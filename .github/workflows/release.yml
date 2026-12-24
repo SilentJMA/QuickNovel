@@ -3,6 +3,11 @@ name: Release APK
 # Builds the fork's release APK, signs it with the fork keystore (repo secrets),
 # and publishes it to GitHub Releases. Trigger by pushing a version tag or
 # running this workflow manually.
+#
+# Releases are named "QuickNovel <version><DDMMYYHHMMSS>" and are tagged
+# v<version>-<DDMMYYHHMMSS>, so every build of the same upstream version is
+# distinguishable. The stamp is read from the tag; a tag without one gets the
+# run's UTC time.
 
 on:
   push:
@@ -61,6 +66,17 @@ jobs:
           fi
           echo "RELEASE_TAG=$TAG" >> "$GITHUB_ENV"
 
+      - name: Compose the release name
+        run: |
+          set -euo pipefail
+          VERSION="$(grep -oP 'versionName "\K[^"]+' app/build.gradle)"
+          STAMP="$(printf '%s' "$RELEASE_TAG" | sed -nE 's/^v[0-9.]+-([0-9]{12})$/\1/p')"
+          if [ -z "$STAMP" ]; then
+            STAMP="$(date -u +%d%m%y%H%M%S)"
+          fi
+          echo "RELEASE_STAMP=$STAMP" >> "$GITHUB_ENV"
+          echo "RELEASE_NAME=QuickNovel ${VERSION}${STAMP}" >> "$GITHUB_ENV"
+
       - name: Build release APK
         run: |
           set -euo pipefail
@@ -85,7 +101,7 @@ jobs:
           VERSION="$(grep -oP 'versionName "\K[^"]+' app/build.gradle)"
           CODE="$(grep -oP 'versionCode \K[0-9]+' app/build.gradle)"
           UNSIGNED="app/build/outputs/apk/release/app-release-unsigned.apk"
-          OUT="dist/QuickNovel-${VERSION}-fork-release.apk"
+          OUT="dist/QuickNovel-${VERSION}${RELEASE_STAMP}.apk"
           mkdir -p dist
 
           "$BT/zipalign" -p -f 4 "$UNSIGNED" "$RUNNER_TEMP/aligned.apk"
@@ -132,6 +148,6 @@ jobs:
             gh release upload "$TAG" dist/*.apk --clobber
           else
             gh release create "$TAG" dist/*.apk \
-              --title "QuickNovel ${VERSION} (fork)" \
+              --title "$RELEASE_NAME" \
               --notes-file "$NOTES"
           fi

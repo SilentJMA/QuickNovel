@@ -41,7 +41,7 @@ fun isQueued(item: ImmutableSearchResponse): Boolean {
 
 fun newChapterCount(item: ImmutableSearchResponse): Int {
     val state = item.downloadState ?: return 0
-    val alreadyDelivered = item.epubSize ?: return 0
+    val alreadyDelivered = item.epubSize?.takeIf { it > 0 } ?: return 0
     return (state.totalDownloadedAfterOffset - alreadyDelivered).coerceAtLeast(0)
 }
 
@@ -57,15 +57,15 @@ fun buildUpdatesBuckets(
     }.timeInMillis
 
     val tracked = items.filter { it.downloadState != null }
-    val settled = tracked.filterNot(::isQueued)
+    val announced = tracked.filterNot(::isQueued).filter { newChapterCount(it) > 0 }
 
     return UpdatesBuckets(
         queue = tracked.filter(::isQueued).sortedWith(queueOrder),
-        today = settled.filter { it.arrivedAtOrAfter(todayStart) }.sortedWith(newestFirst),
-        yesterday = settled
+        today = announced.filter { it.arrivedAtOrAfter(todayStart) }.sortedWith(newestFirst),
+        yesterday = announced
             .filter { it.arrivedAtOrAfter(yesterdayStart) && !it.arrivedAtOrAfter(todayStart) }
             .sortedWith(newestFirst),
-        earlier = settled.filterNot { it.arrivedAtOrAfter(yesterdayStart) }.sortedWith(newestFirst),
+        earlier = announced.filterNot { it.arrivedAtOrAfter(yesterdayStart) }.sortedWith(newestFirst),
     )
 }
 

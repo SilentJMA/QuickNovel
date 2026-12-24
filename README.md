@@ -27,6 +27,11 @@ version 3.9.2 &middot; Android 6.0 (API 23) and newer &middot; GPL-3.0
 - **Cloudflare bypass** through a local FlareSolverr instance, falling back to a WebView challenge when
   no solver is reachable.
 - **Background downloads** through WorkManager, so a queue keeps running while you read or leave the app.
+- **Mihon-shaped library**: a cover grid where each poster carries its own badges, a list mode with the
+  title, the author and your progress, and filter / sort / display controls in the header instead of a
+  floating button.
+- **Updates feed**: one screen for what changed — the download queue with pause and stop, then novels
+  that gained chapters since you last read them, grouped into Today, Yesterday and Earlier.
 
 ## Project status
 
@@ -35,8 +40,8 @@ The fork is standalone: feature work is merged into `master` directly, and
 is signed with a fork key but keeps upstream's application ID, so uninstall the official app before
 installing this one.
 
-Current work is a size and dead-code pass over the existing tree, under one rule: **no behaviour
-change**. What comes out is either unreachable or already inert — scrapers for sites that are gone,
+That pass came first: a size and dead-code pass over the existing tree, under one rule: **no behaviour
+change**. What came out was either unreachable or already inert — scrapers for sites that are gone,
 commented-out code the compiler discards anyway, resources nothing references. Everything the app
 actually runs stays.
 
@@ -59,8 +64,29 @@ Candidates still open, roughly by payoff:
 - **APK payload.** The release build is unminified and ships four native ABIs of `libtranslate_jni.so`,
   which is the bulk of the download.
 
-Nothing in this pass changes what the app does. A change that would alter behaviour does not belong in
-it.
+Nothing in that pass changed what the app does. A change that would alter behaviour did not belong in
+it; those went into the UI pass that followed, which is the library, Updates and search rework described
+above.
+
+## Library and Updates
+
+The library is built to be scanned. Grid mode shows covers only: the title strip under each poster is
+gone and the chapter and progress badges sit on the poster instead. List mode carries the metadata — the
+title on one line, the author underneath when the source provides one, then how far you have read and
+whether new chapters are waiting.
+
+Filter, sort and display sit in the header next to the title rather than behind a floating button. The
+filters are *downloaded*, *unread* and *started*, they combine, and the selection survives a restart. The
+three-dot menu holds *Update library* and the two EPUB import actions.
+
+Updates answers what changed. Anything downloading, paused, stopped or failed is listed first with its
+chapter count and a pause-or-resume and stop control. Below that, novels that gained chapters since you
+last read them are grouped under Today, Yesterday and Earlier with the number of new chapters. A novel
+appears once, even while it is also downloading, and a book whose downloaded chapters are already in its
+EPUB is not listed at all.
+
+The Search tab carries the same filter / sort / display row, over the provider list rather than over
+books, and the provider default order is left untouched unless you change it.
 
 ## Screenshots
 

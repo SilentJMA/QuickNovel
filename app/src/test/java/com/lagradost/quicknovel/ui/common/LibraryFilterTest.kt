@@ -1,8 +1,9 @@
 package com.lagradost.quicknovel.ui.common
 
+import com.lagradost.quicknovel.ui.ReadType
 import java.util.BitSet
-import kotlinx.collections.immutable.persistentListOf
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Test
 
@@ -10,108 +11,111 @@ class LibraryFilterTest {
 
     @Test
     fun noFilters_returnsEveryItemInOrder() {
-        val items = listOf(fresh("a"), started("b"), finished("c"))
+        val items = listOf(fresh("a"), item("b", readType = ReadType.READING), downloaded("c"))
 
         assertSame(items, applyLibraryFilters(items, emptySet()))
         assertEquals(
             emptyList<ImmutableSearchResponse>(),
-            applyLibraryFilters(emptyList(), setOf(LibraryFilter.Downloaded)),
+            applyLibraryFilters(emptyList(), setOf(LibraryFilter.Downloads)),
         )
     }
 
     @Test
-    fun downloaded_keepsOnlyItemsWithDownloadState() {
+    fun downloads_keepsOnlyItemsWithDownloadState() {
         val items = listOf(
             fresh("plain"),
-            fresh("offline", downloaded = true),
-            started("offline-started", downloaded = true),
+            downloaded("offline"),
+            item("offline-reading", downloaded = true, readType = ReadType.READING),
         )
 
         assertEquals(
-            listOf("offline", "offline-started"),
-            applyLibraryFilters(items, setOf(LibraryFilter.Downloaded)).map { it.name },
+            listOf("offline", "offline-reading"),
+            applyLibraryFilters(items, setOf(LibraryFilter.Downloads)).map { it.name },
         )
     }
 
     @Test
-    fun unread_keepsOnlyItemsWithNothingRead() {
+    fun statusFilters_keepOnlyThatReadingStatus() {
         val items = listOf(
             fresh("untouched"),
-            fresh("untouched-offline", downloaded = true),
-            item("position-only", lastRead = 4),
-            item("bitset-only", readChapters = 2),
+            item("reading", readType = ReadType.READING),
+            item("on-hold", readType = ReadType.ON_HOLD),
+            item("planned", readType = ReadType.PLAN_TO_READ),
+            item("completed", readType = ReadType.COMPLETED),
+            item("dropped", readType = ReadType.DROPPED),
         )
 
         assertEquals(
-            listOf("untouched", "untouched-offline"),
-            applyLibraryFilters(items, setOf(LibraryFilter.Unread)).map { it.name },
+            listOf("reading"),
+            applyLibraryFilters(items, setOf(LibraryFilter.Reading)).map { it.name },
+        )
+        assertEquals(
+            listOf("on-hold"),
+            applyLibraryFilters(items, setOf(LibraryFilter.OnHold)).map { it.name },
+        )
+        assertEquals(
+            listOf("planned"),
+            applyLibraryFilters(items, setOf(LibraryFilter.PlanToRead)).map { it.name },
+        )
+        assertEquals(
+            listOf("completed"),
+            applyLibraryFilters(items, setOf(LibraryFilter.Completed)).map { it.name },
         )
     }
 
     @Test
-    fun started_keepsOnlyItemsReadButNotFinished() {
-        val items = listOf(
-            fresh("untouched"),
-            started("halfway"),
-            item("partial-known", lastRead = 3, readChapters = 2, totalChapters = 10),
-            finished("finished"),
-        )
+    fun downloadedStatusItem_matchesBothDownloadsAndItsStatus() {
+        val items = listOf(item("offline-completed", downloaded = true, readType = ReadType.COMPLETED))
 
-        assertEquals(
-            listOf("halfway", "partial-known"),
-            applyLibraryFilters(items, setOf(LibraryFilter.Started)).map { it.name },
-        )
+        assertEquals(items, applyLibraryFilters(items, setOf(LibraryFilter.Downloads)))
+        assertEquals(items, applyLibraryFilters(items, setOf(LibraryFilter.Completed)))
     }
 
     @Test
     fun twoFilters_areCombinedWithOr() {
-        val items = listOf(fresh("untouched"), started("halfway"), finished("finished"))
+        val items = listOf(
+            fresh("untouched"),
+            item("reading", readType = ReadType.READING),
+            item("on-hold", readType = ReadType.ON_HOLD),
+        )
 
         assertEquals(
-            listOf("untouched", "halfway"),
-            applyLibraryFilters(items, setOf(LibraryFilter.Unread, LibraryFilter.Started)).map { it.name },
+            listOf("reading", "on-hold"),
+            applyLibraryFilters(items, setOf(LibraryFilter.Reading, LibraryFilter.OnHold))
+                .map { it.name },
         )
     }
 
-    private fun fresh(name: String, downloaded: Boolean = false) = item(name, downloaded = downloaded)
+    @Test
+    fun fromName_readsStoredNamesAndIgnoresUnknownOnes() {
+        LibraryFilter.entries.forEach { filter ->
+            assertEquals(filter, LibraryFilter.fromName(filter.name))
+        }
 
-    private fun started(name: String, downloaded: Boolean = false) = item(name, downloaded = downloaded, lastRead = 5)
+        assertNull(LibraryFilter.fromName("Unread"))
+        assertNull(LibraryFilter.fromName(""))
+    }
 
-    private fun finished(name: String) =
-        item(name, lastRead = 3, readChapters = 3, totalChapters = 3)
+    private fun fresh(name: String) = item(name)
+
+    private fun downloaded(name: String) = item(name, downloaded = true)
 
     private fun item(
         name: String,
         downloaded: Boolean = false,
-        lastRead: Int = 0,
-        readChapters: Int = 0,
-        totalChapters: Int? = null,
+        readType: ReadType? = null,
     ) = ImmutableSearchResponse(
         name = name,
         apiName = "Test",
         url = name,
         timeOfCached = 0L,
-        lastChaptersRead = lastRead,
-        chaptersRead = BitSet(readChapters).apply { set(0, readChapters) },
+        lastChaptersRead = 0,
+        chaptersRead = BitSet(),
         downloadState = if (downloaded) {
             ImmutableDownloadState(downloadOffset = 0, downloadedChapters = BitSet())
         } else {
             null
         },
-        loadData = totalChapters?.let { total ->
-            ImmutableLoadData(
-                related = null,
-                status = null,
-                chapters = persistentListOf(
-                    *Array(total) { index ->
-                        ImmutableChapterData(name = "$name $index", url = "$name/$index", index = index)
-                    },
-                ),
-                views = null,
-                peopleVoted = null,
-                downloadLinks = null,
-                downloadExtractLinks = null,
-            )
-        },
+        readType = readType,
     )
 }

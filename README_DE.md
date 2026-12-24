@@ -50,8 +50,8 @@ beide zusammen lassen sich nicht installieren.
 - **Downloads im Hintergrund.** Eine WorkManager-Warteschlange, die beim Lesen oder nach dem
   Verlassen der App weiterläuft, mit Pause, Fortsetzen und Stopp im Warteschlangen-Bildschirm.
 - **Bibliothek.** Nur Cover im Rastermodus, mit Kapitel- und Fortschritts-Badges auf dem Poster; ein
-  Listenmodus mit Titel, Autor und deinem Fortschritt. Filtere nach heruntergeladen, ungelesen oder
-  angefangen, sortiere die ganze Bibliothek, und die Auswahl übersteht einen Neustart.
+  Listenmodus mit Titel, Autor und deinem Fortschritt. Filtere nach Downloads, Am Lesen, Pausiert,
+  Geplant oder Abgeschlossen, sortiere die ganze Bibliothek, und die Auswahl übersteht einen Neustart.
 - **Updates.** Ein Bildschirm für alles Neue: zuerst die Download-Warteschlange, dann Novels, die seit
   dem letzten Lesen Kapitel dazubekommen haben, gruppiert in Heute, Gestern und Älter.
 - **Cloudflare-Umgehung.** Eine lokale FlareSolverr-Instanz, wenn eine erreichbar ist, sonst eine

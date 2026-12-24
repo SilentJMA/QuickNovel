@@ -66,6 +66,7 @@ import com.lagradost.quicknovel.StreamResponse
 import com.lagradost.quicknovel.UserReview
 import com.lagradost.quicknovel.downloader.BookDownloadStatus
 import com.lagradost.quicknovel.downloader.BookState
+import com.lagradost.quicknovel.ui.ReadType
 import com.lagradost.quicknovel.ui.download.DownloadFragment
 import com.lagradost.quicknovel.util.BlurTransformation
 import com.lagradost.quicknovel.util.ResultCached
@@ -276,6 +277,8 @@ data class ImmutableSearchResponse(
     val contentWarnings : PersistentList<String>? = null,
     /** What genre is this content? This is slightly different from tags */
     val genre : PersistentList<String>? = null,
+    /** The reading status the user picked for this novel, absent when it is not bookmarked */
+    val readType: ReadType? = null,
 ) {
     val chapters: Int? get() = loadData?.chapters?.size ?: visualTotalChapters
     val isImported: Boolean get() = (apiName == IMPORT_SOURCE || apiName == IMPORT_SOURCE_PDF)

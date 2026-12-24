@@ -93,6 +93,7 @@
     <string name="type_dropped">Брошено</string>
     <string name="type_plan_to_read">Планирую читать</string>
     <string name="type_none">Нет</string>
+    <string name="library_filter_downloads">Загруженные</string>
     <string name="has_read">Прочитано</string>
 
     <string name="read_display_settings">Настройки</string>

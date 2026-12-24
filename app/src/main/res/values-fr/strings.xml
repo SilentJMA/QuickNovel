@@ -118,9 +118,7 @@
     <string name="display">Affichage</string>
     <string name="filter_clear">Effacer</string>
     <string name="filter_no_matches">Rien ne correspond à ces filtres.</string>
-    <string name="library_filter_downloaded">Téléchargés</string>
-    <string name="library_filter_unread">Non lus</string>
-    <string name="library_filter_started">Commencés</string>
+    <string name="library_filter_downloads">Téléchargements</string>
     <string name="library_empty">Ta bibliothèque est vide.</string>
     <string name="filter_dialog_sort_by">Trier par</string>
     <string name="filter_dialog_general">Général</string>

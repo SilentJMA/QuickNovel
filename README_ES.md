@@ -50,8 +50,8 @@ estar instaladas a la vez.
 - **Descargas en segundo plano.** Una cola de WorkManager que sigue funcionando mientras lees o sales
   de la app, con pausa, reanudación y parada desde la pantalla de la cola.
 - **Biblioteca.** Solo portadas en modo cuadrícula, con las insignias de capítulos y progreso sobre la
-  portada; un modo lista que lleva título, autor y progreso. Filtra por descargados, sin leer o
-  empezados, ordena toda la biblioteca, y la selección sobrevive a un reinicio.
+  portada; un modo lista que lleva título, autor y progreso. Filtra por descargas, Leyendo, Postergado,
+  Planeo leer o Completado, ordena toda la biblioteca, y la selección sobrevive a un reinicio.
 - **Actualizaciones.** Una sola pantalla con lo que cambió: primero la cola de descargas, después las
   novelas que ganaron capítulos desde la última lectura, agrupadas en Hoy, Ayer y Anteriores.
 - **Omisión de Cloudflare.** Una instancia local de FlareSolverr cuando hay alguna accesible; si no, un

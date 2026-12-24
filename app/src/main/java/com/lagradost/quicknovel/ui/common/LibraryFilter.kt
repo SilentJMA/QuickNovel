@@ -1,15 +1,27 @@
 package com.lagradost.quicknovel.ui.common
 
-enum class LibraryFilter {
-    Downloaded,
-    Unread,
-    Started,
+import androidx.annotation.StringRes
+import com.lagradost.quicknovel.R
+import com.lagradost.quicknovel.ui.ReadType
+
+enum class LibraryFilter(@StringRes val label: Int) {
+    Downloads(R.string.library_filter_downloads),
+    Reading(R.string.type_reading),
+    OnHold(R.string.type_on_hold),
+    PlanToRead(R.string.type_plan_to_read),
+    Completed(R.string.type_completed);
+
+    companion object {
+        fun fromName(name: String): LibraryFilter? = entries.find { filter -> filter.name == name }
+    }
 }
 
 fun LibraryFilter.matches(item: ImmutableSearchResponse): Boolean = when (this) {
-    LibraryFilter.Downloaded -> item.downloadState != null
-    LibraryFilter.Unread -> item.lastChaptersRead == 0 && !item.hasReadChapters()
-    LibraryFilter.Started -> item.lastChaptersRead > 0 && !item.isFinished()
+    LibraryFilter.Downloads -> item.downloadState != null
+    LibraryFilter.Reading -> item.readType == ReadType.READING
+    LibraryFilter.OnHold -> item.readType == ReadType.ON_HOLD
+    LibraryFilter.PlanToRead -> item.readType == ReadType.PLAN_TO_READ
+    LibraryFilter.Completed -> item.readType == ReadType.COMPLETED
 }
 
 fun applyLibraryFilters(
@@ -19,12 +31,4 @@ fun applyLibraryFilters(
     items
 } else {
     items.filter { item -> filters.any { filter -> filter.matches(item) } }
-}
-
-private fun ImmutableSearchResponse.hasReadChapters(): Boolean = (chaptersRead?.cardinality() ?: 0) > 0
-
-private fun ImmutableSearchResponse.isFinished(): Boolean {
-    val total = chapters?.takeIf { it > 0 } ?: return false
-    val read = chaptersRead ?: return false
-    return read.nextClearBit(0) >= total
 }

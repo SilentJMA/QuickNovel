@@ -155,17 +155,20 @@ class DownloadViewModel2(
 
     private fun onBookmarkChanged(id: Int) = viewModelScope.launch {
         val result = getKey<ResultCached>(RESULT_BOOKMARK, id.toString())
-        val bookmarkState = getKey<Int>(RESULT_BOOKMARK_STATE, id.toString())
+        val readType = ReadType.fromSpinner(getKey<Int>(RESULT_BOOKMARK_STATE, id.toString()))
+            .takeIf { it != ReadType.NONE }
 
         updateState {
             val existing = page.data[id]
             /** A download owns the row; the bookmark only carries a reading status */
-            if (existing?.downloadState != null) return@updateState this
+            if (existing?.downloadState != null) {
+                return@updateState copy(page = page.update(id) { copy(readType = readType) })
+            }
 
-            if (result == null || ReadType.fromSpinner(bookmarkState) == ReadType.NONE) {
+            if (result == null || readType == null) {
                 copy(page = page.delete(id))
             } else {
-                val response = ImmutableSearchResponse.from(result)
+                val response = ImmutableSearchResponse.from(result).copy(readType = readType)
                 copy(
                     page = if (existing == null) {
                         page.insert(id, response)
@@ -419,9 +422,10 @@ class DownloadViewModel2(
     fun onDownloadRemoved(id: Int) = viewModelScope.launch {
         val bookmark = getKey<ResultCached>(RESULT_BOOKMARK, id.toString())
         val bookmarkState = getKey<Int>(RESULT_BOOKMARK_STATE, id.toString())
+        val readType = ReadType.fromSpinner(bookmarkState).takeIf { it != ReadType.NONE }
         val bookmarkResponse = bookmark
-            ?.takeIf { ReadType.fromSpinner(bookmarkState) != ReadType.NONE }
-            ?.let { ImmutableSearchResponse.from(it.copy(id = id)) }
+            ?.takeIf { readType != null }
+            ?.let { ImmutableSearchResponse.from(it.copy(id = id)).copy(readType = readType) }
 
         updateState {
             copy(
@@ -439,9 +443,7 @@ class DownloadViewModel2(
             val newSortingMethod = appSettings.downloads.downloadSortingMethod.get()
             val newQuery = ""
             val newFilters = appSettings.downloads.libraryFilters.get()
-                .mapNotNullTo(mutableSetOf()) { name ->
-                    LibraryFilter.values().firstOrNull { filter -> filter.name == name }
-                }
+                .mapNotNullTo(mutableSetOf(), LibraryFilter::fromName)
             updateState {
                 copy(
                     query = newQuery,
@@ -455,7 +457,8 @@ class DownloadViewModel2(
         val keys = getKeys(RESULT_BOOKMARK_STATE)
         for (key in keys ?: emptyList()) {
             val type = getKey<Int>(key) ?: continue
-            if (ReadType.fromSpinner(type) == ReadType.NONE) continue
+            val readType = ReadType.fromSpinner(type)
+            if (readType == ReadType.NONE) continue
             val id = key.replaceFirst(
                 RESULT_BOOKMARK_STATE,
                 RESULT_BOOKMARK
@@ -464,6 +467,7 @@ class DownloadViewModel2(
             // Very weird issue tbh
             val correctId = key.removePrefix("$RESULT_BOOKMARK_STATE/").toIntOrNull() ?: cached.id
             bookmarks[correctId] = ImmutableSearchResponse.from(cached.copy(id = correctId))
+                .copy(readType = readType)
         }
 
         /** Somewhat racy here, but we assume that setupMutex is taken by the BookDownloader3 first */
@@ -473,8 +477,13 @@ class DownloadViewModel2(
 
         val stateValue = state.value
 
-        /** A novel is one row even when it is both downloaded and bookmarked; the download wins */
-        val merged = (bookmarks + downloads).toPersistentMap()
+        /**
+         * A novel is one row even when it is both downloaded and bookmarked; the download wins
+         * the row while the bookmark still supplies the reading status.
+         */
+        val merged = (bookmarks + downloads)
+            .mapValues { (id, response) -> response.copy(readType = bookmarks[id]?.readType) }
+            .toPersistentMap()
 
         updateState {
             copy(

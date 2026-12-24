@@ -1,6 +1,8 @@
 package com.lagradost.quicknovel.ui.common
 
 import android.text.format.Formatter.formatFileSize
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -29,10 +31,12 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -411,6 +415,46 @@ fun SearchResponseRow(
         }
 
         Spacer(Modifier.width(10.dp))
+    }
+}
+
+@Composable
+fun ToolbarActionButton(
+    @StringRes label: Int,
+    onClick: () -> Unit,
+    @DrawableRes icon: Int? = null,
+    @StringRes iconDescription: Int? = null,
+    highlighted: Boolean = false,
+) {
+    TextButton(
+        onClick = onClick,
+        colors = ButtonDefaults.textButtonColors(
+            contentColor = if (highlighted) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.onBackground
+            }
+        ),
+        contentPadding = PaddingValues(
+            horizontal = MaterialTheme.padding.small,
+            vertical = MaterialTheme.padding.extraSmall
+        )
+    ) {
+        if (icon != null) {
+            Icon(
+                painter = painterResource(icon),
+                contentDescription = iconDescription?.let { stringResource(it) },
+                modifier = Modifier
+                    .padding(end = MaterialTheme.padding.extraSmall)
+                    .size(24.dp)
+            )
+        }
+        Text(
+            text = stringResource(label),
+            style = MaterialTheme.typography.bodyMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 

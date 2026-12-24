@@ -3,6 +3,7 @@ package com.lagradost.quicknovel.ui.search
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.lagradost.cloudstream4.AppSettings
 import com.lagradost.cloudstream4.state.ActionHandler
 import com.lagradost.cloudstream4.state.DefaultEffectContainer
 import com.lagradost.cloudstream4.state.DefaultStateContainer
@@ -13,6 +14,7 @@ import com.lagradost.quicknovel.APIRepository
 import com.lagradost.quicknovel.MainAPI
 import com.lagradost.quicknovel.ui.common.ImmutableSearchResponse
 import com.lagradost.quicknovel.ui.common.SearchResponseAction
+import com.lagradost.quicknovel.ui.common.SortingMethodType
 import com.lagradost.quicknovel.ui.mainpage.FilterQuery
 import com.lagradost.quicknovel.ui.search.HomeEffect.NavigateToMainPage
 import com.lagradost.quicknovel.util.Apis
@@ -37,6 +39,9 @@ data class HomeViewModelState(
     val filterNames: ImmutableSet<String> = persistentSetOf(),
     val filterLanguages: ImmutableSet<String> = persistentSetOf(),
     val isConfigureShow: Boolean = false,
+    val isSortShow: Boolean = false,
+    val sortingMethod: SortingMethodType = SortingMethodType.Default,
+    val isRow: Boolean = false,
     val searchRows: PersistentList<SearchRow> = persistentListOf(),
     val isLoading: Boolean = false,
     val isQueryOpen: Boolean = false,
@@ -55,6 +60,10 @@ sealed class HomeAction {
     data class Search(val query: String) : HomeAction()
     object ConfigureApis : HomeAction()
     object DismissConfigureApis : HomeAction()
+    object ShowSorting : HomeAction()
+    object DismissSorting : HomeAction()
+    data class SetSortingMethod(val method: SortingMethodType) : HomeAction()
+    data class SetDisplay(val isRow: Boolean) : HomeAction()
     data class Open(val item: MainAPI) : HomeAction()
     data class ConfigureApisNames(val names: ImmutableSet<String>) : HomeAction()
     data class ConfigureApisLanguages(val languages: ImmutableSet<String>) : HomeAction()
@@ -68,8 +77,15 @@ sealed class HomeEffect {
     data class NavigateToMainPage(val api: String, val filter: FilterQuery) : HomeEffect()
 }
 
-class HomeViewModel2 : ViewModel(),
-    StateContainer<HomeViewModelState> by DefaultStateContainer(HomeViewModelState()),
+class HomeViewModel2(
+    val appSettings: AppSettings,
+) : ViewModel(),
+    StateContainer<HomeViewModelState> by DefaultStateContainer(
+        HomeViewModelState(
+            sortingMethod = appSettings.provider.sortingMethod.get(),
+            isRow = appSettings.provider.isRow.get()
+        )
+    ),
     ActionHandler<HomeAction>,
     EffectContainer<HomeEffect> by DefaultEffectContainer() {
 
@@ -97,11 +113,20 @@ class HomeViewModel2 : ViewModel(),
     ): ImmutableList<MainAPI> {
         if (names.isEmpty() || languages.isEmpty()) return persistentListOf()
 
-        return apis.filter { api ->
+        val filtered = apis.filter { api ->
             languages.contains(api.lang) && names.contains(
                 api.name
             )
-        }.toPersistentList()
+        }
+
+        val sorted = when (appSettings.provider.sortingMethod.get()) {
+            SortingMethodType.Default -> filtered
+            SortingMethodType.Alphabetical -> filtered.sortedBy { api -> api.name.lowercase() }
+            SortingMethodType.RevAlphabetical -> filtered.sortedByDescending { api -> api.name.lowercase() }
+            else -> filtered
+        }
+
+        return sorted.toPersistentList()
     }
 
     override fun onAction(action: HomeAction) {
@@ -152,6 +177,39 @@ class HomeViewModel2 : ViewModel(),
                             filterNames,
                             action.languages
                         )
+                    )
+                }
+            }
+
+            HomeAction.ShowSorting -> {
+                updateState {
+                    copy(isSortShow = true)
+                }
+            }
+
+            HomeAction.DismissSorting -> {
+                updateState {
+                    copy(isSortShow = false)
+                }
+            }
+
+            is HomeAction.SetSortingMethod -> {
+                appSettings.provider.sortingMethod.set(action.method)
+                updateState {
+                    copy(
+                        sortingMethod = action.method,
+                        isSortShow = false,
+                        shownMainPageApis = filterApis(mainPageApis, filterNames, filterLanguages)
+                    )
+                }
+            }
+
+            is HomeAction.SetDisplay -> {
+                appSettings.provider.isRow.set(action.isRow)
+                updateState {
+                    copy(
+                        isRow = action.isRow,
+                        shownMainPageApis = filterApis(mainPageApis, filterNames, filterLanguages)
                     )
                 }
             }

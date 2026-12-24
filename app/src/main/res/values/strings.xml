@@ -151,9 +151,6 @@
     <string name="text_color">Text Color</string>
     <string name="history_more_options">More Options</string>
     <string name="stream_read">Stream Read</string>
-    <string name="clear_history">Clear History</string>
-    <string name="nothing_read_recently">Nothing read recently</string>
-    <string name="monke_eating">Monke Eating</string>
     <string name="tab_downloads">Downloads</string>
     <string name="text_size">Text Size</string>
     <string name="text_padding">Text Side Margin</string>
@@ -286,7 +283,6 @@
     <string name="clear">Clear</string>
     <string name="copylog">Copy</string>
     <string name="save">Save</string>
-    <string name="history">History</string>
     <string name="explore">Explore</string>
     <string name="unable_to_download_language">Unable to download language</string>
 

@@ -29,10 +29,16 @@ class UpdatesModelTest {
 
     @Test
     fun missingEpubSizeYieldsZero() {
-        assertEquals(0, newChapterCount(item("never-opened", chaptersDownloaded = 3)))
+        assertEquals(0, newChapterCount(item("never-opened", chaptersDownloaded = 3, epubSize = null)))
         assertEquals(3, newChapterCount(item("caught-up", chaptersDownloaded = 5, epubSize = 2)))
         assertEquals(0, newChapterCount(item("stale-epub", chaptersDownloaded = 2, epubSize = 5)))
         assertEquals(0, newChapterCount(item("untracked", tracked = false, epubSize = 2)))
+    }
+
+    @Test
+    fun zeroEpubSizeYieldsZero() {
+        assertEquals(0, newChapterCount(item("no-epub-yet", chaptersDownloaded = 3, epubSize = 0)))
+        assertEquals(0, newChapterCount(item("negative-epub", chaptersDownloaded = 3, epubSize = -1)))
     }
 
     @Test
@@ -85,6 +91,19 @@ class UpdatesModelTest {
     }
 
     @Test
+    fun noNewChaptersIsNotListed() {
+        val covered = item("covered", chaptersDownloaded = 3, epubSize = 3, downloadedAt = TODAY_NOON)
+        val gained = item("gained", downloadedAt = TODAY_NOON)
+
+        val buckets = buildUpdatesBuckets(listOf(covered, gained), NOW_MS, UTC)
+
+        assertEquals(listOf("gained"), buckets.today.map { it.name })
+        assertEquals(emptyList<ImmutableSearchResponse>(), buckets.yesterday)
+        assertEquals(emptyList<ImmutableSearchResponse>(), buckets.earlier)
+        assertEquals(emptyList<ImmutableSearchResponse>(), buckets.queue)
+    }
+
+    @Test
     fun chapterAtLastMinuteOfYesterdayStaysYesterday() {
         val buckets = buildUpdatesBuckets(
             listOf(
@@ -93,6 +112,22 @@ class UpdatesModelTest {
             ),
             utcMs(2026, 12, 24, 0, 5),
             UTC,
+        )
+
+        assertEquals(listOf("last-minute"), buckets.yesterday.map { it.name })
+        assertEquals(listOf("after-midnight"), buckets.today.map { it.name })
+    }
+
+    @Test
+    fun lateNightChapterStaysYesterdayOutsideUtc() {
+        val zone = TimeZone.getTimeZone("Asia/Kolkata")
+        val buckets = buildUpdatesBuckets(
+            listOf(
+                item("last-minute", downloadedAt = ms(zone, 2026, 12, 23, 23, 59)),
+                item("after-midnight", downloadedAt = ms(zone, 2026, 12, 24, 0, 1)),
+            ),
+            ms(zone, 2026, 12, 24, 0, 5),
+            zone,
         )
 
         assertEquals(listOf("last-minute"), buckets.yesterday.map { it.name })
@@ -135,10 +170,10 @@ class UpdatesModelTest {
         name: String,
         tracked: Boolean = true,
         status: BookDownloadStatus = BookDownloadStatus.Idle,
-        chaptersDownloaded: Int = 0,
+        chaptersDownloaded: Int = 5,
         pending: Int = 0,
         downloadedAt: Long? = null,
-        epubSize: Int? = null,
+        epubSize: Int? = 2,
     ) = ImmutableSearchResponse(
         name = name,
         apiName = "Test",
@@ -168,7 +203,10 @@ class UpdatesModelTest {
         val LONG_AGO = utcMs(2026, 12, 20, 10, 0)
 
         fun utcMs(year: Int, month: Int, day: Int, hour: Int, minute: Int): Long =
-            Calendar.getInstance(UTC).apply {
+            ms(UTC, year, month, day, hour, minute)
+
+        fun ms(zone: TimeZone, year: Int, month: Int, day: Int, hour: Int, minute: Int): Long =
+            Calendar.getInstance(zone).apply {
                 clear()
                 set(year, month - 1, day, hour, minute, 0)
             }.timeInMillis

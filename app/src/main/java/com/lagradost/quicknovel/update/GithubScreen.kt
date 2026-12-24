@@ -84,6 +84,7 @@ object GithubScreen : Screen {
                 remotePrereleaseTag = APK_PRERELEASE,
                 remoteContentType = APK_CONTENT_TYPE,
                 versionName = BuildConfig.VERSION_NAME,
+                updateTag = BuildConfig.UPDATE_TAG,
                 isPrerelease = false,
                 isDebug = BuildConfig.DEBUG,
                 buildSha = activity.currentCommitHash(),
@@ -182,8 +183,8 @@ object GithubScreen : Screen {
                 cancelable = true
                 title = stringResource(
                     R.string.new_update_found_format,
-                    (state.oldSha ?: BuildConfig.VERSION_NAME),
-                    (state.newSha ?: state.file.displayName)
+                    (state.oldSha ?: BuildConfig.UPDATE_TAG),
+                    (state.newSha ?: state.file.tagName)
                 )
                 body = {
                     Text(

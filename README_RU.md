@@ -59,7 +59,7 @@ QuickNovel написал [LagradOst](https://github.com/LagradOst). Этот р
 
 ## Скриншоты
 
-<img src="./.github/home.jpg" height="400"/><img src="./.github/search.jpg" height="400"/><img src="./.github/downloads.jpg" height="400"/><img src="./.github/result.jpg" height="400"/><img src="./.github/reader.jpg" height="400"/>
+<img src="./.github/library.jpg" height="400"/><img src="./.github/search.jpg" height="400"/><img src="./.github/history.jpg" height="400"/><img src="./.github/updates.jpg" height="400"/><img src="./.github/reader.jpg" height="400"/>
 
 ## Провайдеры
 

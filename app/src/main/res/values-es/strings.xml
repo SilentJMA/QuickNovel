@@ -75,7 +75,6 @@
     <string name="result_share">Compartir</string>
     <string name="open_in_browser">Navegar</string>
     <string name="history_more_options">Más opciones</string>
-    <string name="clear_history">Borrar historial</string>
     <string name="remove_history">Eliminar historial</string>
     <string name="dont_show_again">No volver a mostrar</string>
 
@@ -234,7 +233,6 @@
     <string name="no_chapters">Sin capítulos</string>
     <string name="no_more_chapters">No hay más capítulos</string>
     <string name="error_outside_chapter">Posición inválida (fuera del capítulo)</string>
-    <string name="nothing_read_recently">No has leído nada recientemente</string>
     <string name="ongoing">En curso</string>
     <string name="paused">Pausado</string>
     <string name="stopped">Detenido</string>
@@ -259,12 +257,10 @@
     <string name="show_log_cat">Ver registros (Logcat) 🐈</string>
     <string name="bookmark">Marcador</string>
     <string name="read">Leído</string>
-    <string name="monke_eating">Mono comiendo</string>
     <string name="user_image_avatar">Avatar de usuario</string>
     <string name="browse_list_icon">Icono de lista</string>
     <string name="reset_value">Restaurar valores por defecto</string>
     <string name="copylog">Copiar registro</string>
-    <string name="history">Historial</string>
     <string name="explore">Explorar</string>
     <string name="provider_list_key">provider_list</string>
     <string name="search_providers_list_key">search_providers_list</string>

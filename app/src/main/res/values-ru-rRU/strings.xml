@@ -129,9 +129,6 @@
     <string name="text_color">Цвет текста</string>
     <string name="history_more_options">Другие опции</string>
     <string name="stream_read">Чтение онлай</string>
-    <string name="clear_history">Очистить историю</string>
-    <string name="nothing_read_recently">Недавно ничего не читалось</string>
-    <string name="monke_eating">Обезьяна ест</string>
     <string name="tab_downloads">Загрузки</string>
     <string name="text_size">Размер текста</string>
     <string name="text_padding">Боковые отступы текста</string>
@@ -247,7 +244,6 @@
     <string name="clear">Очистить</string>
     <string name="copylog">Копировать</string>
     <string name="save">Сохранить</string>
-    <string name="history">История</string>
     <string name="explore">Обзор</string>
     <string name="unable_to_download_language">Не удалось скачать язык</string>
 

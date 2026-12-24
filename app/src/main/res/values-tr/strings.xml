@@ -109,9 +109,6 @@
     <string name="text_color">Metin Rengi</string>
     <string name="history_more_options">Daha Fazla Seçenek</string>
     <string name="stream_read">Akışla Oku</string>
-    <string name="clear_history">Geçmişi Temizle</string>
-    <string name="nothing_read_recently">Yakın zamanda okunan bir şey yok</string>
-    <string name="monke_eating">Maymun Yiyor</string>
     <string name="tab_downloads">İndirilenler</string>
     <string name="text_size">Metin Boyutu</string>
     <string name="text_padding">Metin Yan Boşluğu</string>

@@ -40,16 +40,17 @@ change**. What comes out is either unreachable or already inert — scrapers for
 commented-out code the compiler discards anyway, resources nothing references. Everything the app
 actually runs stays.
 
-Two commits have landed on `master` so far:
+Ten commits have landed on `master`, in three passes:
 
-| Commit | Files | Lines removed | What it removed |
-| --- | --- | --- | --- |
-| `7bc8f2a` | 4 | 2,117 | four provider files that had been commented out in full |
-| `0e80310` | 12 | 1,173 | the remaining commented-out blocks, plus two orphaned resources |
+| Pass | What it removed |
+| --- | --- |
+| Dead providers and comments | four provider files that had been commented out in full, then the rest of the commented-out blocks |
+| Unreferenced resources | 28 layouts, 56 drawables, a menu, and the strings, colours, styles and attributes that only those referenced |
+| Phantom dependencies | two Gradle coordinates and an empty `libs` glob that resolved to nothing |
 
-That is 3,290 lines out of the tree. Each commit was checked by running the 270 unit tests and building
-a release APK, then comparing the touched classes at the bytecode level: the classes the change reaches
-compile to identical code, so the app behaves the same.
+That is 96 files and 6,584 lines out of the tree, and 631 KB off the release APK. Each pass was checked
+against the 270 unit tests and a release build; where it touched compiled code, the affected classes
+were disassembled and compared with line tables stripped, so the app behaves the same.
 
 Candidates still open, roughly by payoff:
 
@@ -57,7 +58,6 @@ Candidates still open, roughly by payoff:
   adapters, view models and layouts, which makes this the largest remaining cut.
 - **APK payload.** The release build is unminified and ships four native ABIs of `libtranslate_jni.so`,
   which is the bulk of the download.
-- **Unreferenced resources** left outside any live layout or code path.
 
 Nothing in this pass changes what the app does. A change that would alter behaviour does not belong in
 it.

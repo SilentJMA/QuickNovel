@@ -42,7 +42,7 @@ object GithubReleases : GithubRepository {
         @JsonProperty("object") @SerialName("object") val githubObject: GithubObject,
     )
 
-    const val APK_USERNAME = "LagradOst"
+    const val APK_USERNAME = "SilentJMA"
     const val APK_REPOSITORY = "QuickNovel"
     const val APK_PRERELEASE = "pre-release"
     const val APK_CONTENT_TYPE = "application/vnd.android.package-archive"

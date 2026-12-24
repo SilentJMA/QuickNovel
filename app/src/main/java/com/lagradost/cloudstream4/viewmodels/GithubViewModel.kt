@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lagradost.quicknovel.mvvm.safe
+import com.lagradost.quicknovel.update.isCurrentRelease
 import com.lagradost.cloudstream4.AppSettings
 import com.lagradost.cloudstream4.state.ActionHandler
 import com.lagradost.cloudstream4.state.DefaultStateContainer
@@ -156,6 +157,7 @@ class GithubViewModel(
     val remotePrereleaseTag: String,
     val remoteContentType: String,
     val versionName: String,
+    val updateTag: String,
     val isPrerelease: Boolean,
     val isDebug: Boolean,
     val buildSha: String,
@@ -290,8 +292,8 @@ class GithubViewModel(
             contentType = remoteContentType
         )
 
-        // If on stable, only check that the display name matches
-        if (!prerelease && release.displayName == versionName) {
+        // If on stable, the latest release has to be the build we are running
+        if (!prerelease && isCurrentRelease(release, updateTag, versionName)) {
             updateState {
                 copy(dialog = baseDialog.copy(state = GithubUpdateDialogState.NoUpdateFound))
             }

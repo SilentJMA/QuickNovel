@@ -8,9 +8,9 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
@@ -46,6 +46,7 @@ import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -66,24 +67,27 @@ import com.lagradost.quicknovel.compose.BaseSearchBar
 import com.lagradost.quicknovel.compose.isLandscape
 import com.lagradost.quicknovel.ui.common.SearchResponseAction
 import com.lagradost.quicknovel.ui.common.SearchResponseItem
+import com.lagradost.quicknovel.ui.common.SortingMethodPair
+import com.lagradost.quicknovel.ui.common.SortingMethodType
+import com.lagradost.quicknovel.ui.common.ToolbarActionButton
 import com.lagradost.quicknovel.ui.mainpage.MainPageFragment
 import com.lagradost.quicknovel.ui.mainpage.SearchResponseDialog
 import com.lagradost.quicknovel.util.Apis.Companion.apis
+import com.lagradost.quicknovel.ui.download.SortDialog
 import com.lagradost.quicknovel.util.SubtitleHelper
+import com.mihon.material.padding
 import com.mihon.presentation.settings.collectAsState
 import kotlinx.collections.immutable.ImmutableSet
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentMap
 import kotlinx.collections.immutable.toPersistentSet
 
 object SearchScreen : Screen {
     @Composable
     override fun Content() {
-        val viewModel = viewModel<HomeViewModel2>()
-        //val viewModel: HomeViewModel2 =
-        //     viewModel(factory = HomeViewModel2.provideFactory(store.searchProvidersList()))
-        val state by viewModel.state.collectAsStateWithLifecycle()
-
         val store = rememberAppSettings()
+        val viewModel = viewModel<HomeViewModel2> { HomeViewModel2(store) }
+        val state by viewModel.state.collectAsStateWithLifecycle()
         val selectionState by store.provider.searchProvidersList.collectAsState()
         LaunchedEffect(selectionState) {
             viewModel.onAction(HomeAction.ConfigureApisNames(selectionState.toPersistentSet()))
@@ -112,6 +116,18 @@ object SearchScreen : Screen {
 @Composable
 fun SearchScreen(state: HomeViewModelState, action: (HomeAction) -> Unit) {
     ShowDialog(state.filterLanguages, state.isConfigureShow, action)
+    if (state.isSortShow) {
+        SortDialog(
+            items = providerSortingMethods,
+            sortingMethod = state.sortingMethod,
+            dismiss = {
+                action(HomeAction.DismissSorting)
+            },
+            select = { method ->
+                action(HomeAction.SetSortingMethod(method))
+            }
+        )
+    }
     BackHandler(state.isQueryOpen) {
         action(HomeAction.CloseQuery)
     }
@@ -139,28 +155,25 @@ fun SearchScreen(state: HomeViewModelState, action: (HomeAction) -> Unit) {
         topBar = {
             BaseSearchBar(
                 content = {
-                    Spacer(modifier = Modifier.height(5.dp))
+                    SearchActionRow(
+                        isRow = state.isRow,
+                        onAction = action
+                    )
                 },
                 onQueryChange = { _ ->
                 },
                 onSearch = { query ->
                     action(HomeAction.Search(query))
                 },
-                trailingIcon = {
-                    if (state.isLoading && state.isQueryOpen) {
+                trailingIcon = if (state.isLoading && state.isQueryOpen) {
+                    {
                         CircularProgressIndicator(
                             modifier = Modifier.size(24.dp),
                             color = MaterialTheme.colorScheme.onBackground
                         )
-                    } else {
-                        IconButton(onClick = { action(HomeAction.ConfigureApis) }) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_baseline_tune_24),
-                                contentDescription = stringResource(R.string.search_providers),
-                                tint = MaterialTheme.colorScheme.onBackground
-                            )
-                        }
                     }
+                } else {
+                    null
                 },
                 scrollBehavior = scrollBehavior,
                 leadingIcon = {
@@ -200,6 +213,23 @@ fun SearchScreen(state: HomeViewModelState, action: (HomeAction) -> Unit) {
             ) {
                 items(state.searchRows, key = { item -> item.name }) { row ->
                     SearchRow(row, action)
+                }
+            }
+        } else if (state.isRow) {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    // This fixes the double padding from the bottom nav bar
+                    .padding(
+                        start = innerPadding.calculateStartPadding(LocalLayoutDirection.current),
+                        end = innerPadding.calculateEndPadding(LocalLayoutDirection.current),
+                        top = innerPadding.calculateTopPadding()
+                    ),
+                contentPadding = PaddingValues(4.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                items(state.shownMainPageApis, key = { item -> item.name }) { api ->
+                    MainAPIRow(api = api, action = action)
                 }
             }
         } else {
@@ -264,6 +294,91 @@ fun ShowDialog(
         },
         selectedKeys = keys,
     )
+}
+
+private val providerSortingMethods = persistentListOf(
+    SortingMethodPair(R.string.default_sort, SortingMethodType.Default),
+    SortingMethodPair(
+        R.string.alpha_sort,
+        SortingMethodType.Alphabetical,
+        SortingMethodType.RevAlphabetical
+    ),
+)
+
+@Composable
+fun SearchActionRow(
+    isRow: Boolean,
+    onAction: (HomeAction) -> Unit,
+) {
+    FlowRow(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = MaterialTheme.padding.small),
+        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall)
+    ) {
+        ToolbarActionButton(
+            label = R.string.filter,
+            icon = R.drawable.ic_baseline_filter_list_24,
+            onClick = { onAction(HomeAction.ConfigureApis) }
+        )
+        ToolbarActionButton(
+            label = R.string.filter_dialog_sort_by,
+            icon = R.drawable.ic_sort_24dp,
+            onClick = { onAction(HomeAction.ShowSorting) }
+        )
+        ToolbarActionButton(
+            label = R.string.display,
+            icon = if (isRow) R.drawable.ic_baseline_grid_view_24 else R.drawable.ic_baseline_list_24,
+            iconDescription = if (isRow) R.string.grid_view else R.string.list_view,
+            onClick = { onAction(HomeAction.SetDisplay(!isRow)) }
+        )
+    }
+}
+
+@Composable
+fun MainAPIRow(
+    api: MainAPI,
+    action: (HomeAction) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .fillMaxWidth()
+            .rounded()
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .clickable(onClick = { action(HomeAction.Open(api)) })
+            .padding(MaterialTheme.padding.small)
+    ) {
+        Image(
+            painter = painterResource(api.iconId ?: R.drawable.fiber_new_24px),
+            contentDescription = null,
+            modifier = Modifier
+                .size(40.dp)
+                .rounded()
+                .background(colorResource(api.iconBackgroundId))
+        )
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .padding(start = MaterialTheme.padding.medium)
+        ) {
+            Text(
+                text = api.name,
+                color = MaterialTheme.colorScheme.onBackground,
+                style = MaterialTheme.typography.bodyLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = SubtitleHelper.fromTwoLettersToLanguage(api.lang) ?: api.lang,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
 }
 
 @Composable

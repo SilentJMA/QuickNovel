@@ -125,6 +125,8 @@ class ProviderPreferences(preferences: PreferenceStore) {
         preferences.getStringSet("search_providers_list", apis.map { it.name }.toSet())
     val searchLangList =
         preferences.getStringSet("provider_lang_key", apis.map { it.lang }.toPersistentHashSet())
+    val sortingMethod = preferences.getEnum("provider_sorting_method", SortingMethodType.Default)
+    val isRow = preferences.getBoolean("provider_list_view_key", false)
 }
 
 class UpdatePreferences(preferences: PreferenceStore) {

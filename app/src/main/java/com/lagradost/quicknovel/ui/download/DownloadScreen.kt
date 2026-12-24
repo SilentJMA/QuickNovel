@@ -8,7 +8,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
@@ -24,7 +23,6 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -32,7 +30,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.ripple
@@ -57,8 +54,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.annotation.DrawableRes
-import androidx.annotation.StringRes
 import com.lagradost.cloudstream4.compose.ActionDialog
 import com.lagradost.cloudstream4.compose.MultiSelectDialog
 import com.lagradost.cloudstream4.compose.Screen
@@ -71,6 +66,7 @@ import com.lagradost.quicknovel.R
 import com.lagradost.quicknovel.compose.BaseSearchBar
 import com.lagradost.quicknovel.ui.common.HorizontalTab
 import com.lagradost.quicknovel.ui.common.ImmutableSearchList
+import com.lagradost.quicknovel.ui.common.ToolbarActionButton
 import com.lagradost.quicknovel.ui.common.applyLibraryFilters
 import com.lagradost.quicknovel.ui.common.LibraryFilter
 import com.lagradost.quicknovel.ui.common.SearchList
@@ -273,69 +269,29 @@ fun LibraryActionRow(
             .padding(horizontal = MaterialTheme.padding.small),
         horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall)
     ) {
-        LibraryAction(
+        ToolbarActionButton(
             label = R.string.filter,
             icon = R.drawable.ic_baseline_filter_list_24,
             highlighted = filters.isNotEmpty(),
             onClick = { onAction(DownloadPageAction.ShowFilters) }
         )
-        LibraryAction(
+        ToolbarActionButton(
             label = R.string.filter_dialog_sort_by,
             icon = R.drawable.ic_sort_24dp,
             onClick = { onAction(DownloadPageAction.ShowSorting) }
         )
-        LibraryAction(
+        ToolbarActionButton(
             label = R.string.display,
             icon = if (isRow) R.drawable.ic_baseline_grid_view_24 else R.drawable.ic_baseline_list_24,
             iconDescription = if (isRow) R.string.grid_view else R.string.list_view,
             onClick = onToggleDisplay
         )
         if (filters.isNotEmpty()) {
-            LibraryAction(
+            ToolbarActionButton(
                 label = R.string.filter_clear,
                 onClick = { onAction(DownloadPageAction.SetFilters(emptySet())) }
             )
         }
-    }
-}
-
-@Composable
-private fun LibraryAction(
-    @StringRes label: Int,
-    onClick: () -> Unit,
-    @DrawableRes icon: Int? = null,
-    @StringRes iconDescription: Int? = null,
-    highlighted: Boolean = false,
-) {
-    TextButton(
-        onClick = onClick,
-        colors = ButtonDefaults.textButtonColors(
-            contentColor = if (highlighted) {
-                MaterialTheme.colorScheme.primary
-            } else {
-                MaterialTheme.colorScheme.onBackground
-            }
-        ),
-        contentPadding = PaddingValues(
-            horizontal = MaterialTheme.padding.small,
-            vertical = MaterialTheme.padding.extraSmall
-        )
-    ) {
-        if (icon != null) {
-            Icon(
-                painter = painterResource(icon),
-                contentDescription = iconDescription?.let { stringResource(it) },
-                modifier = Modifier
-                    .padding(end = MaterialTheme.padding.extraSmall)
-                    .size(24.dp)
-            )
-        }
-        Text(
-            text = stringResource(label),
-            style = MaterialTheme.typography.bodyMedium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
     }
 }
 

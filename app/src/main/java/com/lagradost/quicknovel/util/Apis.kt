@@ -25,7 +25,6 @@ import com.lagradost.quicknovel.providers.FaqWikiProvider
 import com.lagradost.quicknovel.providers.FenrirRealProvider
 import com.lagradost.quicknovel.providers.FreewebnovelProvider
 import com.lagradost.quicknovel.providers.GalaxyNovelsProvider
-import com.lagradost.quicknovel.providers.GraycityProvider
 import com.lagradost.quicknovel.providers.GutenbergProvider
 import com.lagradost.quicknovel.providers.HiraethTranslationProvider
 import com.lagradost.quicknovel.providers.IndoWebNovelProvider
@@ -100,7 +99,6 @@ class Apis {
             ChikariProvider,
             //ComrademaoProvider(), // domain sold/down?
             DevilNovelsProvider,
-            //EfremnetProvider(), // domain is expired
             //EngNovelProvider(),
             FanMtlnProvider,
             FaqWikiProvider,
@@ -113,7 +111,6 @@ class Apis {
             IndoWebNovelProvider,
             KolNovelProvider,
             LibReadProvider,
-            //LightNovelPubProvider(), // Got cloudflare, but probably bypassable
             LightNovelToProvider,
             LightNovelTranslationsProvider,
            // LightNovelWorldProvider(), // Replaced with chikari.moe
@@ -145,7 +142,6 @@ class Apis {
             //RanovelProvider,
             RanobeHubProvider,
             //RanobesProvider(),
-            //ReadAnyBookProvider(), // Books locked behind login
             ReadfromnetProvider,
             ReadhiveProvider,
             //ReadLightNovelProvider(), // NOT WORKING?

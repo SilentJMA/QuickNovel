@@ -19,12 +19,8 @@
     <string name="generate_epub">Epub Oluştur</string>
     <string name="generating_epub">Epub Oluşturuluyor</string>
     <string name="reload_error">Bağlantıyı yeniden dene…</string>
-    <string name="download_text">İndir</string>
     <string name="download">İndir</string>
-    <string name="novel_imagecover_descript">Roman Kapak Görseli</string>
-    <string name="background_image_descript">Arka Plan Görseli</string>
     <string name="back_to_search">Aramaya geri dön</string>
-    <string name="downloads_text">İndirilenler</string>
     <string name="open_text">Oku</string>
     <string name="update_text">Güncelle</string>
     <string name="provider_list_key">provider_list</string>
@@ -53,7 +49,6 @@
     <string name="filter_dialog_genre">Tür</string>
     <string name="browse_list_icon">Simge</string>
     <string name="home_title_text">Keşfet</string>
-    <string name="mainpage_filter">Filtre</string>
     <string name="shadow_descript">Gölge</string>
     <string name="user_image_avatar">Avatar</string>
     <string name="change_providers_descript">Sağlayıcı Değiştir</string>
@@ -112,15 +107,12 @@
     <string name="font">Yazı Tipi</string>
     <string name="background_color">Arka Plan Rengi</string>
     <string name="text_color">Metin Rengi</string>
-    <string name="long_download_time">Uyarı, bu kaynak aşırı uzun indirme süresine sahip, akış önerilir</string>
-    <string name="quickstream_novel_text">Romanı akışla oku</string>
     <string name="history_more_options">Daha Fazla Seçenek</string>
     <string name="stream_read">Akışla Oku</string>
     <string name="clear_history">Geçmişi Temizle</string>
     <string name="nothing_read_recently">Yakın zamanda okunan bir şey yok</string>
     <string name="monke_eating">Maymun Yiyor</string>
     <string name="tab_downloads">İndirilenler</string>
-    <string name="reviews_to_top">Başa dön</string>
     <string name="text_size">Metin Boyutu</string>
     <string name="text_padding">Metin Yan Boşluğu</string>
     <string name="reset_value">Varsayılana sıfırla</string>

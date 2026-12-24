@@ -23,8 +23,6 @@
     <string name="rating_format">Formato de puntuación</string>
     <string name="overall_rating_format">General %s</string>
     <string name="votes_format">%d Votos</string>
-    <string name="novel_imagecover_descript">Portada de la novela</string>
-    <string name="background_image_descript">Fondo de la novela</string>
     <string name="poster_descript">Póster</string>
     <string name="shadow_descript">Sombra</string>
     <string name="has_read">Has leído</string>
@@ -44,9 +42,7 @@
     <string name="no_chapters_found">No se encontraron capítulos</string>
 
     <!-- Descargas y Gestión de Archivos -->
-    <string name="downloads_text">Descargas</string>
     <string name="download">Descargar</string>
-    <string name="download_text">Descargar</string>
     <string name="download_from_chapter">Descarga parcial</string>
     <string name="download_path_key">download_path_key</string>
     <string name="download_path_pref">Ruta de descarga</string>
@@ -207,7 +203,6 @@
 
     <!-- Filtros y Ordenamiento -->
     <string name="home_title_text">Explorar</string>
-    <string name="mainpage_filter">Filtro</string>
     <string name="filter_dialog_filter">Aplicar</string>
     <string name="filter_dialog_sort_by">Ordenar por</string>
     <string name="filter_dialog_order_by">Ordenar por:</string>
@@ -229,7 +224,6 @@
     <string name="download_perc_hl">Descargado (mayor a menor)</string>
     <string name="download_perc_lh">Descargado (menor a mayor)</string>
     <string name="recently_updated_sort">Actualizado recientemente</string>
-    <string name="chapter_sort">Capítulo</string>
 
     <!-- Errores y Estados -->
     <string name="loading">Cargando…</string>
@@ -247,8 +241,6 @@
     <string name="failed">Falló</string>
     <string name="dropped">Abandonado</string>
     <string name="stubbed">Recortado (Stubbed)</string>
-    <string name="long_download_time">Cuidado, esta fuente es lenta. Se recomienda lectura en línea.</string>
-    <string name="quickstream_novel_text">Leer en línea</string>
     <string name="stream_read">Leer en línea</string>
     <string name="permission_error">Se nececitan permisos</string>
     <string name="unable_to_inflate">ERROR: la ui no se creó correctamente, por favor REPORTAR INMEDIATAMENTE %s</string>
@@ -265,10 +257,8 @@
     <string name="clipboard_permission_error">Error de permisos al acceder al portapapeles.</string>
     <string name="clipboard_unknown_error">Error desconocido al copiar datos.</string>
     <string name="show_log_cat">Ver registros (Logcat) 🐈</string>
-    <string name="unread">Sin leer</string>
     <string name="bookmark">Marcador</string>
     <string name="read">Leído</string>
-    <string name="bookmarks">Marcadores</string>
     <string name="monke_eating">Mono comiendo</string>
     <string name="user_image_avatar">Avatar de usuario</string>
     <string name="browse_list_icon">Icono de lista</string>
@@ -289,7 +279,6 @@
     <string name="download_read_action">Leer</string>
     <string name="download_update_action">Actualizar</string>
     <string name="download_delete_action">Borrar</string>
-    <string name="reviews_to_top">Arriba</string>
     <string name="completed">Completado</string>
     <string name="more_info">Más información</string>
     <string name="connection_timeout">Tiempo de espera agotado Por favor, inténtalo de nuevo más tarde.</string>

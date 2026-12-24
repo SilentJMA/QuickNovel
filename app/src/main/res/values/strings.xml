@@ -7,6 +7,14 @@
     <string name="title_download">Library</string>
     <string name="title_updates">Updates</string>
 
+    <string name="updates_queue">Download queue</string>
+    <string name="updates_queue_progress">%1$d/%2$d</string>
+    <string name="updates_today">Today</string>
+    <string name="updates_yesterday">Yesterday</string>
+    <string name="updates_earlier">Earlier</string>
+    <string name="updates_empty">Downloaded chapters will show up here.</string>
+    <string name="updates_new_chapters">%1$d new</string>
+
     <string name="locale_key" translatable="false">locale_key</string>
     <string name="provider_lang_key" translatable="false">provider_lang_key</string>
     <string name="restore_key" translatable="false">restore_key</string>

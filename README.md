@@ -1,95 +1,60 @@
+<div align="center">
+
+<img src="./app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" alt="QuickNovel icon" title="QuickNovel icon" width="80"/>
+
 # QuickNovel
 
-**English** | [Русский](README_RU.md)
+### Ad-free novel downloader and EPUB reader
 
-Ad-free, open-source Android app for downloading novels and reading EPUBs.
+[![GitHub downloads](https://img.shields.io/github/downloads/SilentJMA/QuickNovel/total?label=downloads&labelColor=27303D&color=0D1117&logo=github&logoColor=FFFFFF&style=flat)](https://github.com/SilentJMA/QuickNovel/releases)
+[![Latest release](https://img.shields.io/github/v/release/SilentJMA/QuickNovel?label=release&labelColor=27303D&color=06599d)](https://github.com/SilentJMA/QuickNovel/releases/latest)
+[![License: GPL-3.0](https://img.shields.io/github/license/SilentJMA/QuickNovel?label=license&labelColor=27303D&color=0877d2)](./LICENSE)
+[![Android](https://img.shields.io/badge/Android-6.0%2B-3DDC84?labelColor=27303D&logo=android&logoColor=FFFFFF)](https://github.com/SilentJMA/QuickNovel/releases/latest)
 
-This repository is [SilentJMA/QuickNovel](https://github.com/SilentJMA/QuickNovel), a fork of
-[LagradOst/QuickNovel](https://github.com/LagradOst/QuickNovel) that is maintained as a standalone
-project from here on. `master` is the branch every release is cut from.
+[English](README.md) | [Русский](README_RU.md)
 
-**[Download the latest build](https://github.com/SilentJMA/QuickNovel/releases/latest)** &middot;
-version 3.9.2 &middot; Android 6.0 (API 23) and newer &middot; GPL-3.0
+</div>
+
+Ad-free, open-source Android app for downloading novels from the web and reading them offline. It also
+works as a plain EPUB reader.
+
+QuickNovel was written by [LagradOst](https://github.com/LagradOst). This repository is a fork of
+[his project](https://github.com/LagradOst/QuickNovel): every scraper, the download engine and the
+reader are his work and stay under his licence here. The fork keeps that foundation and reworks the
+library, the search screen and the downloads screen on top of it.
+
+## Download
+
+**[Latest release](https://github.com/SilentJMA/QuickNovel/releases/latest)** &middot; version 3.9.2
+&middot; Android 6.0 (API 23) and newer &middot; GPL-3.0
+
+Every release is built from `master` by GitHub Actions when a `v*` tag is pushed, and signed with a
+key held in this repository's secrets. The application ID stays `com.lagradost.quicknovel`, so
+uninstall the official app before installing this build — the two cannot be installed side by side.
 
 ## Features
 
-- **Search and download** across 61 enabled source scrapers. Each scraper is an independent parser, so
-  one dead site only costs you that one source.
-- **EPUB reader** with text size, font and theme controls, plus text-to-speech with a playback
-  notification.
-- **Chapter sheet** for every book: filter by title, and see at a glance which chapters are already
-  stored on disk and which still have to be fetched.
-- **Word search inside the reader**, over the chapters that are available locally, with each match
+- **61 sources.** Search and download across independent scrapers, so a site that dies only costs you
+  that one source.
+- **EPUB reader.** Text size, font, colours and themes, page turns, text-to-speech with a playback
+  notification, and support for handing a book to an external reader.
+- **Chapter list.** Filter chapters by title and see at a glance which ones are already stored on disk
+  and which still have to be fetched.
+- **Search inside a book.** Look up a word across the chapters you have locally; every match is
   highlighted in place as you step through them.
-- **Export to EPUB** from the chapters you have downloaded. The archive is built and validated before
-  anything is written, then saved through the system file picker; a partial export says how many
-  chapters it contains.
-- **Cloudflare bypass** through a local FlareSolverr instance, falling back to a WebView challenge when
-  no solver is reachable.
-- **Background downloads** through WorkManager, so a queue keeps running while you read or leave the app.
-- **Mihon-shaped library**: a cover grid where each poster carries its own badges, a list mode with the
-  title, the author and your progress, and filter / sort / display controls in the header instead of a
-  floating button.
-- **Updates feed**: one screen for what changed — the download queue with pause and stop, then novels
-  that gained chapters since you last read them, grouped into Today, Yesterday and Earlier.
-
-## Project status
-
-The fork is standalone: feature work is merged into `master` directly, and
-`.github/workflows/release.yml` builds, signs and publishes the APK when a `v*` tag is pushed. The build
-is signed with a fork key but keeps upstream's application ID, so uninstall the official app before
-installing this one.
-
-That pass came first: a size and dead-code pass over the existing tree, under one rule: **no behaviour
-change**. What came out was either unreachable or already inert — scrapers for sites that are gone,
-commented-out code the compiler discards anyway, resources nothing references. Everything the app
-actually runs stays.
-
-Ten commits have landed on `master`, in three passes:
-
-| Pass | What it removed |
-| --- | --- |
-| Dead providers and comments | four provider files that had been commented out in full, then the rest of the commented-out blocks |
-| Unreferenced resources | 28 layouts, 56 drawables, a menu, and the strings, colours, styles and attributes that only those referenced |
-| Phantom dependencies | two Gradle coordinates and an empty `libs` glob that resolved to nothing |
-
-That is 96 files and 6,584 lines out of the tree, and 631 KB off the release APK. Each pass was checked
-against the 270 unit tests and a release build; where it touched compiled code, the affected classes
-were disassembled and compared with line tables stripped, so the app behaves the same.
-
-Candidates still open, roughly by payoff:
-
-- **Dead UI.** Several legacy View screens are no longer reachable. Removing them also removes their
-  adapters, view models and layouts, which makes this the largest remaining cut.
-- **APK payload.** The release build is unminified and ships four native ABIs of `libtranslate_jni.so`,
-  which is the bulk of the download.
-
-Nothing in that pass changed what the app does. A change that would alter behaviour did not belong in
-it; those went into the UI pass that followed, which is the library, Updates and search rework described
-above.
-
-## Library and Updates
-
-The library is built to be scanned. Grid mode shows covers only: the title strip under each poster is
-gone and the chapter and progress badges sit on the poster instead. List mode carries the metadata — the
-title on one line, the author underneath when the source provides one, then how far you have read and
-whether new chapters are waiting.
-
-Filter, sort and display sit in the header rather than behind a floating button. The
-filters are *downloaded*, *unread* and *started*, they combine, and the selection survives a restart. The
-search field carries a three-dot menu with *Update library* and the two EPUB import actions, so the
-library opens straight into its books with no title bar above them. The row of reading-status tabs under
-the grid is gone too: the library is one list of everything downloaded or bookmarked, sorted with the
-same control, and a novel's reading status is set from its own page.
-
-Updates answers what changed. Anything downloading, paused, stopped or failed is listed first with its
-chapter count and a pause-or-resume and stop control. Below that, novels that gained chapters since you
-last read them are grouped under Today, Yesterday and Earlier with the number of new chapters. A novel
-appears once, even while it is also downloading, and a book whose downloaded chapters are already in its
-EPUB is not listed at all.
-
-The Search tab carries the same filter / sort / display row, over the provider list rather than over
-books, and the provider default order is left untouched unless you change it.
+- **Export to EPUB.** Pack the downloaded chapters into an archive that is built and validated before
+  anything is written, then saved through the system file picker.
+- **Background downloads.** A WorkManager queue that keeps running while you read or leave the app,
+  with pause, resume and stop from the queue screen.
+- **Library.** Covers only in grid mode, with the chapter and progress badges on the poster; a list
+  mode that carries the title, the author and your progress. Filter by downloaded, unread or started,
+  sort the whole library, and the selection survives a restart.
+- **Updates.** One screen for what changed: the download queue first, then novels that gained chapters
+  since you last read them, grouped into Today, Yesterday and Earlier.
+- **Cloudflare bypass.** A local FlareSolverr instance when one is reachable, otherwise an in-app
+  WebView challenge.
+- **Backups.** Export and restore your library to a file, plus per-provider language selection and
+  configurable download paths.
 
 ## Screenshots
 
@@ -97,8 +62,8 @@ books, and the provider default order is left untouched unless you change it.
 
 ## Providers
 
-61 scrapers are enabled in `app/src/main/java/com/lagradost/quicknovel/util/Apis.kt`, sorted by name at
-runtime:
+61 scrapers are enabled in `app/src/main/java/com/lagradost/quicknovel/util/Apis.kt`, sorted by name
+at runtime:
 
 <details>
 <summary>Enabled sources</summary>
@@ -171,33 +136,42 @@ Sites come and go. A scraper that stops working takes out its own source and not
 
 ## Building
 
-Requires JDK 21 and an Android SDK with platform 37 and build-tools 37.0.0. Gradle 9.4.1 comes from the
-wrapper.
+Requires JDK 21 and an Android SDK with platform 37 and build-tools 37.0.0. Gradle 9.4.1 comes with
+the wrapper.
 
 ```bash
-./gradlew :app:assembleRelease    # unsigned APK in app/build/outputs/apk/release/
-./gradlew :app:testDebugUnitTest  # 270 unit tests
+./gradlew :app:assembleDebug       # debug APK, installs beside the official app
+./gradlew :app:assembleRelease     # unsigned release APK in app/build/outputs/apk/release/
+./gradlew :app:testDebugUnitTest   # unit tests
 ```
 
-Local release builds are unsigned. The GitHub Actions workflow signs with a keystore supplied through
-repository secrets and publishes the result to Releases.
+Local release builds are unsigned. `.github/workflows/release.yml` signs with a keystore supplied
+through repository secrets and publishes the result to Releases.
 
-## Legal notice
+## Contributing
+
+Issues and pull requests are welcome. For a bug in a specific source, name the source and the book you
+were looking at. This fork keeps a single long-lived branch, `master`; releases are cut from `v*` tags.
+
+## Credits
+
+QuickNovel is [LagradOst](https://github.com/LagradOst)'s app, and this fork would not exist without
+it. Thanks to him and to everyone who contributed to the upstream project, including the maintainers
+of the individual scrapers.
+
+## Disclaimer
 
 Any legal issues regarding the content in this application should be taken up with the file hosts and
-providers themselves, as we are not affiliated with them.
+providers themselves, as we are not affiliated with them. In case of copyright infringement, please
+contact the responsible parties or the sites directly.
 
-In case of copyright infringement, please contact the responsible parties or the sites directly.
-
-The app is purely for educational and personal use.
-
-QuickNovel hosts no content and has no control over what media is put up or taken down. It works like
-any other search engine, such as Google: it crawls, aggregates and displays links in a convenient
-interface. It merely scrapes third-party websites that are publicly reachable from any regular browser.
-It is the user's responsibility to avoid actions that might violate the laws governing their locality.
-Use QuickNovel at your own risk.
+The app is purely for educational and personal use. QuickNovel hosts no content and has no control
+over what media is put up or taken down. It works like any other search engine, such as Google: it
+crawls, aggregates and displays links in a convenient interface. It merely scrapes third-party
+websites that are publicly reachable from any regular browser. It is the user's responsibility to
+avoid actions that might violate the laws governing their locality. Use QuickNovel at your own risk.
 
 ## License
 
 GPL-3.0, see [LICENSE](LICENSE). QuickNovel is originally by
-[LagradOst](https://github.com/LagradOst/QuickNovel); this fork keeps the same license.
+[LagradOst](https://github.com/LagradOst/QuickNovel); this fork keeps the same licence.

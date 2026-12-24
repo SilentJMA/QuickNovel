@@ -70,6 +70,7 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -105,7 +106,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Dp
@@ -211,8 +211,20 @@ object ResultScreen : Screen {
 
 object ResultScreen {
     @Composable
-    fun ResultScreen(state: ResultState, onAction: (ResultPageAction) -> Unit) {
+    fun ResultScreen(
+        state: ResultState,
+        onAction: (ResultPageAction) -> Unit,
+        onNavigateUp: (() -> Unit)? = null,
+    ) {
         com.mihon.material.Scaffold(
+            topBar = { scrollBehavior ->
+                TopBar(
+                    state = state,
+                    onAction = onAction,
+                    scrollBehavior = scrollBehavior,
+                    onNavigateUp = onNavigateUp
+                )
+            },
             bottomBar = {
                 BottomBar(state, onAction)
             }
@@ -230,6 +242,61 @@ object ResultScreen {
                 ResultScreenImpl(innerPadding, state, onAction)
             }
         }
+    }
+
+    @Composable
+    fun TopBar(
+        state: ResultState,
+        onAction: (ResultPageAction) -> Unit,
+        scrollBehavior: TopAppBarScrollBehavior,
+        onNavigateUp: (() -> Unit)?,
+    ) {
+        com.mihon.material.AppBar(
+            title = state.response?.name,
+            navigateUp = onNavigateUp,
+            scrollBehavior = scrollBehavior,
+            actions = {
+                val response = state.response
+                if (response != null) {
+                    IconButton(onClick = {
+                        onAction(ResultPageAction.OpenBookmark)
+                    }) {
+                        Icon(
+                            painter = painterResource(
+                                if (state.bookmark == ReadType.NONE) R.drawable.ic_baseline_add_24
+                                else R.drawable.ic_baseline_bookmark_24
+                            ),
+                            contentDescription = stringResource(
+                                if (state.bookmark == ReadType.NONE) R.string.bookmark
+                                else state.bookmark.stringRes
+                            )
+                        )
+                    }
+                    IconButton(onClick = {
+                        openInBrowser(response.url)
+                    }) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_baseline_public_24),
+                            contentDescription = stringResource(R.string.download_open_action)
+                        )
+                    }
+                    IconButton(onClick = {
+                        safe {
+                            val i = Intent(Intent.ACTION_SEND)
+                            i.type = "text/plain"
+                            i.putExtra(Intent.EXTRA_SUBJECT, response.name)
+                            i.putExtra(Intent.EXTRA_TEXT, response.url)
+                            activity?.startActivity(Intent.createChooser(i, response.name))
+                        }
+                    }) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_outline_share_24),
+                            contentDescription = stringResource(R.string.result_share)
+                        )
+                    }
+                }
+            }
+        )
     }
 
     @Composable
@@ -675,53 +742,6 @@ object ResultScreen {
                                     isPosterShown.value = !isPosterShown.value
                                 })
                     )
-                }
-                item(key = "bookmark holder") {
-                    Column(
-                        modifier = Modifier
-                            .clip(
-                                RoundedCornerShape(
-                                    MaterialTheme.padding.medium,
-                                    MaterialTheme.padding.medium
-                                )
-                            )
-                            .background(color = MaterialTheme.colorScheme.background)
-                            .padding(MaterialTheme.padding.medium)
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .padding(MaterialTheme.padding.extraSmall)
-                                .fillMaxWidth()
-                                .height(75.dp)
-                                .clip(RoundedCornerShape(MaterialTheme.padding.medium))
-                                .background(MaterialTheme.colorScheme.surfaceContainer)
-                        ) {
-                            TextIcon(
-                                stringResource(if (state.bookmark == ReadType.NONE) R.string.bookmark else state.bookmark.stringRes),
-                                icon = if (state.bookmark == ReadType.NONE) R.drawable.ic_baseline_add_24 else R.drawable.ic_baseline_bookmark_24,
-                            ) {
-                                onAction(ResultPageAction.OpenBookmark)
-                            }
-                            TextIcon(
-                                stringResource(R.string.download_open_action),
-                                R.drawable.ic_baseline_public_24,
-                            ) {
-                                openInBrowser(response.url)
-                            }
-                            TextIcon(
-                                stringResource(R.string.result_share),
-                                R.drawable.ic_outline_share_24,
-                            ) {
-                                safe {
-                                    val i = Intent(Intent.ACTION_SEND)
-                                    i.type = "text/plain"
-                                    i.putExtra(Intent.EXTRA_SUBJECT, response.name)
-                                    i.putExtra(Intent.EXTRA_TEXT, response.url)
-                                    activity?.startActivity(Intent.createChooser(i, response.name))
-                                }
-                            }
-                        }
-                    }
                 }
                 if (tabNames.size > 1) {
                     item(key = "tab layout") {
@@ -2258,30 +2278,6 @@ object ResultScreen {
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(MaterialTheme.padding.extraSmall),
                 color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    }
-
-    @Composable
-    fun RowScope.TextIcon(text: String, icon: Int, onClick: () -> Unit) {
-        val interactionSource = remember { MutableInteractionSource() }
-        Column(
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier
-                .weight(1.0f)
-                .fillMaxHeight()
-                .clickable(interactionSource = interactionSource, onClick = onClick)
-                .circle()
-        ) {
-            Text(
-                text = text,
-                style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.padding(MaterialTheme.padding.extraSmall),
-                textAlign = TextAlign.Center
-            )
-            Icon(
-                painter = painterResource(icon), contentDescription = text
             )
         }
     }

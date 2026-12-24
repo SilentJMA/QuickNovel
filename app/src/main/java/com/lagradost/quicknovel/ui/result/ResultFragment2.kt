@@ -10,6 +10,7 @@ import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.fragment.findNavController
 import com.lagradost.cloudstream4.compose.CloudStreamThemeAppSettings
 import com.lagradost.cloudstream4.rememberAppSettings
 import com.lagradost.cloudstream4.state.ObserveEffect
@@ -46,7 +47,11 @@ class ResultFragment2 : Fragment() {
                 ObserveEffect(viewModel.effect) { _ ->
                     // Not yet implemented
                 }
-                ResultScreen.ResultScreen(state, viewModel::onAction)
+                ResultScreen.ResultScreen(
+                    state = state,
+                    onAction = viewModel::onAction,
+                    onNavigateUp = { findNavController().navigateUp() }
+                )
             }
         }
     }

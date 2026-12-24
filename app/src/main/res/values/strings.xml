@@ -350,4 +350,20 @@
     <string name="library_filter_started">Started</string>
     <string name="filter_no_matches">Nothing matches these filters.</string>
     <string name="library_empty">Your library is empty.</string>
+    <string name="opds_catalogs">OPDS Catalogs</string>
+    <string name="opds_add_catalog">Add catalog</string>
+    <string name="opds_catalog_name">Catalog name</string>
+    <string name="opds_catalog_url">Catalog URL</string>
+    <string name="opds_remove_catalog">Remove catalog</string>
+    <string name="opds_remove_catalog_message">Remove %1$s from your catalogs?</string>
+    <string name="opds_error_name">A name is required</string>
+    <string name="opds_error_url">The URL has to start with http:// or https://</string>
+    <string name="opds_error_taken">A catalog with that name already exists</string>
+    <string name="opds_downloading">Downloading %1$s…</string>
+    <string name="opds_choose_file">Choose a file</string>
+    <string name="opds_epub">EPUB</string>
+    <string name="opds_section">Section</string>
+    <string name="opds_load_more">Load more</string>
+    <string name="opds_refresh">Refresh</string>
+    <string name="opds_retry">Retry</string>
 </resources>

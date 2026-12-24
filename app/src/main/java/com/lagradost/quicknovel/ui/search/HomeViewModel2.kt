@@ -12,11 +12,14 @@ import com.lagradost.cloudstream4.state.SingleActiveQuery
 import com.lagradost.cloudstream4.state.StateContainer
 import com.lagradost.quicknovel.APIRepository
 import com.lagradost.quicknovel.MainAPI
+import com.lagradost.quicknovel.opds.OpdsCatalogs
+import com.lagradost.quicknovel.providers.OpdsProvider
 import com.lagradost.quicknovel.ui.common.ImmutableSearchResponse
 import com.lagradost.quicknovel.ui.common.SearchResponseAction
 import com.lagradost.quicknovel.ui.common.SortingMethodType
 import com.lagradost.quicknovel.ui.mainpage.FilterQuery
 import com.lagradost.quicknovel.ui.search.HomeEffect.NavigateToMainPage
+import com.lagradost.quicknovel.ui.search.HomeEffect.NavigateToOpds
 import com.lagradost.quicknovel.util.Apis
 import com.lagradost.quicknovel.util.cmap
 import kotlinx.collections.immutable.ImmutableList
@@ -46,6 +49,9 @@ data class HomeViewModelState(
     val isLoading: Boolean = false,
     val isQueryOpen: Boolean = false,
     val openRow: SearchRow? = null,
+    val isAddCatalogShow: Boolean = false,
+    val addCatalogError: OpdsCatalogs.AddError? = null,
+    val pendingCatalogDelete: String? = null,
 )
 
 @Immutable
@@ -71,10 +77,17 @@ sealed class HomeAction {
     data class ResultAction(val action: SearchResponseAction) : HomeAction()
     data class OpenRow(val row: SearchRow) : HomeAction()
     object CloseRow : HomeAction()
+    object OpenAddCatalog : HomeAction()
+    object DismissAddCatalog : HomeAction()
+    data class AddCatalog(val name: String, val url: String) : HomeAction()
+    data class AskDeleteCatalog(val name: String) : HomeAction()
+    object DismissDeleteCatalog : HomeAction()
+    data class DeleteCatalog(val name: String) : HomeAction()
 }
 @Immutable
 sealed class HomeEffect {
     data class NavigateToMainPage(val api: String, val filter: FilterQuery) : HomeEffect()
+    data class NavigateToOpds(val api: String) : HomeEffect()
 }
 
 class HomeViewModel2(
@@ -140,7 +153,11 @@ class HomeViewModel2(
             is HomeAction.Open -> {
                 viewModelScope.launch {
                     postEffect {
-                        NavigateToMainPage(action.item.name, FilterQuery())
+                        if (action.item is OpdsProvider) {
+                            NavigateToOpds(action.item.name)
+                        } else {
+                            NavigateToMainPage(action.item.name, FilterQuery())
+                        }
                     }
                 }
             }
@@ -233,6 +250,76 @@ class HomeViewModel2(
                     copy(openRow = action.row)
                 }
             }
+
+            HomeAction.OpenAddCatalog -> {
+                updateState {
+                    copy(isAddCatalogShow = true, addCatalogError = null)
+                }
+            }
+
+            HomeAction.DismissAddCatalog -> {
+                updateState {
+                    copy(isAddCatalogShow = false, addCatalogError = null)
+                }
+            }
+
+            is HomeAction.AddCatalog -> {
+                val error = OpdsCatalogs.add(action.name, action.url)
+                if (error != null) {
+                    updateState {
+                        copy(addCatalogError = error)
+                    }
+                } else {
+                    val enabled = appSettings.provider.searchProvidersList.get() + action.name.trim()
+                    appSettings.provider.searchProvidersList.set(enabled)
+                    updateState {
+                        copy(isAddCatalogShow = false, addCatalogError = null)
+                    }
+                    reloadCatalogProviders()
+                }
+            }
+
+            is HomeAction.AskDeleteCatalog -> {
+                if (OpdsCatalogs.userCatalogs().any { it.name == action.name }) {
+                    updateState {
+                        copy(pendingCatalogDelete = action.name)
+                    }
+                }
+            }
+
+            HomeAction.DismissDeleteCatalog -> {
+                updateState {
+                    copy(pendingCatalogDelete = null)
+                }
+            }
+
+            is HomeAction.DeleteCatalog -> {
+                OpdsCatalogs.remove(action.name)
+                val enabled = appSettings.provider.searchProvidersList.get() - action.name
+                appSettings.provider.searchProvidersList.set(enabled)
+                updateState {
+                    copy(pendingCatalogDelete = null)
+                }
+                reloadCatalogProviders()
+            }
+        }
+    }
+
+    /** Rebuilds the source grid after a catalog was added or removed. */
+    private fun reloadCatalogProviders() {
+        Apis.reload()
+        val all = Apis.apis.toImmutableList()
+        val mainPage = all.filter { api -> api.hasMainPage }.toImmutableList()
+        updateState {
+            copy(
+                allApis = all,
+                mainPageApis = mainPage,
+                shownMainPageApis = if (filterNames.isEmpty() || filterLanguages.isEmpty()) {
+                    shownMainPageApis
+                } else {
+                    filterApis(mainPage, filterNames, filterLanguages)
+                },
+            )
         }
     }
 

@@ -26,16 +26,21 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -63,6 +68,7 @@ import com.lagradost.quicknovel.CommonActivity
 import com.lagradost.quicknovel.MainAPI
 import com.lagradost.quicknovel.MainActivity.Companion.navigate
 import com.lagradost.quicknovel.R
+import com.lagradost.quicknovel.opds.OpdsCatalogs
 import com.lagradost.quicknovel.compose.BaseSearchBar
 import com.lagradost.quicknovel.compose.isLandscape
 import com.lagradost.quicknovel.ui.common.SearchResponseAction
@@ -72,6 +78,7 @@ import com.lagradost.quicknovel.ui.common.SortingMethodType
 import com.lagradost.quicknovel.ui.common.ToolbarActionButton
 import com.lagradost.quicknovel.ui.mainpage.MainPageFragment
 import com.lagradost.quicknovel.ui.mainpage.SearchResponseDialog
+import com.lagradost.quicknovel.ui.opds.OpdsFragment
 import com.lagradost.quicknovel.util.Apis.Companion.apis
 import com.lagradost.quicknovel.ui.download.SortDialog
 import com.lagradost.quicknovel.util.SubtitleHelper
@@ -106,6 +113,13 @@ object SearchScreen : Screen {
                         MainPageFragment.newInstance(effect.api, effect.filter)
                     )
                 }
+
+                is HomeEffect.NavigateToOpds -> {
+                    CommonActivity.activity?.navigate(
+                        R.id.global_to_navigation_opds,
+                        OpdsFragment.newInstance(effect.api)
+                    )
+                }
             }
         }
 
@@ -116,6 +130,23 @@ object SearchScreen : Screen {
 @Composable
 fun SearchScreen(state: HomeViewModelState, action: (HomeAction) -> Unit) {
     ShowDialog(state.filterLanguages, state.isConfigureShow, action)
+
+    if (state.isAddCatalogShow) {
+        AddCatalogDialog(
+            error = state.addCatalogError,
+            onDismiss = { action(HomeAction.DismissAddCatalog) },
+            onConfirm = { name, url -> action(HomeAction.AddCatalog(name, url)) },
+        )
+    }
+
+    state.pendingCatalogDelete?.let { name ->
+        DeleteCatalogDialog(
+            name = name,
+            onDismiss = { action(HomeAction.DismissDeleteCatalog) },
+            onConfirm = { action(HomeAction.DeleteCatalog(name)) },
+        )
+    }
+
     if (state.isSortShow) {
         SortDialog(
             items = providerSortingMethods,
@@ -332,6 +363,11 @@ fun SearchActionRow(
             iconDescription = if (isRow) R.string.grid_view else R.string.list_view,
             onClick = { onAction(HomeAction.SetDisplay(!isRow)) }
         )
+        ToolbarActionButton(
+            label = R.string.opds_add_catalog,
+            icon = R.drawable.ic_baseline_add_24,
+            onClick = { onAction(HomeAction.OpenAddCatalog) }
+        )
     }
 }
 
@@ -347,7 +383,10 @@ fun MainAPIRow(
             .fillMaxWidth()
             .rounded()
             .background(MaterialTheme.colorScheme.surfaceContainer)
-            .clickable(onClick = { action(HomeAction.Open(api)) })
+            .combinedClickable(
+                onClick = { action(HomeAction.Open(api)) },
+                onLongClick = { action(HomeAction.AskDeleteCatalog(api.name)) }
+            )
             .padding(MaterialTheme.padding.small)
     ) {
         Image(
@@ -395,9 +434,10 @@ fun MainAPIItem(
             .height(100.dp)
             .rounded()
             .background(MaterialTheme.colorScheme.surfaceContainer)
-            .clickable(onClick = {
-                action(HomeAction.Open(api))
-            })
+            .combinedClickable(
+                onClick = { action(HomeAction.Open(api)) },
+                onLongClick = { action(HomeAction.AskDeleteCatalog(api.name)) }
+            )
     ) {
         Image(
             painter = painterResource(api.iconId ?: R.drawable.fiber_new_24px),
@@ -473,4 +513,84 @@ private fun SearchRow(
             }
         }
     }
+}
+
+@Composable
+private fun AddCatalogDialog(
+    error: OpdsCatalogs.AddError?,
+    onDismiss: () -> Unit,
+    onConfirm: (String, String) -> Unit,
+) {
+    var name by remember { mutableStateOf("") }
+    var url by remember { mutableStateOf("") }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.opds_add_catalog)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text(stringResource(R.string.opds_catalog_name)) },
+                    singleLine = true,
+                )
+                OutlinedTextField(
+                    value = url,
+                    onValueChange = { url = it },
+                    label = { Text(stringResource(R.string.opds_catalog_url)) },
+                    singleLine = true,
+                )
+                if (error != null) {
+                    Text(
+                        text = stringResource(
+                            when (error) {
+                                OpdsCatalogs.AddError.NoName -> R.string.opds_error_name
+                                OpdsCatalogs.AddError.BadUrl -> R.string.opds_error_url
+                                OpdsCatalogs.AddError.NameTaken -> R.string.opds_error_taken
+                            }
+                        ),
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = { onConfirm(name, url) },
+                enabled = name.isNotBlank() && url.isNotBlank(),
+            ) {
+                Text(stringResource(R.string.ok))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.cancel))
+            }
+        },
+    )
+}
+
+@Composable
+private fun DeleteCatalogDialog(
+    name: String,
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.opds_remove_catalog)) },
+        text = { Text(stringResource(R.string.opds_remove_catalog_message, name)) },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text(stringResource(R.string.remove))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.cancel))
+            }
+        },
+    )
 }

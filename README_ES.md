@@ -35,8 +35,10 @@ estar instaladas a la vez.
 
 ## Funciones
 
-- **61 fuentes.** Busca y descarga entre scrapers independientes, así una web que desaparece solo te
+- **62 fuentes.** Busca y descarga entre scrapers independientes, así una web que desaparece solo te
   cuesta esa fuente.
+- **Catálogos OPDS.** Explora Project Gutenberg y Wolne Lektury sin cuenta, añade cualquier otro
+  catálogo OPDS pegando su URL y descarga el EPUB directamente en tu biblioteca.
 - **Lector de EPUB.** Tamaño de texto, tipografía, colores y temas, paso de página, síntesis de voz con
   notificación de reproducción y opción de entregar el libro a un lector externo.
 - **Lista de capítulos.** Filtra los capítulos por título y ve de un vistazo cuáles están ya guardados
@@ -63,8 +65,9 @@ estar instaladas a la vez.
 
 ## Fuentes
 
-Los 61 scrapers están activados en `app/src/main/java/com/lagradost/quicknovel/util/Apis.kt`,
-ordenados por nombre en tiempo de ejecución:
+Las 62 fuentes vienen de `app/src/main/java/com/lagradost/quicknovel/util/Apis.kt`: 60 scrapers,
+ordenados por nombre en tiempo de ejecución, y dos catálogos OPDS. Cualquier otro catálogo OPDS se
+puede añadir por URL desde la pantalla de búsqueda:
 
 <details>
 <summary>Enabled sources</summary>
@@ -112,11 +115,12 @@ ordenados por nombre en tiempo de ejecución:
 - https://sakuranovel.id
 - https://tunovelaligera.com
 - https://wtr-lab.com
+- https://wolnelektury.pl/opds/
 - https://wuxia.click
 - https://www.69shuba.com
 - https://www.asianovel.net
 - https://www.fanmtl.com
-- https://www.gutenberg.org
+- https://www.gutenberg.org/ebooks.opds/
 - https://www.mvlempyr.io
 - https://www.nobadnovel.com
 - https://www.quanben.io

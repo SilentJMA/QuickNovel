@@ -9,6 +9,7 @@ import com.lagradost.quicknovel.MainAPI
 import com.lagradost.quicknovel.R
 import com.lagradost.quicknovel.SearchResponse
 import com.lagradost.quicknovel.StreamResponse
+import com.lagradost.quicknovel.opds.OpdsCatalogs
 import com.lagradost.quicknovel.providers.AllNovelProvider
 import com.lagradost.quicknovel.providers.AnnasArchive
 import com.lagradost.quicknovel.providers.ArNoProvider
@@ -25,7 +26,6 @@ import com.lagradost.quicknovel.providers.FaqWikiProvider
 import com.lagradost.quicknovel.providers.FenrirRealProvider
 import com.lagradost.quicknovel.providers.FreewebnovelProvider
 import com.lagradost.quicknovel.providers.GalaxyNovelsProvider
-import com.lagradost.quicknovel.providers.GutenbergProvider
 import com.lagradost.quicknovel.providers.HiraethTranslationProvider
 import com.lagradost.quicknovel.providers.IndoWebNovelProvider
 import com.lagradost.quicknovel.providers.LnoriProvider
@@ -69,6 +69,7 @@ import com.lagradost.quicknovel.providers.ScrollersPubProvider
 import com.lagradost.quicknovel.providers.SkyNovelsProvider
 import com.lagradost.quicknovel.providers.MvlempyrProvider
 import com.lagradost.quicknovel.providers.OneZeroOneKksProvider
+import com.lagradost.quicknovel.providers.OpdsProvider
 import com.lagradost.quicknovel.providers.Shuba69Provider
 import com.lagradost.quicknovel.providers.SonicMTLProvider
 import com.lagradost.quicknovel.providers.SyosetuProvider
@@ -83,7 +84,7 @@ import com.lagradost.quicknovel.util.Coroutines.ioSafe
 
 class Apis {
     companion object {
-        val apis: List<MainAPI> = arrayOf(
+        private val builtInApis: List<MainAPI> = arrayOf(
             //AllProvider(),
             //AllNovelProvider, //now is NovelFull
             //AnnasArchive,
@@ -106,7 +107,6 @@ class Apis {
             FreewebnovelProvider,
             //GraycityProvider, //domain dead
             GalaxyNovelsProvider,
-            GutenbergProvider,
             HiraethTranslationProvider,
             IndoWebNovelProvider,
             KolNovelProvider,
@@ -168,6 +168,22 @@ class Apis {
             //WuxiaWorldOnlineProvider(), // Site does not work
             //WuxiaWorldSiteProvider(),
         ).sortedBy { it.name }
+
+        @Volatile
+        private var opdsApis: List<MainAPI> = OpdsCatalogs.all().map { OpdsProvider(it) }
+
+        @Volatile
+        private var cachedApis: List<MainAPI>? = null
+
+        val apis: List<MainAPI>
+            get() = cachedApis ?: (builtInApis + opdsApis).sortedBy { it.name }
+                .also { cachedApis = it }
+
+        /** Picks up catalogs the user added or removed. */
+        fun reload() {
+            opdsApis = OpdsCatalogs.all().map { OpdsProvider(it) }
+            cachedApis = null
+        }
 
         fun getApiFromName(name: String): APIRepository {
             return getApiFromNameOrNull(name) ?: APIRepository(apis[1])

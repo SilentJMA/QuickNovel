@@ -34,7 +34,9 @@
 
 ## المزايا
 
-- **61 مصدرًا.** ابحث ونزّل عبر أدوات استخراج مستقلة، فسقوط موقع لا يكلفك سوى ذلك المصدر.
+- **62 مصدرًا.** ابحث ونزّل عبر أدوات استخراج مستقلة، فسقوط موقع لا يكلفك سوى ذلك المصدر.
+- **كتالوجات OPDS.** تصفّح Project Gutenberg وWolne Lektury دون حساب، وأضف أي كتالوج OPDS آخر
+  بعنوانه، ونزّل ملف EPUB مباشرة إلى مكتبتك.
 - **قارئ EPUB.** حجم النص والخط والألوان والسمات وتقليب الصفحات وتحويل النص إلى كلام مع إشعار
   تشغيل، وإمكانية تسليم الكتاب إلى قارئ خارجي.
 - **قائمة الفصول.** رشّح الفصول بالعنوان واعرف بنظرة أيها محفوظ على الجهاز وأيها ما زال بحاجة إلى
@@ -60,8 +62,9 @@
 
 ## المصادر
 
-61 أداة استخراج مفعّلة في `app/src/main/java/com/lagradost/quicknovel/util/Apis.kt`، وتُرتّب
-بالاسم عند التشغيل:
+62 مصدرًا تأتي من `app/src/main/java/com/lagradost/quicknovel/util/Apis.kt`: 60 أداة استخراج مفعّلة
+تُرتّب بالاسم عند التشغيل، إضافةً إلى كتالوجَي OPDS. ويمكن إضافة أي كتالوج OPDS آخر بعنوانه من
+شاشة البحث:
 
 <details>
 <summary>Enabled sources</summary>
@@ -109,11 +112,12 @@
 - https://sakuranovel.id
 - https://tunovelaligera.com
 - https://wtr-lab.com
+- https://wolnelektury.pl/opds/
 - https://wuxia.click
 - https://www.69shuba.com
 - https://www.asianovel.net
 - https://www.fanmtl.com
-- https://www.gutenberg.org
+- https://www.gutenberg.org/ebooks.opds/
 - https://www.mvlempyr.io
 - https://www.nobadnovel.com
 - https://www.quanben.io

@@ -1,0 +1,329 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Navigation / Tab-Titel -->
+    <string name="app_name">QuickNovel</string>
+    <string name="title_home">Entdecken</string>
+    <string name="title_search">Suche</string>
+    <string name="title_download">Bibliothek</string>
+    <string name="title_updates">Updates</string>
+    <string name="title_history">Verlauf</string>
+    <string name="title_settings">Einstellungen</string>
+
+    <!-- Updates -->
+    <string name="updates_queue">Download-Warteschlange</string>
+    <string name="updates_queue_progress">%1$d/%2$d</string>
+    <string name="updates_today">Heute</string>
+    <string name="updates_yesterday">Gestern</string>
+    <string name="updates_earlier">Älter</string>
+    <string name="updates_empty">Heruntergeladene Kapitel erscheinen hier.</string>
+    <string name="updates_new_chapters">%1$d neu</string>
+
+    <!-- Einstellungen, allgemein -->
+    <string name="app_settings">App-Einstellungen</string>
+    <string name="general_settings">Allgemein</string>
+    <string name="general">Allgemein</string>
+    <string name="advanced_search">Erweiterte Suche</string>
+    <string name="advanced_search_desc">Zeigt die Suchergebnisse nach Quelle getrennt an</string>
+    <string name="show_app_updates">App-Updates anzeigen</string>
+    <string name="show_app_updates_desc">Beim Start automatisch nach neuen Versionen suchen</string>
+    <string name="external_reader">Externer Reader</string>
+    <string name="external_reader_desc">Zum Lesen eine andere App verwenden</string>
+    <string name="remove_bloat">Ballast entfernen</string>
+    <string name="remove_bloat_desc">Entfernt Titel und Übersetzer von allen Seiten und verlängert dadurch die Generierung</string>
+    <string name="check_for_update">Nach Update suchen</string>
+    <string name="translating">Wird übersetzt</string>
+    <string name="restore_settings">Daten aus Backup wiederherstellen</string>
+    <string name="provider_lang_settings">Sprachen der Quellen</string>
+    <string name="locale_settings">App-Sprachen</string>
+    <string name="theme">Design</string>
+    <string name="primary_color_settings">Hauptfarbe</string>
+    <string name="color">Farbe</string>
+    <string name="transparency">Transparenz</string>
+    <string name="luminance">Helligkeit</string>
+    <string name="library_display_mode">Bibliotheksansicht</string>
+    <string name="rating_format">Bewertungsformat</string>
+    <string name="active_providers">%d Quellen aktiviert</string>
+    <string name="download_path_pref">Download-Speicherort</string>
+    <string name="backup_location">Backup-Speicherort</string>
+    <string name="backup_settings">Daten sichern</string>
+    <string name="backup_success">Daten erfolgreich gespeichert unter %s</string>
+    <string name="backup_failed">Speicherberechtigungen fehlen, bitte erneut versuchen</string>
+    <string name="backup_failed_error_format">Fehler beim Sichern: %s</string>
+    <string name="restore_success">Backup-Datei geladen</string>
+    <string name="restore_failed_format">Daten konnten nicht aus Datei %s wiederhergestellt werden</string>
+    <string name="max_concurrent_downloads">Maximale parallele Downloads</string>
+    <string name="keep_screen_active">Bildschirm anlassen</string>
+    <string name="apk_installer_settings">APK-Installer</string>
+    <string name="apk_installer_settings_des">Manche Geräte unterstützen den neuen Paketinstaller nicht. Probiere die Legacy-Option, wenn Updates nicht installiert werden.</string>
+    <string name="apk_installer_legacy">Legacy</string>
+    <string name="apk_installer_package_installer">PackageInstaller</string>
+    <string name="skip_update">Update überspringen</string>
+    <string name="update_notification_downloading">App-Update wird heruntergeladen…</string>
+
+    <!-- Suche und Quellen -->
+    <string name="search">Suche</string>
+    <string name="search_hint">Novels suchen…</string>
+    <string name="search_downloads">Downloads durchsuchen…</string>
+    <string name="search_chapters_hint">Kapitel suchen…</string>
+    <string name="search_providers">Quellen suchen</string>
+    <string name="change_providers_descript">Quelle wechseln</string>
+    <string name="poster_open_source_descript">Quelle öffnen</string>
+    <string name="back_to_search">Zurück zur Suche</string>
+    <string name="no_chapters_found">Keine Kapitel gefunden</string>
+    <string name="no_data">Keine Daten</string>
+    <string name="error_loading_novel">Novel konnte nicht geladen werden</string>
+    <string name="reload_error">Verbindung erneut versuchen…</string>
+    <string name="action_bar_up_description">Nach oben</string>
+
+    <!-- Novel-Details -->
+    <string name="synopsis">Beschreibung</string>
+    <string name="info">Info</string>
+    <string name="home_more_info">Mehr Infos</string>
+    <string name="more_info">Mehr Infos</string>
+    <string name="tags">Tags</string>
+    <string name="views">Aufrufe</string>
+    <string name="novel">Novel</string>
+    <string name="reviews">Rezensionen</string>
+    <string name="related">Ähnliche</string>
+    <string name="votes_format">%d Stimmen</string>
+    <string name="latest_format">Neuestes: %s</string>
+    <string name="poster_descript">Cover</string>
+    <string name="shadow_descript">Schatten</string>
+    <string name="user_image_avatar">Profilbild</string>
+    <string name="battery_format">%d%%</string>
+    <string name="has_read">Gelesen</string>
+    <string name="not_read">Ungelesen</string>
+    <string name="chapter">Kapitel</string>
+    <string name="chapters">Kapitel</string>
+    <string name="start_chapter">Übersprungene Kapitel</string>
+    <string name="exampleTXT">"dies ist <annotation key="rounded">ein normaler</annotation> Absatz."</string>
+
+    <!-- Status -->
+    <string name="ongoing">Laufend</string>
+    <string name="completed">Abgeschlossen</string>
+    <string name="dropped">Abgebrochen</string>
+    <string name="stubbed">Platzhalter</string>
+    <string name="type_reading">Am Lesen</string>
+    <string name="type_on_hold">Pausiert</string>
+    <string name="type_completed">Abgeschlossen</string>
+    <string name="type_dropped">Abgebrochen</string>
+    <string name="type_plan_to_read">Geplant</string>
+    <string name="type_none">Keine</string>
+    <string name="unknown">Unbekannt</string>
+    <string name="all">Alle</string>
+    <string name="overall">Gesamt</string>
+
+    <!-- Sortieren und Filtern -->
+    <string name="filter">Filter</string>
+    <string name="display">Ansicht</string>
+    <string name="filter_clear">Zurücksetzen</string>
+    <string name="filter_no_matches">Nichts entspricht diesen Filtern.</string>
+    <string name="library_filter_downloaded">Heruntergeladen</string>
+    <string name="library_filter_unread">Ungelesen</string>
+    <string name="library_filter_started">Angefangen</string>
+    <string name="library_empty">Deine Bibliothek ist leer.</string>
+    <string name="filter_dialog_sort_by">Sortieren nach</string>
+    <string name="filter_dialog_general">Allgemein</string>
+    <string name="filter_dialog_order_by">Reihenfolge</string>
+    <string name="filter_dialog_genre">Genre</string>
+    <string name="mainpage_sort_by_button_text">Sortieren</string>
+    <string name="sort_downloads_descript">Downloads sortieren</string>
+    <string name="sort_apply">Anwenden</string>
+    <string name="sort_cancel">Abbrechen</string>
+    <string name="default_sort">Standard</string>
+    <string name="recently_sort">Zuletzt geöffnet</string>
+    <string name="recently_checked_sort">Zuletzt neu geladen</string>
+    <string name="recently_visisted_sort">Zuletzt gelesen</string>
+    <string name="alpha_sort">Alphabetisch</string>
+    <string name="release_sort">Erscheinungsreihenfolge</string>
+    <string name="download_sort">Downloadanzahl</string>
+    <string name="download_perc">Downloadfortschritt</string>
+    <string name="recently_updated_sort">Zuletzt aktualisiert</string>
+    <string name="grid_view">Raster</string>
+    <string name="list_view">Liste</string>
+    <string name="browse_list_icon">Symbol</string>
+
+    <!-- Herunterladen -->
+    <string name="download">Herunterladen</string>
+    <string name="download_from_chapter">Teilweiser Download</string>
+    <string name="download_open_action">Öffnen</string>
+    <string name="downloaded">Heruntergeladen</string>
+    <string name="not_downloaded">Nicht heruntergeladen</string>
+    <string name="download_failed">Download fehlgeschlagen</string>
+    <string name="download_in_progress">Wird heruntergeladen…</string>
+    <string name="re_downloaded">Neu herunterladen</string>
+    <string name="pause">Pausieren</string>
+    <string name="resume">Fortsetzen</string>
+    <string name="stop">Stoppen</string>
+    <string name="paused">Pausiert</string>
+    <string name="stopped">Gestoppt</string>
+    <string name="failed">Fehlgeschlagen</string>
+    <string name="update">Aktualisieren</string>
+    <string name="update_library">Bibliothek aktualisieren</string>
+    <string name="loading">Wird geladen…</string>
+    <string name="loading_format">Lade %s…</string>
+    <string name="chapter_format">Kapitel %s</string>
+    <string name="no_more_chapters">Keine weiteren Kapitel</string>
+    <string name="no_update_found">Kein Update gefunden</string>
+    <string name="new_update_found_format">Neues Update gefunden!\n %s -> %s</string>
+
+    <!-- EPUB -->
+    <string name="read_epub">EPUB lesen</string>
+    <string name="import_epub">Buch importieren</string>
+    <string name="import_epubs">Bücher importieren</string>
+    <string name="select_chapter">Kapitel auswählen</string>
+    <string name="select_location">Speicherort wählen</string>
+    <string name="export_epub">EPUB exportieren</string>
+    <string name="export_epub_working">EPUB wird exportiert…</string>
+    <string name="export_epub_saved">Gespeichert als %1$s (%2$d Kapitel)</string>
+    <string name="export_epub_partial">Gespeichert als %1$s (%2$d von %3$d Kapiteln)</string>
+    <string name="export_epub_nothing">Dieses Buch hat keine heruntergeladenen Kapitel zum Exportieren</string>
+    <string name="export_epub_failed_archive">EPUB konnte nicht erstellt werden: Die Buchdaten sind unvollständig</string>
+    <string name="export_epub_failed_destination">Der gewählte Speicherort konnte nicht geöffnet werden</string>
+    <string name="export_epub_failed_write">Der gewählte Speicherort konnte nicht beschrieben werden</string>
+    <string name="export_epub_failed">EPUB konnte nicht erstellt werden</string>
+
+    <!-- Kapitelliste -->
+    <string name="chapter_sheet_title">Kapitel</string>
+    <string name="chapter_filter_hint">Kapitel filtern</string>
+    <string name="chapter_filter_all">Alle</string>
+    <string name="chapter_filter_unread">Ungelesen</string>
+    <string name="chapter_filter_bookmarked">Mit Lesezeichen</string>
+    <string name="chapter_filter_downloaded">Heruntergeladen</string>
+    <string name="chapter_empty_filter">Keine Kapitel für %1$s</string>
+    <string name="chapter_empty_search">Keine Kapitel für \"%1$s\"</string>
+    <string name="chapter_not_downloaded">Nicht heruntergeladen</string>
+    <string name="chapter_state_read">Gelesen</string>
+    <string name="chapter_state_unread">Ungelesen</string>
+    <string name="chapter_state_bookmarked">Mit Lesezeichen</string>
+    <string name="chapter_bookmark_add">Lesezeichen setzen</string>
+    <string name="chapter_bookmark_remove">Lesezeichen entfernen</string>
+    <string name="chapter_mark_read">Als gelesen markieren</string>
+    <string name="chapter_mark_unread">Als ungelesen markieren</string>
+    <string name="chapter_open_external">In anderer App öffnen</string>
+    <string name="chapter_untitled">Kapitel %1$d</string>
+    <string name="bookmark">Lesezeichen</string>
+    <string name="read">Lesen</string>
+
+    <!-- Suche im Buch -->
+    <string name="search_reader_action">Im Buch suchen</string>
+    <string name="search_reader_hint">Dieses Buch durchsuchen</string>
+    <string name="search_reader_counter">%1$d / %2$d</string>
+    <string name="search_reader_previous">Vorheriger Treffer</string>
+    <string name="search_reader_next">Nächster Treffer</string>
+    <string name="search_reader_close">Suche schließen</string>
+
+    <!-- Reader -->
+    <string name="reader_settings">Reader-Einstellungen</string>
+    <string name="read_display_settings">Einstellungen</string>
+    <string name="read_action_settings">Einstellungen</string>
+    <string name="read_action_chapters">Kapitel</string>
+    <string name="read_action_chapters_formatted">%s Kapitel</string>
+    <string name="read_action_tts">Text zu Sprache</string>
+    <string name="text_to_speech">Text zu Sprache</string>
+    <string name="read_action_screen_rotation">Bildschirmausrichtung</string>
+    <string name="read_text_size">Text</string>
+    <string name="text_size">Textgröße</string>
+    <string name="text_font">Textschrift</string>
+    <string name="reader_font">Reader-Schrift</string>
+    <string name="font">Schrift</string>
+    <string name="text_padding">Seitlicher Textabstand</string>
+    <string name="text_padding_top">Oberer Textabstand</string>
+    <string name="paragraph_spacing">Absatzabstand</string>
+    <string name="read_color">Reader-Design</string>
+    <string name="reading_color">Lesefarbe</string>
+    <string name="background_color">Hintergrundfarbe</string>
+    <string name="text_color">Textfarbe</string>
+    <string name="show_battery">Akkustand anzeigen</string>
+    <string name="show_time">Uhrzeit anzeigen</string>
+    <string name="scroll_type">Scroll-Art</string>
+    <string name="inf_scroll">Endlos scrollen</string>
+    <string name="button_scroll">Kapitel-Schaltflächen</string>
+    <string name="overscroll_scroll">Überscrollen</string>
+    <string name="scroll_with_volume_keys">Mit Lautstärketasten scrollen</string>
+    <string name="bionic_reading">Bionisches Lesen</string>
+    <string name="selectable_text">Text auswählbar</string>
+    <string name="show_authors_notes">Anmerkungen des Autors anzeigen</string>
+    <string name="stream_read">Stream lesen</string>
+    <string name="reload_chapter">Kapitel neu laden</string>
+    <string name="reload_chapter_format">Kapitel %s wird neu geladen</string>
+    <string name="tab_translation">Übersetzen</string>
+    <string name="translate_from">Ausgangssprache</string>
+    <string name="translate_to">Zielsprache</string>
+    <string name="toWhatLanguague">-></string>
+    <string name="google_translate">Google Übersetzer</string>
+    <string name="online_translate">Online-Übersetzung</string>
+    <string name="download_ml">Übersetzungsmodell herunterladen</string>
+    <string name="download_ml_long">Für die Übersetzung vor Ort muss die App das Übersetzungsmodell herunterladen (~30 MB)</string>
+    <string name="unable_to_download_language">Sprache kann nicht heruntergeladen werden</string>
+    <string name="spoilers">Spoiler</string>
+    <string name="result_share">Teilen</string>
+    <string name="history_more_options">Weitere Optionen</string>
+    <string name="color_wheel">Farbrad</string>
+    <string name="reset_value">Auf Standard zurücksetzen</string>
+
+    <!-- Ausrichtung -->
+    <string name="default_text">Standard</string>
+    <string name="rotation_free">Frei</string>
+    <string name="rotation_portrait">Hochformat</string>
+    <string name="rotation_landscape">Querformat</string>
+    <string name="rotation_force_portrait">Hochformat gesperrt</string>
+    <string name="rotation_force_landscape">Querformat gesperrt</string>
+
+    <!-- TTS -->
+    <string name="tts_locale">Sprache</string>
+    <string name="tts_voice">Stimme</string>
+    <string name="tts_voice_title">TTS-Stimme</string>
+    <string name="tts_speed">TTS-Geschwindigkeit</string>
+    <string name="tts_pitch">TTS-Tonhöhe</string>
+    <string name="tts_language_error">TTS konnte nicht gestartet werden, bitte die Sprache herunterladen</string>
+    <string name="text_to_speech_channel_description">Der Benachrichtigungskanal für TTS</string>
+    <string name="lock_tts">TTS-Scrollbereich sperren</string>
+    <string name="sleep_timer">Sleep-Timer</string>
+    <string name="sleep_format">%d min</string>
+    <string name="sleep_format_stop">TTS stoppt in %d min</string>
+
+    <!-- Cloudflare -->
+    <string name="cloudflare_settings">Cloudflare</string>
+    <string name="cloudflare_enabled">FlareSolverr-Umgehung</string>
+    <string name="cloudflare_enabled_desc">Cloudflare-Prüfungen mit FlareSolverr lösen, bevor auf die WebView zurückgefallen wird</string>
+    <string name="flare_solverr_url">FlareSolverr-URL</string>
+    <string name="flare_solverr_timeout">Timeout (Sekunden)</string>
+    <string name="flare_solverr_timeout_desc">Maximale Dauer einer FlareSolverr-Anfrage (0-300 s)</string>
+    <string name="flare_solverr_session_name">Sitzungsname</string>
+    <string name="flare_solverr_session_ttl">Sitzungs-TTL (Minuten)</string>
+    <string name="flare_solverr_session_ttl_desc">Lebensdauer der FlareSolverr-Browsersitzung (0-120 min)</string>
+    <string name="flare_solverr_response_fallback">Antwort-Fallback</string>
+    <string name="flare_solverr_response_fallback_desc">Die FlareSolverr-Antwort verwenden, wenn sie verfügbar ist</string>
+
+    <!-- Verlauf und Dialoge -->
+    <string name="remove_history">Verlauf entfernen</string>
+    <string name="remove_all_history">Sicher?\nDer gesamte Verlauf geht verloren.</string>
+    <string name="remove_from_history_format">%s wird aus dem Verlauf entfernt.\nSicher?</string>
+    <string name="permanently_delete_format">%s wird dauerhaft gelöscht.\nSicher?</string>
+    <string name="remove_from_bookmarks_format">%s wird aus den Lesezeichen entfernt.\nSicher?</string>
+    <string name="delete">Löschen</string>
+    <string name="remove">Entfernen</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="ok">Ok</string>
+    <string name="close">Schließen</string>
+    <string name="clear">Leeren</string>
+    <string name="copylog">Kopieren</string>
+    <string name="save">Speichern</string>
+    <string name="explore">Entdecken</string>
+    <string name="open_in_browser">Im Browser öffnen</string>
+    <string name="selected_format">%d ausgewählt</string>
+
+    <!-- Fehler und Hinweise -->
+    <string name="error_loading">Fehler beim Laden, bitte später erneut versuchen.</string>
+    <string name="got_null_data">Keine Daten erhalten</string>
+    <string name="unable_to_inflate">Die Oberfläche konnte nicht korrekt erstellt werden. Das ist ein SCHWERWIEGENDER FEHLER und sollte sofort gemeldet werden %s</string>
+    <string name="toast_copied">kopiert!</string>
+    <string name="clipboard_too_large">Zu viel Text. Kann nicht in die Zwischenablage kopiert werden.</string>
+    <string name="clipboard_permission_error">Fehler beim Zugriff auf die Zwischenablage, bitte erneut versuchen.</string>
+    <string name="clipboard_unknown_error">Fehler beim Kopieren. Bitte Logcat kopieren und den Support kontaktieren.</string>
+    <string name="show_log_cat">Logcat anzeigen 🐈</string>
+    <string name="log_cat">Logcat 🐈</string>
+    <string name="log_cat_location">Logcat-Speicherort</string>
+    <string name="logcat_success">Logcat erfolgreich gespeichert unter %s</string>
+</resources>

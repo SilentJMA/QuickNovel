@@ -2,67 +2,173 @@
 
 **English** | [Русский](README_RU.md)
 
-Adfree FOSS Android app for downloading novels. It also functions as an Epub reader.
+Ad-free, open-source Android app for downloading novels and reading EPUBs.
 
-**Discord:** https://discord.gg/5Hus6fM
+This repository is [SilentJMA/QuickNovel](https://github.com/SilentJMA/QuickNovel), a fork of
+[LagradOst/QuickNovel](https://github.com/LagradOst/QuickNovel) that is maintained as a standalone
+project from here on. `master` is the branch every release is cut from.
 
-**Download:** https://github.com/LagradOst/QuickNovel/releases
+**[Download the latest build](https://github.com/SilentJMA/QuickNovel/releases/latest)** &middot;
+version 3.9.2 &middot; Android 6.0 (API 23) and newer &middot; GPL-3.0
 
-**Providers used:** 
+## Features
 
-- https://allnovel.org
-- https://annas-archive.org
-- https://bestlightnovel.com
-- https://chrysanthemumgarden.com
-- https://www.fanmtl.com
-- https://fenrirealm.com
-- https://free.kolnovel.com
-- https://freewebnovel.com
-- https://fucknovelpia.com
-- https://graycity.net
-- https://hiraethtranslation.com
-- https://indowebnovel.id
-- https://libread.com
-- https://lightnovelstranslations.com
-- https://lightnovelworld.org
-- https://lnmtl.com
-- https://meionovels.com
-- https://mtlnovel.me
-- https://www.nobadnovel.com
-- https://novelbin.com
-- https://novelbuddy.com
-- https://novelfire.net
-- https://novelfull.com
-- https://novelsonline.org
-- https://novlove.com
-- https://pawread.com
-- https://readfrom.net
-- https://readnovelfull.com
-- https://readonlinefreebook.com
-- https://rewayat.club
-- https://risenovel.com
-- https://www.royalroad.com
-- https://sakuranovel.id
-- https://www.scribblehub.com
-- https://www.skynovels.net
-- https://www.sonicmtl.com
-- https://wtr-lab.com
-- https://wuxia.click
-- https://www.wuxiabox.com
+- **Search and download** across 61 enabled source scrapers. Each scraper is an independent parser, so
+  one dead site only costs you that one source.
+- **EPUB reader** with text size, font and theme controls, plus text-to-speech with a playback
+  notification.
+- **Chapter sheet** for every book: filter by title, and see at a glance which chapters are already
+  stored on disk and which still have to be fetched.
+- **Word search inside the reader**, over the chapters that are available locally, with each match
+  highlighted in place as you step through them.
+- **Export to EPUB** from the chapters you have downloaded. The archive is built and validated before
+  anything is written, then saved through the system file picker; a partial export says how many
+  chapters it contains.
+- **Cloudflare bypass** through a local FlareSolverr instance, falling back to a WebView challenge when
+  no solver is reachable.
+- **Background downloads** through WorkManager, so a queue keeps running while you read or leave the app.
 
-**Screenshoots:**
+## Project status
+
+The fork is standalone: feature work is merged into `master` directly, and
+`.github/workflows/release.yml` builds, signs and publishes the APK when a `v*` tag is pushed. The build
+is signed with a fork key but keeps upstream's application ID, so uninstall the official app before
+installing this one.
+
+Current work is a size and dead-code pass over the existing tree, under one rule: **no behaviour
+change**. What comes out is either unreachable or already inert — scrapers for sites that are gone,
+commented-out code the compiler discards anyway, resources nothing references. Everything the app
+actually runs stays.
+
+Two commits have landed on `master` so far:
+
+| Commit | Files | Lines removed | What it removed |
+| --- | --- | --- | --- |
+| `7bc8f2a` | 4 | 2,117 | four provider files that had been commented out in full |
+| `0e80310` | 12 | 1,173 | the remaining commented-out blocks, plus two orphaned resources |
+
+That is 3,290 lines out of the tree. Each commit was checked by running the 270 unit tests and building
+a release APK, then comparing the touched classes at the bytecode level: the classes the change reaches
+compile to identical code, so the app behaves the same.
+
+Candidates still open, roughly by payoff:
+
+- **Dead UI.** Several legacy View screens are no longer reachable. Removing them also removes their
+  adapters, view models and layouts, which makes this the largest remaining cut.
+- **APK payload.** The release build is unminified and ships four native ABIs of `libtranslate_jni.so`,
+  which is the bulk of the download.
+- **Unreferenced resources** left outside any live layout or code path.
+
+Nothing in this pass changes what the app does. A change that would alter behaviour does not belong in
+it.
+
+## Screenshots
 
 <img src="./.github/home.jpg" height="400"/><img src="./.github/search.jpg" height="400"/><img src="./.github/downloads.jpg" height="400"/><img src="./.github/result.jpg" height="400"/><img src="./.github/reader.jpg" height="400"/>
 
-**Legal notice:**
+## Providers
 
-Any legal issues regarding the content on this application should be taken up with the actual file hosts and providers themselves as we are not affiliated with them.
+61 scrapers are enabled in `app/src/main/java/com/lagradost/quicknovel/util/Apis.kt`, sorted by name at
+runtime:
 
-In case of copyright infringement, please directly contact the responsible parties or the streaming websites.
+<details>
+<summary>Enabled sources</summary>
+
+- https://101kks.com
+- https://asurascans.com
+- https://bdebooks.com
+- https://brightnovels.com
+- https://centralnovel.com
+- https://chikari.moe
+- https://devilnovels.com
+- https://faqwiki.us/novel
+- https://fenrirealm.com
+- https://freewebnovel.com
+- https://galaxynovels.com
+- https://hiraethtranslation.com
+- https://indowebnovel.id
+- https://kolnovel.com
+- https://libread.com
+- https://lightnovel.to
+- https://lightnovelstranslations.com
+- https://lnmtl.com
+- https://lnori.com
+- https://lunoxscans.com
+- https://mtlnovel.me
+- https://novelaenespanol.com
+- https://novelasligeras.net
+- https://novelbuddy.me
+- https://novelfire.net
+- https://novelfrance.fr
+- https://novelfull.com
+- https://novelfull.net
+- https://novelight.net
+- https://novelmania.com.br
+- https://novelphoenix.com
+- https://novelping.com
+- https://pawread.com
+- https://ranobehub.org
+- https://ranobes.net
+- https://readfrom.net
+- https://readhive.org
+- https://readnovelfull.com
+- https://readonlinefreebook.com
+- https://rewayat.club
+- https://sakuranovel.id
+- https://tunovelaligera.com
+- https://wtr-lab.com
+- https://wuxia.click
+- https://www.69shuba.com
+- https://www.asianovel.net
+- https://www.fanmtl.com
+- https://www.gutenberg.org
+- https://www.mvlempyr.io
+- https://www.nobadnovel.com
+- https://www.quanben.io
+- https://www.royalroad.com
+- https://www.scribblehub.com
+- https://www.scrollerspub.com
+- https://www.skynovels.net
+- https://www.sonicmtl.com
+- https://www.wattpad.com
+- https://www.webnovel.com
+- https://www.wuxiabox.com
+- https://www.wuxiaworld.com
+- https://yomou.syosetu.com
+
+</details>
+
+Sites come and go. A scraper that stops working takes out its own source and nothing else.
+
+## Building
+
+Requires JDK 21 and an Android SDK with platform 37 and build-tools 37.0.0. Gradle 9.4.1 comes from the
+wrapper.
+
+```bash
+./gradlew :app:assembleRelease    # unsigned APK in app/build/outputs/apk/release/
+./gradlew :app:testDebugUnitTest  # 270 unit tests
+```
+
+Local release builds are unsigned. The GitHub Actions workflow signs with a keystore supplied through
+repository secrets and publishes the result to Releases.
+
+## Legal notice
+
+Any legal issues regarding the content in this application should be taken up with the file hosts and
+providers themselves, as we are not affiliated with them.
+
+In case of copyright infringement, please contact the responsible parties or the sites directly.
 
 The app is purely for educational and personal use.
 
-QuickNovel does not host any content on the app, and has no control over what media is put up or taken down. QuickNovel functions like any other search engine, such as Google. QuickNovel does not host, upload or manage any videos, films or content. It simply crawls, aggregates and displayes links in a convenient, user-friendly interface.
+QuickNovel hosts no content and has no control over what media is put up or taken down. It works like
+any other search engine, such as Google: it crawls, aggregates and displays links in a convenient
+interface. It merely scrapes third-party websites that are publicly reachable from any regular browser.
+It is the user's responsibility to avoid actions that might violate the laws governing their locality.
+Use QuickNovel at your own risk.
 
-It merely scrapes 3rd-party websites that are publicly accessable via any regular web browser. It is the responsibility of user to avoid any actions that might violate the laws governing his/her locality. Use QuickNovel at your own risk.
+## License
 
+GPL-3.0, see [LICENSE](LICENSE). QuickNovel is originally by
+[LagradOst](https://github.com/LagradOst/QuickNovel); this fork keeps the same license.

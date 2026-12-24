@@ -29,7 +29,10 @@ biblioteca, la pantalla de búsqueda y la de descargas.
 &middot; Android 6.0 (API 23) y posteriores &middot; GPL-3.0
 
 Cada versión la compila GitHub Actions desde `master` cuando se sube una etiqueta `v*`, y se firma con
-una clave guardada en los secretos de este repositorio. El ID de la aplicación sigue siendo
+una clave guardada en los secretos de este repositorio. El nombre de versión sigue siendo el original
+`3.9.2`, así que cada compilación añade la marca UTC `DDMMYYHHMMSS`: etiqueta
+`v3.9.2-241226210811`, título `QuickNovel 3.9.2 (241226210811)` y APK
+`QuickNovel-3.9.2-241226210811.apk`. El ID de la aplicación sigue siendo
 `com.lagradost.quicknovel`, así que desinstala la app oficial antes de instalar esta: las dos no pueden
 estar instaladas a la vez.
 

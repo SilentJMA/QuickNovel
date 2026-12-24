@@ -113,7 +113,6 @@
     <string name="bionic_reading">Lectura biónica</string>
     <string name="selectable_text">Texto seleccionable</string>
     <string name="show_authors_notes">Mostrar notas del autor</string>
-    <string name="home_expanded_hide">Ocultar</string>
     <string name="download_format_key">download_format</string>
     <string name="exampleTXT">this is <annotation key="rounded">a regular</annotation> paragraph.</string>
     <string name="paragraph_spacing">Espacio entre parrafos</string>
@@ -202,7 +201,6 @@
 
     <!-- Filtros y Ordenamiento -->
     <string name="home_title_text">Explorar</string>
-    <string name="filter_dialog_filter">Aplicar</string>
     <string name="filter_dialog_sort_by">Ordenar por</string>
     <string name="filter_dialog_order_by">Ordenar por:</string>
     <string name="filter_dialog_general">General</string>

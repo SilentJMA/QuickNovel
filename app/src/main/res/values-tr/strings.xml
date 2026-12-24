@@ -43,7 +43,6 @@
     <string name="sort_downloads_descript">İndirilenleri Sırala</string>
 
     <string name="filter_dialog_sort_by">Sırala</string>
-    <string name="filter_dialog_filter">Uygula</string>
     <string name="filter_dialog_general">Genel</string>
     <string name="filter_dialog_order_by">Sıralama ölçütü</string>
     <string name="filter_dialog_genre">Tür</string>
@@ -122,7 +121,6 @@
     <string name="text_padding_top">Metin Üst Boşluğu</string>
 
     <string name="home_more_info">Daha fazla bilgi</string>
-    <string name="home_expanded_hide">Gizle</string>
     <string name="reload_chapter">Bölümü Yeniden Yükle</string>
     <string name="provider_lang_settings">Sağlayıcı Dilleri</string>
     <string name="locale_settings">Uygulama Dilleri</string>

@@ -61,7 +61,6 @@
     <string name="translating">Переводится</string>
 
     <string name="filter_dialog_sort_by">Сортировать по</string>
-    <string name="filter_dialog_filter">Применить</string>
     <string name="filter_dialog_general">Общие</string>
     <string name="filter_dialog_order_by">Порядок</string>
     <string name="filter_dialog_genre">Жанр</string>
@@ -142,7 +141,6 @@
     <string name="text_padding_top">Верхний отступ текста</string>
 
     <string name="home_more_info">Подробнее</string>
-    <string name="home_expanded_hide">Скрыть</string>
     <string name="reload_chapter">Перезагрузить главу</string>
     <string name="provider_lang_settings">Языки провайдеров</string>
     <string name="locale_settings">Языки приложения</string>

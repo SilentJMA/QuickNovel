@@ -75,7 +75,6 @@
 
 
     <string name="filter_dialog_sort_by">Sort by</string>
-    <string name="filter_dialog_filter">Apply</string>
     <string name="filter_dialog_general">General</string>
     <string name="filter_dialog_order_by">Order by</string>
     <string name="filter_dialog_genre">Genre</string>
@@ -164,7 +163,6 @@
     <string name="text_padding_top">Text Top Margin</string>
 
     <string name="home_more_info">More info</string>
-    <string name="home_expanded_hide">Hide</string>
     <string name="reload_chapter">Reload Chapter</string>
     <string name="provider_lang_settings">Provider Languages</string>
     <string name="locale_settings">App Languages</string>

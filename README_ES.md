@@ -28,13 +28,8 @@ biblioteca, la pantalla de búsqueda y la de descargas.
 **[Última versión](https://github.com/SilentJMA/QuickNovel/releases/latest)** &middot; versión 3.9.2
 &middot; Android 6.0 (API 23) y posteriores &middot; GPL-3.0
 
-Cada versión la compila GitHub Actions desde `master` cuando se sube una etiqueta `v*`, y se firma con
-una clave guardada en los secretos de este repositorio. El nombre de versión sigue siendo el original
-`3.9.2`, así que cada compilación añade la marca UTC `DDMMYYHHMMSS`: etiqueta
-`v3.9.2-241226210811`, título `QuickNovel 3.9.2241226210811` y APK
-`QuickNovel-3.9.2241226210811.apk`. El ID de la aplicación sigue siendo
-`com.lagradost.quicknovel`, así que desinstala la app oficial antes de instalar esta: las dos no pueden
-estar instaladas a la vez.
+El ID de la aplicación sigue siendo `com.lagradost.quicknovel`, así que desinstala la app oficial antes
+de instalar esta: las dos no pueden estar instaladas a la vez.
 
 ## Funciones
 
@@ -69,8 +64,26 @@ estar instaladas a la vez.
 ## Fuentes
 
 Las 62 fuentes vienen de `app/src/main/java/com/lagradost/quicknovel/util/Apis.kt`: 60 scrapers,
-ordenados por nombre en tiempo de ejecución, y dos catálogos OPDS. Cualquier otro catálogo OPDS se
-puede añadir por URL desde la pantalla de búsqueda:
+ordenados por nombre en tiempo de ejecución, y dos catálogos OPDS.
+
+### Añadir un catálogo OPDS
+
+Cualquier feed OPDS 1.x se puede añadir por su dirección. Project Gutenberg es el ejemplo: es público,
+estable y ya viene incluido en la app, así que el diálogo es un buen sitio para probarlo.
+
+1. Abre la pestaña **Buscar** y toca **Add OPDS catalog**, el botón con el signo más de la fila que hay
+   bajo el campo de búsqueda.
+2. Escribe un nombre y la dirección. `Project Gutenberg` se rechaza porque ya existe un catálogo con ese
+   nombre, así que ponle `Gutenberg`; la dirección es `https://www.gutenberg.org/ebooks.opds/`.
+3. Confirma el diálogo. El catálogo se suma a la lista de fuentes, ya activado.
+4. Toca su fila para explorarlo. Una sección abre un nivel más del árbol, un libro ofrece sus formatos y,
+   al elegir uno, el EPUB se descarga en tu biblioteca.
+5. El icono de búsqueda de la barra superior busca solo en ese catálogo. Si el catálogo no publica
+   búsqueda, avisa con un mensaje.
+
+Los únicos requisitos son un nombre que ningún catálogo use todavía y una dirección que empiece por
+`http://` o `https://`. El diálogo no tiene campo de idioma, así que el catálogo aparece como inglés.
+Para quitar un catálogo que hayas añadido, mantén pulsada su fila.
 
 <details>
 <summary>Enabled sources</summary>

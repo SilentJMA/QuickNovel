@@ -28,13 +28,8 @@ behält dieses Fundament und überarbeitet darauf die Bibliothek, die Suche und 
 **[Neueste Version](https://github.com/SilentJMA/QuickNovel/releases/latest)** &middot; Version 3.9.2
 &middot; Android 6.0 (API 23) und neuer &middot; GPL-3.0
 
-Jede Version wird von GitHub Actions aus `master` gebaut, sobald ein `v*`-Tag gepusht wird, und mit
-einem Schlüssel signiert, der in den Secrets dieses Repositories liegt. Der Versionsname bleibt der
-ursprüngliche `3.9.2`, deshalb trägt jeder Build den UTC-Zeitstempel `DDMMYYHHMMSS`: Tag
-`v3.9.2-241226210811`, Titel `QuickNovel 3.9.2241226210811` und APK
-`QuickNovel-3.9.2241226210811.apk`. Die Anwendungs-ID bleibt `com.lagradost.quicknovel` –
-deinstalliere also die offizielle App, bevor du diesen Build installierst: beide zusammen lassen sich
-nicht installieren.
+Die Anwendungs-ID bleibt `com.lagradost.quicknovel` – deinstalliere also die offizielle App, bevor du
+diesen Build installierst: beide zusammen lassen sich nicht installieren.
 
 ## Funktionen
 
@@ -69,8 +64,28 @@ nicht installieren.
 ## Quellen
 
 62 Quellen kommen aus `app/src/main/java/com/lagradost/quicknovel/util/Apis.kt`: 60 Scraper, zur
-Laufzeit nach Namen sortiert, und zwei OPDS-Kataloge. Jeder weitere OPDS-Katalog lässt sich per URL
-im Suchbildschirm hinzufügen:
+Laufzeit nach Namen sortiert, und zwei OPDS-Kataloge.
+
+### Einen OPDS-Katalog hinzufügen
+
+Jeder OPDS-1.x-Feed lässt sich über seine Adresse hinzufügen. Project Gutenberg dient als Beispiel:
+der Feed ist öffentlich, stabil und schon in der App enthalten, der Dialog ist also ein sicherer
+Testfall.
+
+1. Öffne den Tab **Suche** und tippe auf **Add OPDS catalog**, den Plus-Button in der Reihe unter dem
+   Suchfeld.
+2. Gib einen Namen und die Adresse ein. `Project Gutenberg` wird abgelehnt, weil es diesen Katalog
+   bereits gibt – nimm `Gutenberg`; die Adresse ist
+   `https://www.gutenberg.org/ebooks.opds/`.
+3. Bestätige den Dialog. Der Katalog steht in der Quellenliste, bereits eingeschaltet.
+4. Tippe auf seine Zeile, um ihn zu durchstöbern. Eine Sektion öffnet eine Ebene tiefer, ein Buch
+   bietet seine Formate an, und die Auswahl lädt das EPUB in deine Bibliothek.
+5. Das Suchsymbol in der oberen Leiste sucht nur in diesem Katalog. Ein Katalog ohne Suche antwortet
+   mit einem Hinweis.
+
+Voraussetzung sind nur ein Name, den noch kein Katalog nutzt, und eine Adresse, die mit `http://` oder
+`https://` beginnt. Der Dialog hat kein Feld für die Sprache, der Katalog wird also als Englisch
+geführt. Einen selbst hinzugefügten Katalog entfernst du per langem Druck auf seine Zeile.
 
 <details>
 <summary>Enabled sources</summary>

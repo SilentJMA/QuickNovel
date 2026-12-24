@@ -28,12 +28,8 @@ library, the search screen and the downloads screen on top of it.
 **[Latest release](https://github.com/SilentJMA/QuickNovel/releases/latest)** &middot; version 3.9.2
 &middot; Android 6.0 (API 23) and newer &middot; GPL-3.0
 
-Every release is built from `master` by GitHub Actions when a `v*` tag is pushed, and signed with a
-key held in this repository's secrets. The version name stays upstream's `3.9.2`, so each build adds
-the UTC build stamp `DDMMYYHHMMSS`: tag `v3.9.2-241226210811`, release title
-`QuickNovel 3.9.2241226210811`, APK `QuickNovel-3.9.2241226210811.apk`. The application ID stays
-`com.lagradost.quicknovel`, so uninstall the official app before installing this build — the two
-cannot be installed side by side.
+The application ID stays `com.lagradost.quicknovel`, so uninstall the official app before installing
+this build — the two cannot be installed side by side.
 
 ## Features
 
@@ -69,8 +65,26 @@ cannot be installed side by side.
 ## Providers
 
 62 sources come from `app/src/main/java/com/lagradost/quicknovel/util/Apis.kt`: 60 scrapers, sorted by
-name at runtime, and two OPDS catalogs. Another OPDS catalog can be added by URL from the search
-screen:
+name at runtime, and two OPDS catalogs.
+
+### Adding an OPDS catalog
+
+Any OPDS 1.x feed can be added by address. Project Gutenberg is the example below: the feed is public,
+stable and already ships with the app, so the dialog is a safe place to try it.
+
+1. Open the **Search** tab and tap **Add OPDS catalog**, the plus button in the row under the search
+   field.
+2. Type a name and the address. `Project Gutenberg` is refused because a catalog already has that name,
+   so call yours `Gutenberg`; the address is `https://www.gutenberg.org/ebooks.opds/`.
+3. Tap **OK**. The catalog joins the source list, switched on.
+4. Tap its row to browse. A section opens further down the tree, a book offers its formats, and picking
+   one downloads the EPUB into your library.
+5. The search icon in the top bar searches that catalog alone. A catalog that publishes no search
+   answers with a toast instead.
+
+The only requirements are a name no catalog uses yet and an address starting with `http://` or
+`https://`. The dialog has no language field, so the catalog is listed as English. To remove a catalog
+you added, long-press its row.
 
 <details>
 <summary>Enabled sources</summary>

@@ -281,7 +281,7 @@ fun SearchResponseRow(
         ) {
             Text(
                 response.name,
-                maxLines = 2,
+                maxLines = 1,
                 color = MaterialTheme.colorScheme.onBackground,
                 style = MaterialTheme.typography.bodyMedium,
                 overflow = TextOverflow.Ellipsis
@@ -361,9 +361,10 @@ fun SearchResponseRow(
                 .weight(0.01f)
         )
 
-        if (response.downloadState != null && response.epubSize != null) {
+        val epubSize = response.epubSize?.takeIf { it > 0 }
+        if (response.downloadState != null && epubSize != null) {
             val afterOffset = response.downloadState.totalDownloadedAfterOffset
-            val added = afterOffset - response.epubSize
+            val added = afterOffset - epubSize
             if (added > 0) {
                 Box(
                     modifier = Modifier
@@ -643,9 +644,10 @@ fun SearchResponseItem(
                         }
                     }
 
-                    if (response.downloadState != null && response.epubSize != null) {
+                    val epubSize = response.epubSize?.takeIf { it > 0 }
+                    if (response.downloadState != null && epubSize != null) {
                         val afterOffset = response.downloadState.totalDownloadedAfterOffset
-                        val added = afterOffset - response.epubSize
+                        val added = afterOffset - epubSize
                         if (added > 0) {
                             Box(
                                 modifier = Modifier

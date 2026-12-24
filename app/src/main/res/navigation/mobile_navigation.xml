@@ -26,6 +26,12 @@
             tools:layout="@layout/fragment_downloads">
     </fragment>
     <fragment
+            android:id="@+id/navigation_updates"
+            android:name="com.lagradost.quicknovel.ui.updates.UpdatesFragment"
+            android:label="@string/title_updates"
+            android:layout_height="match_parent">
+    </fragment>
+    <fragment
             android:id="@+id/navigation_settings"
             android:name="com.lagradost.quicknovel.ui.settings.SettingsFragment"
             android:label="@string/title_download"

@@ -8,8 +8,7 @@ apply plugin: 'kotlin-kapt'
 apply(plugin: "org.jetbrains.kotlin.plugin.compose")
 
 // Tag of the fork release this build belongs to, passed by the release workflow. Builds made
-// anywhere else fall back to the upstream tag name, so the updater stays quiet on a build that
-// cannot be matched to a release.
+// anywhere else carry no tag, which the updater cannot match to a release.
 def forkReleaseTag = (project.findProperty("forkReleaseTag") ?: "").toString().trim()
 
 android {
@@ -33,9 +32,9 @@ android {
         targetSdkVersion 37
         versionCode 62
         versionName "3.9.2"
-        // Compared against the tag of the latest release to tell whether this build is current.
-        def bakedTag = forkReleaseTag ?: "v" + versionName
-        buildConfigField "String", "UPDATE_TAG", "\"${bakedTag}\""
+        // Tag of the release this build came from, compared against the tag of the latest release
+        // to tell whether this build is current.
+        buildConfigField "String", "UPDATE_TAG", "\"${forkReleaseTag}\""
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 

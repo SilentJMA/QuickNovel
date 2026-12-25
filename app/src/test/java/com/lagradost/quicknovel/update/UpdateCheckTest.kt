@@ -1,6 +1,7 @@
 package com.lagradost.quicknovel.update
 
 import com.lagradost.cloudstream4.viewmodels.GithubFile
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -60,6 +61,31 @@ class UpdateCheckTest {
                 versionName = "3.9.2",
             )
         )
+    }
+
+    @Test
+    fun stampedBuild_isLabelledWithItsStamp() {
+        assertEquals("3.9.2 (241226220441)", buildLabel("v3.9.2-241226220441", "3.9.2"))
+    }
+
+    @Test
+    fun namedTag_isLabelledWithItsSuffix() {
+        assertEquals("3.9.2 (fork.2)", buildLabel("v3.9.2-fork.2", "3.9.2"))
+    }
+
+    @Test
+    fun buildWithoutATag_isLabelledWithTheVersionName() {
+        assertEquals("3.9.2", buildLabel("", "3.9.2"))
+    }
+
+    @Test
+    fun tagWithoutASuffix_isLabelledWithTheVersionName() {
+        assertEquals("3.9.2", buildLabel("v3.9.2", "3.9.2"))
+    }
+
+    @Test
+    fun tagFromAnotherVersion_isIgnored() {
+        assertEquals("3.9.3", buildLabel("v3.9.2-fork.2", "3.9.3"))
     }
 
     private fun release(

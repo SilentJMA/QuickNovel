@@ -7,6 +7,7 @@ import androidx.annotation.CheckResult
 import androidx.compose.runtime.Immutable
 import com.lagradost.quicknovel.APIRepository
 import com.lagradost.quicknovel.BaseApplication.Companion.getKey
+import com.lagradost.quicknovel.BaseApplication.Companion.getKeys
 import com.lagradost.quicknovel.BaseApplication.Companion.removeKey
 import com.lagradost.quicknovel.BaseApplication.Companion.setKey
 import com.lagradost.quicknovel.BookDownloader2
@@ -113,6 +114,10 @@ data class BookFileHandle(
 
     /** [start, end) */
     fun pdfChapter(start: Int, end: Int) = File(directoryFile(), "pdf_chapter_${start}_${end}.txt")
+
+    /** A handle for a book stored next to this one, used to reach a copy kept under another id. */
+    fun sibling(apiName: String, author: String?, name: String) =
+        BookFileHandle(apiName = apiName, author = author, name = name, fileDir = fileDir, cacheDir = cacheDir)
 
     companion object {
         private val fs = File.separatorChar
@@ -275,73 +280,81 @@ object BookFiles {
         withContext(Dispatchers.IO) {
             val tmpFile = handle.files.tmpFile(".tmp")
 
-            var totalWriteDuration = Duration.ZERO
-            tmpFile.outputStream().use { writeStream ->
-                val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-                var totalBytesWritten = 0L
-                var bytesWritten: Int
-                progress?.invoke(
-                    WriteProgress(
-                        totalBytesWritten = 0L,
-                        bytesWritten = 0L,
-                        totalWriteDuration = Duration.ZERO,
-                        writeDuration = Duration.ZERO
+            /** The copy is only worth keeping once it has been moved onto [target]. */
+            var moved = false
+            try {
+                var totalWriteDuration = Duration.ZERO
+                tmpFile.outputStream().use { writeStream ->
+                    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                    var totalBytesWritten = 0L
+                    var bytesWritten: Int
+                    progress?.invoke(
+                        WriteProgress(
+                            totalBytesWritten = 0L,
+                            bytesWritten = 0L,
+                            totalWriteDuration = Duration.ZERO,
+                            writeDuration = Duration.ZERO
+                        )
                     )
-                )
-                while (true) {
-                    val startTime = monotonicNow()
-                    if ((readStream.read(buffer, 0, DEFAULT_BUFFER_SIZE)
-                            .also { bytesWritten = it }) < 0
-                    ) {
-                        break
-                    }
-                    writeStream.write(buffer, 0, bytesWritten)
+                    while (true) {
+                        val startTime = monotonicNow()
+                        if ((readStream.read(buffer, 0, DEFAULT_BUFFER_SIZE)
+                                .also { bytesWritten = it }) < 0
+                        ) {
+                            break
+                        }
+                        writeStream.write(buffer, 0, bytesWritten)
 
-                    if (progress != null) {
-                        val writeDuration = monotonicNow() - startTime
-                        totalWriteDuration += writeDuration
-                        totalBytesWritten += bytesWritten
-                        progress.invoke(
-                            WriteProgress(
-                                totalBytesWritten = totalBytesWritten,
-                                bytesWritten = bytesWritten.toLong(),
-                                totalWriteDuration = totalWriteDuration,
-                                writeDuration = writeDuration
+                        if (progress != null) {
+                            val writeDuration = monotonicNow() - startTime
+                            totalWriteDuration += writeDuration
+                            totalBytesWritten += bytesWritten
+                            progress.invoke(
+                                WriteProgress(
+                                    totalBytesWritten = totalBytesWritten,
+                                    bytesWritten = bytesWritten.toLong(),
+                                    totalWriteDuration = totalWriteDuration,
+                                    writeDuration = writeDuration
+                                )
                             )
+                        }
+
+                        // Pause will probably fuck up the read, but it is better than not responding to it
+                        if (waitForAction(handle = handle)) {
+                            return@withContext true
+                        }
+                    }
+                    writeStream.flush()
+                }
+
+                target.parentFile?.mkdirs()
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    try {
+                        Files.move(
+                            tmpFile.toPath(),
+                            target.toPath(),
+                            StandardCopyOption.ATOMIC_MOVE,
+                            StandardCopyOption.REPLACE_EXISTING,
+                        )
+                    } catch (_: AtomicMoveNotSupportedException) {
+                        Files.move(
+                            tmpFile.toPath(),
+                            target.toPath(),
+                            StandardCopyOption.REPLACE_EXISTING
                         )
                     }
-
-                    // Pause will probably fuck up the read, but it is better than not responding to it
-                    if (waitForAction(handle = handle)) {
-                        return@withContext true
+                } else {
+                    target.delete()
+                    if (!tmpFile.renameTo(target)) {
+                        throw IOException("Invalid destination")
                     }
                 }
-                writeStream.flush()
+                moved = true
+                return@withContext false
+            } finally {
+                /** A stopped or failed transfer would otherwise leave the book in the cache. */
+                if (!moved) tmpFile.delete()
             }
-
-            target.parentFile?.mkdirs()
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                try {
-                    Files.move(
-                        tmpFile.toPath(),
-                        target.toPath(),
-                        StandardCopyOption.ATOMIC_MOVE,
-                        StandardCopyOption.REPLACE_EXISTING,
-                    )
-                } catch (_: AtomicMoveNotSupportedException) {
-                    Files.move(
-                        tmpFile.toPath(),
-                        target.toPath(),
-                        StandardCopyOption.REPLACE_EXISTING
-                    )
-                }
-            } else {
-                target.delete()
-                if (!tmpFile.renameTo(target)) {
-                    throw IOException("Invalid destination")
-                }
-            }
-            return@withContext false
         }
 
 
@@ -399,18 +412,39 @@ object BookFiles {
         removeKey(DOWNLOAD_OFFSET, from)
     }
 
+    /**
+     * The copy of [response] that is stored under another id, with the record it was stored with.
+     *
+     * A book is filed under a directory named from its title and author, so a catalog that titles
+     * the same book differently on a second download lands on a new id while the first copy stays
+     * on disk. A page is one book, so [ImmutableSearchResponse.url] is what identifies it here.
+     * */
+    fun supersededCopy(
+        response: ImmutableSearchResponse,
+        id: Int,
+    ): Pair<Int, DownloadFragment.DownloadData>? {
+        val source = response.url
+        if (source.isBlank()) return null
+        for (key in getKeys(DOWNLOAD_FOLDER).orEmpty()) {
+            /** [getKeys] hands back the whole preference key, folder included. */
+            val storedId = key.removePrefix("$DOWNLOAD_FOLDER/")
+                .toIntOrNull()
+                ?.takeIf { it != id }
+                ?: continue
+            val stored = getKey<DownloadFragment.DownloadData>(key) ?: continue
+            if (stored.source == source) return storedId to stored
+        }
+        return null
+    }
+
     fun migrateAllInformation(
         fromStatus: BookStatus,
         toStatus: BookStatus,
     ) {
         val fromDir = fromStatus.handle.files.directoryFile()
         val toDir = toStatus.handle.files.directoryFile()
-        toDir.mkdirs()
-        try {
-            fromDir.copyRecursively(toDir, overwrite = false)
-        } catch (_: NoSuchFileException) {
-            /** Ignore only this error, as it is useless. */
-        }
+        /** Moved rather than copied, so the book does not take up the space of two. */
+        moveDirectory(from = fromDir, to = toDir)
 
         val to = toStatus.id.toString()
         val from = fromStatus.id.toString()

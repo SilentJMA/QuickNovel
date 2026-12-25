@@ -777,6 +777,38 @@ object BookDownloader {
         }
     }
 
+    /**
+     * Files a copy of the same book that is stored under another id under [handle], before the
+     * download writes over it. Catalogs rename books between loads, which moves the book to a new
+     * id and would otherwise leave the copy already downloaded sitting next to the new one.
+     * */
+    private suspend fun adoptSupersededCopy(
+        response: ImmutableSearchResponse,
+        handle: BookHandle,
+    ) = withContext(Dispatchers.IO) {
+        val (storedId, stored) = BookFiles.supersededCopy(response = response, id = handle.id)
+            ?: return@withContext
+        migrateAllInformation(
+            fromStatus = BookStatus(
+                handle = BookHandle(
+                    notification = Channel(
+                        capacity = 1,
+                        onBufferOverflow = BufferOverflow.DROP_OLDEST
+                    ),
+                    files = handle.files.sibling(
+                        apiName = stored.apiName,
+                        author = stored.author,
+                        name = stored.name,
+                    ),
+                    id = storedId,
+                ),
+                response = ImmutableSearchResponse.from(storedId, stored),
+            ),
+            toStatus = BookStatus(handle = handle, response = response),
+        )
+        postRemoved(storedId)
+    }
+
     @Throws
     private suspend fun downloadFromLoad(
         response: ImmutableSearchResponse,
@@ -784,6 +816,8 @@ object BookDownloader {
     ) {
         require(response.id != null)
         require(response.loadData != null)
+
+        adoptSupersededCopy(response = response, handle = handle)
 
         updatePersistentData(
             response = response,

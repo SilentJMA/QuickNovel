@@ -84,9 +84,8 @@ class OpdsViewModel(private val api: OpdsProvider?) : ViewModel(),
     ActionHandler<OpdsAction> {
 
     companion object {
-        fun provideFactory(bundle: Bundle) = viewModelFactory {
+        fun provideFactory(apiName: String?) = viewModelFactory {
             initializer {
-                val apiName = bundle.getString("apiName")
                 OpdsViewModel(Apis.getApiFromNameNull(apiName) as? OpdsProvider)
             }
         }

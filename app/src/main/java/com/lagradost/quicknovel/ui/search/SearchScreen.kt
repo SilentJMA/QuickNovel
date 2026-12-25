@@ -64,9 +64,8 @@ import com.lagradost.cloudstream4.compose.rounded
 import com.lagradost.cloudstream4.rememberAppSettings
 import com.lagradost.cloudstream4.state.ObserveEffect
 import com.lagradost.cloudstream4.theme.CloudStreamPreviewTheme
-import com.lagradost.quicknovel.CommonActivity
 import com.lagradost.quicknovel.MainAPI
-import com.lagradost.quicknovel.MainActivity.Companion.navigate
+import com.lagradost.quicknovel.MainActivity
 import com.lagradost.quicknovel.R
 import com.lagradost.quicknovel.opds.OpdsCatalogs
 import com.lagradost.quicknovel.compose.BaseSearchBar
@@ -76,9 +75,7 @@ import com.lagradost.quicknovel.ui.common.SearchResponseItem
 import com.lagradost.quicknovel.ui.common.SortingMethodPair
 import com.lagradost.quicknovel.ui.common.SortingMethodType
 import com.lagradost.quicknovel.ui.common.ToolbarActionButton
-import com.lagradost.quicknovel.ui.mainpage.MainPageFragment
 import com.lagradost.quicknovel.ui.mainpage.SearchResponseDialog
-import com.lagradost.quicknovel.ui.opds.OpdsFragment
 import com.lagradost.quicknovel.util.Apis.Companion.apis
 import com.lagradost.quicknovel.ui.download.SortDialog
 import com.lagradost.quicknovel.util.SubtitleHelper
@@ -107,19 +104,14 @@ object SearchScreen : Screen {
 
         ObserveEffect(viewModel.effect) { effect ->
             when (effect) {
-                is HomeEffect.NavigateToMainPage -> {
-                    CommonActivity.activity?.navigate(
-                        R.id.global_to_navigation_mainpage,
-                        MainPageFragment.newInstance(effect.api, effect.filter)
-                    )
-                }
+                is HomeEffect.NavigateToMainPage -> MainActivity.openMainPage(
+                    apiName = effect.api,
+                    mainCategory = effect.filter.category,
+                    orderBy = effect.filter.orderBy,
+                    tag = effect.filter.tag,
+                )
 
-                is HomeEffect.NavigateToOpds -> {
-                    CommonActivity.activity?.navigate(
-                        R.id.global_to_navigation_opds,
-                        OpdsFragment.newInstance(effect.api)
-                    )
-                }
+                is HomeEffect.NavigateToOpds -> MainActivity.openOpds(effect.api)
             }
         }
 

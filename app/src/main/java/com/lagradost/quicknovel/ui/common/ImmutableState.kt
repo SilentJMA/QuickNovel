@@ -67,7 +67,7 @@ import com.lagradost.quicknovel.UserReview
 import com.lagradost.quicknovel.downloader.BookDownloadStatus
 import com.lagradost.quicknovel.downloader.BookState
 import com.lagradost.quicknovel.ui.ReadType
-import com.lagradost.quicknovel.ui.download.DownloadFragment
+import com.lagradost.quicknovel.ui.download.DownloadData
 import com.lagradost.quicknovel.util.BlurTransformation
 import com.lagradost.quicknovel.util.ResultCached
 import kotlinx.collections.immutable.ImmutableList
@@ -586,7 +586,7 @@ data class ImmutableSearchResponse(
 
         fun from(
             id: Int,
-            cache: DownloadFragment.DownloadData,
+            cache: DownloadData,
             downloadState: ImmutableDownloadState? = null
         ) =
             ImmutableSearchResponse(

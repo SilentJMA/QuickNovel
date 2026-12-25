@@ -110,12 +110,13 @@ class MainPageViewModel2(
     )
 ), EffectContainer<MainPageEffect> by DefaultEffectContainer(), ActionHandler<MainPageAction> {
     companion object {
-        fun provideFactory(bundle: Bundle) = viewModelFactory {
+        fun provideFactory(
+            apiName: String,
+            mainCategory: Int = 0,
+            orderBy: Int = 0,
+            tag: Int = 0,
+        ) = viewModelFactory {
             initializer {
-                val mainCategory = bundle.getInt("mainCategory", 0)
-                val orderBy = bundle.getInt("orderBy", 0)
-                val tag = bundle.getInt("tag", 0)
-                val apiName = bundle.getString("apiName")!!
                 MainPageViewModel2(
                     getApiFromName(apiName),
                     FilterQuery(page = 0, category = mainCategory, tag = tag, orderBy = orderBy)

@@ -74,7 +74,7 @@ import com.lagradost.quicknovel.ui.ReadingType
 import com.lagradost.quicknovel.ui.ScrollIndex
 import com.lagradost.quicknovel.ui.ScrollVisibilityIndex
 import com.lagradost.quicknovel.ui.UiText
-import com.lagradost.quicknovel.ui.download.DownloadFragment
+import com.lagradost.quicknovel.ui.download.DownloadData
 import com.lagradost.quicknovel.ui.toScroll
 import com.lagradost.quicknovel.ui.toUiText
 import com.lagradost.quicknovel.ui.txt
@@ -788,7 +788,7 @@ class ReadActivityViewModel : ViewModel() {
     private fun localChapterIndices(): Set<Int> {
         if (!::book.isInitialized) return emptySet()
         val ctx = context ?: return emptySet()
-        val download = getKey<DownloadFragment.DownloadData>(DOWNLOAD_FOLDER, book.id.toString())
+        val download = getKey<DownloadData>(DOWNLOAD_FOLDER, book.id.toString())
             ?: return emptySet()
         val files = BookFileHandle(
             apiName = download.apiName,

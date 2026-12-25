@@ -32,7 +32,7 @@ import com.lagradost.quicknovel.downloader.BookState.currentStatusMap
 import com.lagradost.quicknovel.downloader.BookState.updateDownloadState
 import com.lagradost.quicknovel.mvvm.safe
 import com.lagradost.quicknovel.ui.common.ImmutableSearchResponse
-import com.lagradost.quicknovel.ui.download.DownloadFragment
+import com.lagradost.quicknovel.ui.download.DownloadData
 import com.lagradost.quicknovel.util.Apis
 import com.lagradost.quicknovel.util.ResultCached
 import kotlinx.coroutines.Dispatchers
@@ -152,7 +152,7 @@ object BookFiles {
     ) =
         setKey(
             DOWNLOAD_FOLDER, id.toString(),
-            DownloadFragment.DownloadData(
+            DownloadData(
                 source = response.url,
                 name = response.name,
                 author = response.author,
@@ -164,7 +164,7 @@ object BookFiles {
                 tags = response.tags,
                 apiName = response.apiName,
                 lastUpdated = timeOfCached,
-                lastDownloaded = timeOfChapterDownloaded ?: (getKey<DownloadFragment.DownloadData>(
+                lastDownloaded = timeOfChapterDownloaded ?: (getKey<DownloadData>(
                     DOWNLOAD_FOLDER,
                     id.toString()
                 )?.lastDownloaded)
@@ -422,7 +422,7 @@ object BookFiles {
     fun supersededCopy(
         response: ImmutableSearchResponse,
         id: Int,
-    ): Pair<Int, DownloadFragment.DownloadData>? {
+    ): Pair<Int, DownloadData>? {
         val source = response.url
         if (source.isBlank()) return null
         for (key in getKeys(DOWNLOAD_FOLDER).orEmpty()) {
@@ -431,7 +431,7 @@ object BookFiles {
                 .toIntOrNull()
                 ?.takeIf { it != id }
                 ?: continue
-            val stored = getKey<DownloadFragment.DownloadData>(key) ?: continue
+            val stored = getKey<DownloadData>(key) ?: continue
             if (stored.source == source) return storedId to stored
         }
         return null
@@ -454,7 +454,7 @@ object BookFiles {
         )
         setKey(
             DOWNLOAD_FOLDER, to,
-            getKey<DownloadFragment.DownloadData>(DOWNLOAD_FOLDER, from)
+            getKey<DownloadData>(DOWNLOAD_FOLDER, from)
         )
         removeKey(DOWNLOAD_FOLDER, from)
 

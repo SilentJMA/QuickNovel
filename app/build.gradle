@@ -83,8 +83,6 @@ dependencies {
     implementation 'androidx.constraintlayout:constraintlayout:2.2.1'
     implementation libs.ui.text
     implementation 'org.jsoup:jsoup:1.22.2'
-    implementation 'androidx.navigation:navigation-fragment-ktx:2.9.6'
-    implementation 'androidx.navigation:navigation-ui-ktx:2.9.6'
     implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
     //noinspection GradleDependency
     implementation 'androidx.work:work-runtime-ktx:2.10.0'
@@ -143,5 +141,6 @@ dependencies {
     implementation(libs.coil3.coil.compose)
     implementation(libs.coil.network.okhttp)
     implementation(libs.activity.compose)
+    implementation(libs.navigation.compose)
     implementation(libs.kotlinx.io.core)
 }

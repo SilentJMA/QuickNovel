@@ -109,6 +109,10 @@ class ReaderPreferences(preferences: PreferenceStore) {
         "author_notes",
         false,
     )
+    val epubNameWithChapterAndSource = preferences.getBoolean(
+        "epub_name_chapter_and_source",
+        false,
+    )
 }
 
 

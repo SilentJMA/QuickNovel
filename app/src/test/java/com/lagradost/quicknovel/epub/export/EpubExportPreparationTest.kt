@@ -42,6 +42,40 @@ class EpubExportPreparationTest {
     }
 
     @Test
+    fun askedForItTheNameCarriesTheLastChapterAndTheSource() {
+        fixture.chapter(0, "Arrival")
+        fixture.chapter(1, "The Long Stair")
+
+        val ready = prepare(fixture.source(), nameWithChapterAndSource = true) as EpubExportPreparation.Ready
+
+        assertEquals("$FIXTURE_TITLE - 2 - $FIXTURE_API.epub", ready.fileName)
+    }
+
+    @Test
+    fun theChapterInTheNameCountsFromTheOffset() {
+        fixture.chapter(10, "Arrival")
+        fixture.chapter(11, "The Long Stair")
+
+        val ready = prepare(
+            fixture.source(offset = 10),
+            nameWithChapterAndSource = true,
+        ) as EpubExportPreparation.Ready
+
+        assertEquals("$FIXTURE_TITLE - 12 - $FIXTURE_API.epub", ready.fileName)
+    }
+
+    @Test
+    fun theChapterInTheNameIsTheLastOneWrittenBeforeAHole() {
+        fixture.chapter(0, "Arrival")
+        fixture.chapter(2, "The Long Stair")
+
+        val ready = prepare(fixture.source(), nameWithChapterAndSource = true) as EpubExportPreparation.Ready
+
+        assertEquals(1, ready.writtenChapters)
+        assertEquals("$FIXTURE_TITLE - 1 - $FIXTURE_API.epub", ready.fileName)
+    }
+
+    @Test
     fun discardedPreparationLeavesNoFileBehind() {
         fixture.chapter(0, "Arrival")
         val ready = prepare(fixture.source()) as EpubExportPreparation.Ready
@@ -76,6 +110,9 @@ class EpubExportPreparationTest {
         assertEquals(emptyList<String>(), fixture.cacheEntries())
     }
 
-    private fun prepare(source: EpubExportSource): EpubExportPreparation =
-        runBlocking { prepareExport(fixture.cacheDir, source) }
+    private fun prepare(
+        source: EpubExportSource,
+        nameWithChapterAndSource: Boolean = false,
+    ): EpubExportPreparation =
+        runBlocking { prepareExport(fixture.cacheDir, source, nameWithChapterAndSource) }
 }

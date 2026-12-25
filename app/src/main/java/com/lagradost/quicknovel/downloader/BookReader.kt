@@ -30,6 +30,8 @@ import com.lagradost.quicknovel.QuickStreamMetaData
 import com.lagradost.quicknovel.R
 import com.lagradost.quicknovel.ReadActivity2
 import com.lagradost.quicknovel.downloader.BookState.updateState
+import com.lagradost.quicknovel.epub.export.chapterSourceExportFileStem
+import com.lagradost.quicknovel.epub.export.contiguousChapterCount
 import com.lagradost.quicknovel.mvvm.logError
 import com.lagradost.quicknovel.ui.common.ImmutableSearchResponse
 import com.lagradost.quicknovel.util.Apis.Companion.getApiFromName
@@ -393,6 +395,7 @@ object BookReader {
 
         /** We create a dummy handle here, but the features like pause/resume is not used */
         val handle = BookHandle.from(context = activity, response = response, id = id)
+        val fileName = savedEpubName(settings, response, id, handle)
 
         if (!allowCache) {
             generating.invoke()
@@ -400,11 +403,12 @@ object BookReader {
                 activity = activity,
                 response = response,
                 options = options,
-                handle = handle
+                handle = handle,
+                fileName = fileName,
             )
         }
 
-        val file = FileHelper.epub.openFile(activity, response.name, false)
+        val file = FileHelper.epub.openFile(activity, fileName, false)
         val expectedFile = getKey<CachedFileOptions>(EPUB_EXPECTED_CONTENT, id.toString())
         val uri = file?.uri
         val currentLength = file?.length
@@ -432,10 +436,36 @@ object BookReader {
                 activity = activity,
                 response = response,
                 options = options,
-                handle = handle
+                handle = handle,
+                fileName = fileName,
             )
         }
         return uri
+    }
+
+    /**
+     * The stem the EPUB written to the EPUB folder is named after; the storage helper appends the
+     * extension. It is the plain book name unless the reader asks for the chapter and the source in
+     * it, which keeps books carrying the same title from two providers, or saved at two different
+     * chapters, in their own file instead of replacing each other.
+     */
+    private fun savedEpubName(
+        settings: AppSettings,
+        response: ImmutableSearchResponse,
+        id: Int,
+        handle: BookHandle,
+    ): String {
+        if (!settings.reader.epubNameWithChapterAndSource.get()) return response.name
+        val offset = getKey<Int>(DOWNLOAD_OFFSET, id.toString()) ?: 0
+        val chapters = contiguousChapterCount(handle.files.directoryFile(), offset)
+        /** An imported or streamed book holds no chapter files, so it has no chapter to name */
+        if (chapters == 0) return response.name
+        return chapterSourceExportFileStem(
+            title = response.name,
+            lastChapter = offset + chapters,
+            sourceName = response.apiName,
+            fallbackId = id,
+        )
     }
 
     @Throws
@@ -444,8 +474,9 @@ object BookReader {
         response: ImmutableSearchResponse,
         options: GenerationOptions,
         handle: BookHandle,
+        fileName: String,
     ): Uri = withContext(Dispatchers.IO) {
-        val file = FileHelper.epub.createFile(activity, response.name)
+        val file = FileHelper.epub.createFile(activity, fileName)
             ?: throw ErrorLoadingException("Unable to create file")
         val writeStream = file.openOutputStream(append = false)
             ?: throw ErrorLoadingException("Unable to open input stream")

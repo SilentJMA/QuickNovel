@@ -81,9 +81,29 @@ fun exportSourceOf(context: Context, response: ImmutableSearchResponse): EpubExp
 fun suggestedExportFileName(source: EpubExportSource): String =
     exportFileName(source.title, source.author, source.bookId)
 
-suspend fun prepareExport(cacheDir: File, source: EpubExportSource): EpubExportPreparation =
+suspend fun prepareExport(
+    cacheDir: File,
+    source: EpubExportSource,
+    nameWithChapterAndSource: Boolean = false,
+): EpubExportPreparation =
     withContext(Dispatchers.IO) {
-        prepareSelection(cacheDir, source, suggestedExportFileName(source), ::compileEpub)
+        prepareSelection(
+            cacheDir = cacheDir,
+            source = source,
+            fileNameOf = { selection ->
+                if (nameWithChapterAndSource) {
+                    chapterSourceExportFileName(
+                        title = source.title,
+                        lastChapter = source.offset + selection.chapters.size,
+                        sourceName = source.apiName,
+                        fallbackId = source.bookId,
+                    )
+                } else {
+                    suggestedExportFileName(source)
+                }
+            },
+            compile = ::compileEpub,
+        )
     }
 
 suspend fun commitExport(
@@ -126,7 +146,7 @@ internal fun exportSelection(
     fileName: String = suggestedExportFileName(source),
     compile: (EpubMetadata, EpubChapterSelection, OutputStream) -> Unit = ::compileEpub,
     openDestination: () -> OutputStream?,
-): EpubExportResult = when (val prepared = prepareSelection(cacheDir, source, fileName, compile)) {
+): EpubExportResult = when (val prepared = prepareSelection(cacheDir, source, { fileName }, compile)) {
     EpubExportPreparation.NothingToExport -> EpubExportResult.NothingToExport
     is EpubExportPreparation.Failed -> EpubExportResult.Failed(prepared.reason, prepared.cause)
     is EpubExportPreparation.Ready -> try {
@@ -139,7 +159,7 @@ internal fun exportSelection(
 private fun prepareSelection(
     cacheDir: File,
     source: EpubExportSource,
-    fileName: String,
+    fileNameOf: (EpubChapterSelection) -> String,
     compile: (EpubMetadata, EpubChapterSelection, OutputStream) -> Unit,
 ): EpubExportPreparation {
     val selection = selectExportChapters(source)
@@ -156,7 +176,7 @@ private fun prepareSelection(
         if (violations.isEmpty()) {
             EpubExportPreparation.Ready(
                 file = tempFile,
-                fileName = fileName,
+                fileName = fileNameOf(selection),
                 writtenChapters = selection.chapters.size,
                 totalChapters = source.knownChapterCount ?: selection.totalChapterCount(),
             )

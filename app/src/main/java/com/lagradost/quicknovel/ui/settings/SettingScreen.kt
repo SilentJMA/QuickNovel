@@ -403,6 +403,12 @@ object SettingScreen : SearchableSettings {
                         ),
                     ),*/
                     downloads,
+                    Preference.PreferenceItem.SwitchPreference(
+                        icon = painterResource(R.drawable.baseline_save_as_24),
+                        title = stringResource(R.string.epub_name_chapter_and_source),
+                        subtitle = stringResource(R.string.epub_name_chapter_and_source_desc),
+                        preference = settings.reader.epubNameWithChapterAndSource,
+                    ),
                     Preference.PreferenceItem.SliderPreference(
                         preference = settings.downloads.maxConcurrentDownloads,
                         title = stringResource(R.string.max_concurrent_downloads),

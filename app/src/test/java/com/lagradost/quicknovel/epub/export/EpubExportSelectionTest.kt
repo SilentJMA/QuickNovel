@@ -159,6 +159,31 @@ class EpubExportSelectionTest {
         assertEquals("", selection.chapters.single().bodyHtml)
     }
 
+    @Test
+    fun theContiguousCountStopsAtTheFirstHole() {
+        val directory = chaptersFolder()
+        for (index in listOf(0, 1, 2, 5)) {
+            writeChapter(directory, index)
+        }
+        assertTrue(File(directory, "3.txt").mkdirs())
+
+        assertEquals(3, contiguousChapterCount(directory, 0))
+        assertEquals(1, contiguousChapterCount(directory, 5))
+        assertEquals(0, contiguousChapterCount(directory, 9))
+        assertEquals(0, contiguousChapterCount(File(folder.root, "absent"), 0))
+    }
+
+    @Test
+    fun theContiguousCountDoesNotReadTheChapters() {
+        val directory = chaptersFolder()
+        writeChapter(directory, 0)
+        writeChapter(directory, 1)
+        File(directory, "2.txt").writeText("No title line")
+
+        assertEquals(3, contiguousChapterCount(directory, 0))
+        assertEquals(2, (selectExportChapters(source(directory)) as EpubChapterSelection.Partial).chapters.size)
+    }
+
     private fun chaptersFolder(): File = folder.newFolder("chapters")
 
     private fun writeChapter(

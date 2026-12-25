@@ -144,6 +144,37 @@ internal class ReaderDocument(
     }
 }
 
+/** A page as the visual lines of its chapter it holds; [endLine] is exclusive. */
+internal data class ReaderLinePage(val firstLine: Int, val endLine: Int)
+
+/**
+ * Groups [lineCount] visual lines into pages no taller than [heightPx], measuring each line
+ * through [lineHeight]. [titleHeightPx] is the room the chapter title takes on the first page.
+ * A page always takes at least one line, so a line taller than the page still lands on one.
+ */
+internal fun splitPageLines(
+    lineCount: Int,
+    heightPx: Int,
+    titleHeightPx: Int,
+    lineHeight: (Int) -> Int,
+): List<ReaderLinePage> {
+    val pages = ArrayList<ReaderLinePage>()
+    var line = 0
+    while (line < lineCount) {
+        var used = if (pages.isEmpty()) titleHeightPx else 0
+        var end = line
+        while (end < lineCount) {
+            val next = lineHeight(end)
+            if (end > line && used + next > heightPx) break
+            used += next
+            end++
+        }
+        pages.add(ReaderLinePage(firstLine = line, endLine = end))
+        line = end
+    }
+    return pages
+}
+
 /** Turns the view model's span stream into pages measured for one screen size and text style. */
 internal object ReaderPaginator {
     private const val TITLE_SIZE_FACTOR = 1.15f
@@ -275,40 +306,31 @@ internal object ReaderPaginator {
         val layout = buildLayout(text, paint, widthPx, lineSpacingPx)
         val titleLayout = title?.let { buildLayout(it, titlePaint, widthPx, lineSpacingPx) }
 
-        val pages = ArrayList<ReaderPage>()
-        var line = 0
-        while (line < layout.lineCount) {
-            val isFirst = pages.isEmpty()
-            var used = if (isFirst) {
-                titleLayout?.let { it.height + paint.textSize.toInt() } ?: 0
-            } else {
-                0
-            }
-            var end = line
-            while (end < layout.lineCount) {
-                val lineHeight = layout.getLineBottom(end) - layout.getLineTop(end)
-                if (end > line && used + lineHeight > heightPx) break
-                used += lineHeight
-                end++
-            }
-
-            val startChar = layout.getLineStart(line)
-            val endChar = layout.getLineEnd(end - 1)
-            pages.add(
-                ReaderPage(
-                    chapter = chapter,
-                    startChar = startChar,
-                    endChar = endChar,
-                    title = if (isFirst) titleLayout else null,
-                    body = buildLayout(text.subSequence(startChar, endChar), paint, widthPx, lineSpacingPx),
-                    notice = null,
-                    titleGap = paint.textSize.toInt(),
-                    innerIndexFor = innerIndexOf,
-                )
+        val titleSpace = titleLayout?.let { it.height + paint.textSize.toInt() } ?: 0
+        return splitPageLines(
+            lineCount = layout.lineCount,
+            heightPx = heightPx,
+            titleHeightPx = titleSpace,
+            lineHeight = { line -> layout.getLineBottom(line) - layout.getLineTop(line) },
+        ).mapIndexed { index, page ->
+            val startChar = layout.getLineStart(page.firstLine)
+            val endChar = layout.getLineEnd(page.endLine - 1)
+            ReaderPage(
+                chapter = chapter,
+                startChar = startChar,
+                endChar = endChar,
+                title = if (index == 0) titleLayout else null,
+                body = buildLayout(
+                    text.subSequence(startChar, endChar),
+                    paint,
+                    widthPx,
+                    lineSpacingPx,
+                ),
+                notice = null,
+                titleGap = paint.textSize.toInt(),
+                innerIndexFor = innerIndexOf,
             )
-            line = end
         }
-        return pages
     }
 
     private fun noticePage(chapter: Int, notice: ReaderNotice): ReaderPage = ReaderPage(

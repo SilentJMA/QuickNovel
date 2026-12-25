@@ -212,7 +212,10 @@ internal fun ReaderRoute(
         )
     }
 
-    ReaderChromeHost(chrome = chrome, viewModel = viewModel)
+    val bookLoaded by viewModel.bookLoaded.observeState()
+    if (bookLoaded == true) {
+        ReaderChromeHost(chrome = chrome, viewModel = viewModel)
+    }
 }
 
 private fun handleNotice(viewModel: ReadActivityViewModel, notice: ReaderNotice) {

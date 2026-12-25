@@ -18,7 +18,7 @@ import com.lagradost.quicknovel.mvvm.logError
 import com.lagradost.quicknovel.mvvm.safe
 import com.lagradost.quicknovel.ui.common.ImmutableDownloadState
 import com.lagradost.quicknovel.ui.common.ImmutableSearchResponse
-import com.lagradost.quicknovel.ui.download.DownloadFragment
+import com.lagradost.quicknovel.ui.download.DownloadData
 import com.lagradost.quicknovel.util.Apis
 import com.lagradost.quicknovel.util.Event
 import com.lagradost.quicknovel.util.ResultCached
@@ -174,7 +174,7 @@ object BookState {
 
     fun setDone(response: ImmutableSearchResponse, handle: BookHandle) {
         val creationTime = System.currentTimeMillis()
-        val timeOfChapterDownloaded = (getKey<DownloadFragment.DownloadData>(
+        val timeOfChapterDownloaded = (getKey<DownloadData>(
             DOWNLOAD_FOLDER,
             handle.id.toString()
         )?.lastDownloaded)
@@ -231,7 +231,7 @@ object BookState {
             val keys = getKeys(DOWNLOAD_FOLDER) ?: return@launchSafe
             keys.forEach { key ->
                 val res =
-                    getKey<DownloadFragment.DownloadData>(key) ?: return@forEach
+                    getKey<DownloadData>(key) ?: return@forEach
                 val localId = BookDownloader2Helper.generateId(res.apiName, res.author, res.name)
                 val response = ImmutableSearchResponse.from(localId, res)
                 val files = BookFileHandle(

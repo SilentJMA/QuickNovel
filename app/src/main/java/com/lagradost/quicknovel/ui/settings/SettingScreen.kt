@@ -51,6 +51,7 @@ import com.lagradost.cloudstream4.compose.WhiteButton
 import com.lagradost.cloudstream4.compose.circle
 import com.lagradost.cloudstream4.compose.rounded
 import com.lagradost.cloudstream4.rememberAppSettings
+import com.lagradost.quicknovel.compose.LaunchedEffectSkipFirst
 import com.lagradost.cloudstream4.theme.CloudStreamPreviewTheme
 import com.lagradost.cloudstream4.theme.CloudStreamPrimaryColor
 import com.lagradost.cloudstream4.theme.modeToTheme
@@ -76,6 +77,7 @@ import com.lagradost.quicknovel.util.BackupUtils
 import com.lagradost.quicknovel.util.SubtitleHelper
 import com.lagradost.quicknovel.util.UIHelper.clipboardHelper
 import com.mihon.common.preference.AndroidPreferenceStore
+import com.mihon.presentation.settings.collectAsState
 import com.mihon.presentation.settings.Preference
 import com.mihon.presentation.settings.SearchableSettings
 import com.mihon.presentation.settings.widget.TextPreferenceWidget
@@ -91,6 +93,22 @@ import java.util.Date
 import java.util.Locale
 
 object SettingScreen : SearchableSettings {
+    @Composable
+    override fun Content() {
+        val store = AndroidPreferenceStore(LocalContext.current)
+        val locale by store.getString(stringResource(R.string.locale_key), "en").collectAsState()
+        val theme by store.getString(stringResource(R.string.theme_key), "AmoledLight")
+            .collectAsState()
+        val color by store.getString(stringResource(R.string.primary_color_key), "Normal")
+            .collectAsState()
+
+        LaunchedEffectSkipFirst(locale) { activity?.recreate() }
+        LaunchedEffectSkipFirst(theme) { activity?.recreate() }
+        LaunchedEffectSkipFirst(color) { activity?.recreate() }
+
+        super.Content()
+    }
+
     @Composable
     override fun getTitleRes(): String = stringResource(R.string.title_settings)
 

@@ -50,8 +50,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.forEach
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
-import androidx.fragment.app.Fragment
-import androidx.fragment.app.FragmentActivity
 import coil3.dispose
 import coil3.request.transformations
 import com.lagradost.quicknovel.util.ImageLoader.loadImage
@@ -309,22 +307,6 @@ object UIHelper {
         showImageDialog(context) {
             bindImage(it, drawable, requireCloudFlare)
         }
-    }
-
-    fun FragmentActivity.popCurrentPage() {
-        val currentFragment = supportFragmentManager.fragments.lastOrNull {
-            it.isVisible
-        } ?: return
-
-        supportFragmentManager.beginTransaction()
-            .setCustomAnimations(
-                R.anim.enter_anim,
-                R.anim.exit_anim,
-                R.anim.pop_enter,
-                R.anim.pop_exit
-            )
-            .remove(currentFragment)
-            .commitAllowingStateLoss()
     }
 
     fun Context.dimensionFromAttribute(attribute: Int): Int {
@@ -726,14 +708,6 @@ object UIHelper {
 
         popup.show()
         return popup
-    }
-
-    fun Fragment.hideKeyboard() {
-        view.let {
-            if (it != null) {
-                hideKeyboard(it)
-            }
-        }
     }
 
     fun hideKeyboard(view: View) {

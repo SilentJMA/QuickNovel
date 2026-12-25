@@ -126,7 +126,6 @@ import com.lagradost.cloudstream4.theme.CloudStreamPreviewTheme
 import com.lagradost.quicknovel.APIRepository
 import com.lagradost.quicknovel.CommonActivity.activity
 import com.lagradost.quicknovel.MainActivity
-import com.lagradost.quicknovel.MainActivity.Companion.navigate
 import com.lagradost.quicknovel.R
 import com.lagradost.quicknovel.compose.RootBaseSearchBar
 import com.lagradost.quicknovel.downloader.BookDownloadStatus
@@ -158,7 +157,6 @@ import com.lagradost.quicknovel.ui.common.html
 import com.lagradost.quicknovel.ui.common.loading
 import com.lagradost.quicknovel.ui.download.DownloadPageAction
 import com.lagradost.quicknovel.ui.mainpage.MainPageAction
-import com.lagradost.quicknovel.ui.mainpage.MainPageFragment
 import com.lagradost.quicknovel.ui.result.ResultPageAction.ChapterAction
 import com.lagradost.quicknovel.ui.result.ResultPageAction.DismissDialog
 import com.lagradost.quicknovel.ui.result.ResultPageAction.DownloadSelection
@@ -1567,13 +1565,7 @@ object ResultScreen {
                         val api = state.api ?: return@Tags
                         val tagIndex = api.tags.indexOfFirst { tag -> tag.first == name }
                         if (tagIndex == -1) return@Tags
-                        activity?.navigate(
-                            R.id.global_to_navigation_mainpage,
-                            MainPageFragment.newInstance(
-                                apiName = api.name,
-                                tag = tagIndex
-                            )
-                        )
+                        MainActivity.openMainPage(apiName = api.name, tag = tagIndex)
                     }
                 }
             }

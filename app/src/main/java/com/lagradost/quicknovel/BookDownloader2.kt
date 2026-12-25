@@ -64,7 +64,8 @@ import com.lagradost.quicknovel.mvvm.launchSafe
 import com.lagradost.quicknovel.mvvm.logError
 import com.lagradost.quicknovel.ui.ReadType
 import com.lagradost.quicknovel.ui.common.ImmutableSearchResponse
-import com.lagradost.quicknovel.ui.download.DownloadFragment
+import com.lagradost.quicknovel.ui.download.DownloadDataLoaded
+import com.lagradost.quicknovel.ui.download.DownloadData
 import com.lagradost.quicknovel.util.Apis.Companion.getApiFromName
 import com.lagradost.quicknovel.util.Apis.Companion.getApiFromNameOrNull
 import com.lagradost.quicknovel.util.AppUtils.textToHtmlChapter
@@ -1561,10 +1562,10 @@ object BookDownloader2 {
 
     val downloadInfoMutex = Mutex()
     val downloadProgress: ConcurrentHashMap<Int, DownloadProgressState> = ConcurrentHashMap()
-    val downloadData: ConcurrentHashMap<Int, DownloadFragment.DownloadData> = ConcurrentHashMap()
+    val downloadData: ConcurrentHashMap<Int, DownloadData> = ConcurrentHashMap()
 
     val downloadProgressChanged = Event<Pair<Int, DownloadProgressState>>()
-    val downloadDataChanged = Event<Pair<Int, DownloadFragment.DownloadData>>()
+    val downloadDataChanged = Event<Pair<Int, DownloadData>>()
     val downloadRemoved = Event<Int>()
     val downloadDataRefreshed = Event<Int>()
     val bookmarkChanged = Event<Int>()
@@ -1586,7 +1587,7 @@ object BookDownloader2 {
             val keys = getKeys(DOWNLOAD_FOLDER) ?: return@withLock
             keys.forEach { key ->
                 val res =
-                    getKey<DownloadFragment.DownloadData>(key) ?: return@forEach
+                    getKey<DownloadData>(key) ?: return@forEach
 
                 val localId = generateId(res.apiName, res.author, res.name)
 
@@ -1683,7 +1684,7 @@ object BookDownloader2 {
         )
         setKey(
             DOWNLOAD_FOLDER, to.toString(),
-            getKey<DownloadFragment.DownloadData>(DOWNLOAD_FOLDER, from.toString())
+            getKey<DownloadData>(DOWNLOAD_FOLDER, from.toString())
         )
         setKey(
             DOWNLOAD_EPUB_SIZE, to.toString(),
@@ -1742,7 +1743,7 @@ object BookDownloader2 {
 
     @WorkerThread
     suspend fun downloadWorkThread(
-        card: DownloadFragment.DownloadDataLoaded,
+        card: DownloadDataLoaded,
         context: Context,
     ) {
         if (card.isImported) {
@@ -1918,7 +1919,7 @@ object BookDownloader2 {
     private suspend fun setSuffixData(load: LoadResponse, apiName: String) {
         val id = generateId(load, apiName)
 
-        val newData = DownloadFragment.DownloadData(
+        val newData = DownloadData(
             load.url,
             load.name,
             load.author,
@@ -1961,9 +1962,9 @@ object BookDownloader2 {
             return
         }
         val prevDownloadData =
-            getKey<DownloadFragment.DownloadData>(DOWNLOAD_FOLDER, id.toString())
+            getKey<DownloadData>(DOWNLOAD_FOLDER, id.toString())
 
-        val currentDownloadData = DownloadFragment.DownloadData(
+        val currentDownloadData = DownloadData(
             load.url,
             load.name,
             load.author,
@@ -2352,7 +2353,7 @@ object BookDownloader2 {
         }
     }
 
-    fun preloadPartialImportedPdf(bk: DownloadFragment.DownloadDataLoaded, context: Context) {
+    fun preloadPartialImportedPdf(bk: DownloadDataLoaded, context: Context) {
         try {
             val finalBook = File(
                 File(context.filesDir, getDirectory(bk.apiName, bk.author ?: "", bk.name)),

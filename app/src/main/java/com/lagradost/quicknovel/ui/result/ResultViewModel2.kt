@@ -194,18 +194,17 @@ class ResultViewModel2(
             )
         }
 
-        fun provideFactory(bundle: Bundle, settings: AppSettings) = viewModelFactory {
-            initializer {
-                val url = bundle.getString("url")!!
-                val apiName = bundle.getString("apiName")!!
-                ResultViewModel2(
-                    api = getApiFromName(apiName),
-                    url = url,
-                    initializer = null,
-                    appSettings = settings
-                )
+        fun provideFactory(url: String, apiName: String, settings: AppSettings) =
+            viewModelFactory {
+                initializer {
+                    ResultViewModel2(
+                        api = getApiFromName(apiName),
+                        url = url,
+                        initializer = null,
+                        appSettings = settings
+                    )
+                }
             }
-        }
 
         fun getBookmarkState(id: Int): ReadType = ReadType.fromSpinner(
             getKey<Int>(

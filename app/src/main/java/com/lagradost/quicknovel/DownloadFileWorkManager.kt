@@ -155,7 +155,7 @@ class DownloadFileWorkManager(val context: Context, private val workerParams: Wo
         val downloadId = this.workerParams.inputData.getInt(DOWNLOAD_ID, -1)
         if (downloadId == -1) return Result.failure()
 
-        val stored = getKey<DownloadFragment.DownloadData>(DOWNLOAD_FOLDER, downloadId.toString())
+        val stored = getKey<DownloadData>(DOWNLOAD_FOLDER, downloadId.toString())
             ?: return Result.failure()
 
         val api = Apis.getApiFromNameOrNull(stored.apiName) ?: return Result.failure()

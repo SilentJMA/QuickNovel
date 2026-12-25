@@ -43,7 +43,7 @@ import com.lagradost.quicknovel.ui.common.ImmutableLoadData
 import com.lagradost.quicknovel.ui.common.ImmutableSearchResponse
 import com.lagradost.quicknovel.ui.common.ImmutableSearchResponse.Companion.epubSize
 import com.lagradost.quicknovel.ui.common.ImmutableSearchResponse.Companion.timeOfPageOpened
-import com.lagradost.quicknovel.ui.download.DownloadFragment
+import com.lagradost.quicknovel.ui.download.DownloadData
 import com.lagradost.quicknovel.util.Coroutines.ioSafe
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
 import com.tom_roush.pdfbox.pdmodel.PDDocument
@@ -500,7 +500,7 @@ object BookDownloader {
         val files = handle.files
         val newMutex = handle.mutex
 
-        val lastDownloaded = getKey<DownloadFragment.DownloadData>(
+        val lastDownloaded = getKey<DownloadData>(
             DOWNLOAD_FOLDER,
             handle.id.toString()
         )?.lastDownloaded ?: System.currentTimeMillis()

@@ -64,6 +64,7 @@ import com.lagradost.quicknovel.ErrorLoadingException
 import com.lagradost.quicknovel.FileHelper
 import com.lagradost.quicknovel.FileStorage
 import com.lagradost.quicknovel.update.GithubScreen
+import com.lagradost.quicknovel.update.buildLabel
 import com.lagradost.quicknovel.R
 import com.lagradost.quicknovel.downloader.BookLimiter
 import com.lagradost.quicknovel.mvvm.logError
@@ -297,7 +298,7 @@ object SettingScreen : SearchableSettings {
                     Preference.PreferenceItem.TextPreference(
                         icon = painterResource(R.drawable.mobile_arrow_down_24px),
                         title = stringResource(R.string.check_for_update),
-                        subtitle = BuildConfig.VERSION_NAME,
+                        subtitle = buildLabel(BuildConfig.UPDATE_TAG, BuildConfig.VERSION_NAME),
                         onClick = {
                             githubViewModel?.onAction(GithubAction.SearchForUpdate)
                         }

@@ -8,8 +8,6 @@ import com.lagradost.nicehttp.NiceResponse
 import com.lagradost.quicknovel.BookDownloader2Helper.IMPORT_SOURCE
 import com.lagradost.quicknovel.BookDownloader2Helper.IMPORT_SOURCE_PDF
 import com.lagradost.quicknovel.MainActivity.Companion.app
-import com.lagradost.quicknovel.ui.UiImage
-import com.lagradost.quicknovel.ui.img
 import com.lagradost.quicknovel.util.CommonHeaders
 import kotlinx.coroutines.sync.Mutex
 import kotlin.math.absoluteValue
@@ -219,7 +217,6 @@ data class SearchResponse(
         set(value) {
             this.rating = value?.toOld()
         }
-    val image get() = img(posterUrl, posterHeaders)
 }
 
 
@@ -301,7 +298,6 @@ interface LoadResponse {
     var contentWarnings: List<String>?
     var status: ReleaseStatus? // 0 = null - implemented but not found, 1 = Ongoing, 2 = Complete, 3 = Pause/HIATUS, 4 = Dropped
     var posterHeaders: Map<String, String>?
-    val image: UiImage? get() = img(url = posterUrl, headers = posterHeaders)
     val apiName: String
     var related: List<SearchResponse>?
     var reviewData : String?

@@ -5,18 +5,13 @@ import android.content.Context
 import android.content.res.Resources
 import android.os.Build
 import android.util.Log
-import android.view.Gravity
-import android.view.ViewGroup
-import android.widget.TextView
 import android.widget.Toast
-import androidx.cardview.widget.CardView
 import androidx.annotation.MainThread
 import androidx.annotation.StringRes
 import androidx.preference.PreferenceManager
 import com.lagradost.quicknovel.ui.UiText
 import com.lagradost.quicknovel.mvvm.logError
 import com.lagradost.quicknovel.util.UIHelper.colorFromAttribute
-import com.lagradost.quicknovel.util.toPx
 import java.lang.ref.WeakReference
 import java.util.Locale
 
@@ -63,42 +58,23 @@ object CommonActivity {
         }
         Log.i(TAG, "showToast = $message")
 
-        try {
-            currentToast?.cancel()
-        } catch (e: Exception) {
-            logError(e)
-        }
-        try {
-            val card = CardView(act).apply {
-                radius = 10.toPx.toFloat()
-                setCardBackgroundColor(act.colorFromAttribute(R.attr.primaryBlackBackground))
-                setContentPadding(5.toPx, 5.toPx, 5.toPx, 5.toPx)
-                layoutParams = ViewGroup.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                )
+        act.runOnUiThread {
+            try {
+                currentToast?.cancel()
+            } catch (e: Exception) {
+                logError(e)
             }
-
-            val text = TextView(act).apply {
-                this.text = message.trim()
-                setTextColor(act.colorFromAttribute(R.attr.textColor))
-                setPadding(20.toPx, 20.toPx, 20.toPx, 20.toPx)
-                layoutParams = ViewGroup.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
+            try {
+                val toast = Toast.makeText(
+                    act.applicationContext,
+                    message.trim(),
+                    duration ?: Toast.LENGTH_SHORT,
                 )
+                toast.show()
+                currentToast = toast
+            } catch (e: Exception) {
+                logError(e)
             }
-            card.addView(text)
-
-            val toast = Toast(act)
-            toast.setGravity(Gravity.CENTER_HORIZONTAL or Gravity.BOTTOM, 0, 5.toPx)
-            toast.duration = duration ?: Toast.LENGTH_SHORT
-            toast.view = card
-            //https://github.com/PureWriter/ToastCompat
-            toast.show()
-            currentToast = toast
-        } catch (e: Exception) {
-            logError(e)
         }
     }
     fun init(act: Activity) {

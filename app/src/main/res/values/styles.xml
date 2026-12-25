@@ -147,10 +147,6 @@
         <item name="textColor">?attr/textColor</item>
     </style>
 
-    <style name="PopupMenu" parent="@android:style/Widget.PopupMenu">
-        <item name="android:backgroundTint">?attr/primaryBlackBackground</item>
-    </style>
-
     <style name="PreferencesTheme" parent="@style/Base.Theme.AppCompat">
         <item name="android:textColorPrimary">?attr/textColor</item>
         <item name="android:textColorSecondary">?attr/grayTextColor</item>
@@ -224,25 +220,6 @@
 
 
 
-
-    <style name="AlertDialogCustomTransparentFullscreen" parent="Theme.AppCompat.Dialog.Alert">
-        <item name="android:windowBackground">@color/transparent</item>
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">match_parent</item>
-
-        <!-- No backgrounds, titles or window float -->
-        <item name="android:windowNoTitle">true</item>
-        <item name="android:windowIsFloating">false</item>
-    </style>
-
-    <style name="RoundedBgTextView" parent="@android:style/Widget.TextView">
-        <item name="roundedTextHorizontalPadding">2dp</item>
-        <item name="roundedTextVerticalPadding">2dp</item>
-        <item name="roundedTextDrawable">@drawable/rounded_text_bg</item>
-        <item name="roundedTextDrawableLeft">@drawable/rounded_text_bg_left</item>
-        <item name="roundedTextDrawableMid">@drawable/rounded_text_bg_mid</item>
-        <item name="roundedTextDrawableRight">@drawable/rounded_text_bg_right</item>
-    </style>
 
     <style name="AppEditStyle" parent="android:Widget.EditText">
         <item name="android:fontFamily">@font/google_sans</item>

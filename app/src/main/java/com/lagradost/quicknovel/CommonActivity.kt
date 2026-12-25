@@ -6,14 +6,12 @@ import android.content.res.Resources
 import android.os.Build
 import android.util.Log
 import android.view.Gravity
-import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import android.widget.Toast
+import androidx.cardview.widget.CardView
 import androidx.annotation.MainThread
 import androidx.annotation.StringRes
-import androidx.appcompat.app.AppCompatActivity
 import androidx.preference.PreferenceManager
 import com.lagradost.quicknovel.ui.UiText
 import com.lagradost.quicknovel.mvvm.logError
@@ -71,21 +69,31 @@ object CommonActivity {
             logError(e)
         }
         try {
-            val inflater =
-                act.getSystemService(AppCompatActivity.LAYOUT_INFLATER_SERVICE) as LayoutInflater
+            val card = CardView(act).apply {
+                radius = 10.toPx.toFloat()
+                setCardBackgroundColor(act.colorFromAttribute(R.attr.primaryBlackBackground))
+                setContentPadding(5.toPx, 5.toPx, 5.toPx, 5.toPx)
+                layoutParams = ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                )
+            }
 
-            val layout: View = inflater.inflate(
-                R.layout.toast,
-                act.findViewById<View>(R.id.toast_layout_root) as ViewGroup?
-            )
-
-            val text = layout.findViewById(R.id.text) as TextView
-            text.text = message.trim()
+            val text = TextView(act).apply {
+                this.text = message.trim()
+                setTextColor(act.colorFromAttribute(R.attr.textColor))
+                setPadding(20.toPx, 20.toPx, 20.toPx, 20.toPx)
+                layoutParams = ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                )
+            }
+            card.addView(text)
 
             val toast = Toast(act)
             toast.setGravity(Gravity.CENTER_HORIZONTAL or Gravity.BOTTOM, 0, 5.toPx)
             toast.duration = duration ?: Toast.LENGTH_SHORT
-            toast.view = layout
+            toast.view = card
             //https://github.com/PureWriter/ToastCompat
             toast.show()
             currentToast = toast

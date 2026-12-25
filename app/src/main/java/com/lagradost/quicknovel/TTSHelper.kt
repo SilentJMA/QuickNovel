@@ -16,7 +16,6 @@ import android.text.Spanned
 import android.text.style.StyleSpan
 import com.lagradost.quicknovel.BaseApplication.Companion.removeKey
 import com.lagradost.quicknovel.BaseApplication.Companion.setKey
-import com.lagradost.quicknovel.mvvm.debugAssert
 import com.lagradost.quicknovel.receivers.BecomingNoisyReceiver
 import com.lagradost.quicknovel.ui.UiText
 import com.lagradost.quicknovel.ui.txt
@@ -617,42 +616,132 @@ object TTSHelper {
     private fun isValidSpeakOutMsg(msg: String): Boolean = msg.any { it.isLetter() }
     private val replaceWithSpaceChars =
         Regex("[-<>_^«»「」—–¿*~【】〈〉❬❭〈〉❰❱《》〚〛⟦⟧〘〙❲❳❴❵\\[\\]\u200C]")
-    private val endAt = Regex("[.\n;?:!‽।॥]")
     private val startAt =
         Regex("[^-<>_^/\\\\|()«»「」—–¿*~【】〈〉❬❭〈〉❰❱《》〚〛⟦⟧〘〙❲❳❴❵\\[\\]\u200C .\n\"'’‘“”…,]")
-    private val prePassRegex = arrayOf(
-        "\\.([A-z])".toRegex() to ",$1",
-        "([.:])([0-9])".toRegex() to ",$2",
-        "(^|[ \"“‘'])(Dr|Mr|Mrs)\\. ([A-Z])".toRegex() to "$1$2, $3"
+
+    /** Characters a spoken line can end on. */
+    private val endChars = ".!?;:\n‽।॥".toCharArray()
+    private val closingChars = "\"'’‘“”»)]}".toCharArray()
+
+    /**
+     * Abbreviations whose dot belongs to the word, so the reader does not stop in the middle
+     * of an address or a time. Compared without case, "e.g." and "E.G." both match.
+     */
+    private val abbreviations = setOf(
+        // English
+        "inc", "ltd", "corp", "dept", "approx", "est", "vol", "pp", "fig",
+        // Latin and clock times
+        "vs", "cf", "al", "e.g", "i.e", "a.m", "p.m",
+        // Months, the dot is followed by a day
+        "jan", "feb", "mar", "apr", "jun", "jul", "aug", "sep", "sept", "oct", "nov", "dec",
+        // Spanish
+        "p.ej", "ej", "num", "núm", "dpto", "avda", "apdo",
+        // French
+        "env", "av", "bd",
+        // German
+        "bzw", "usw", "z.b", "d.h", "u.a", "o.ä", "ca", "nr", "abb", "bzgl", "ggf", "evtl",
+        "inkl", "str", "tel", "abs", "sog", "vgl", "zzgl",
+        // Russian
+        "кв", "стр", "рис", "см", "тыс", "млн", "млрд", "руб", "коп", "др", "т.д", "т.п",
+        "т.е", "т.к", "г", "гг",
     )
 
+    /**
+     * Abbreviations that stay attached to the word after them even when it starts a sentence,
+     * a title in front of a name: "Dr. Smith" is one line, not two.
+     */
+    private val attachedAbbreviations = setOf(
+        "mr", "mrs", "ms", "dr", "prof", "rev", "hon", "capt", "col", "gen", "lt", "sgt",
+        "cmdr", "gov", "sen", "pres", "supt", "insp", "jr", "sr", "st", "mt", "ft", "fr",
+        "sra", "srta", "dra", "ud", "uds", "vd", "vds", "d", "dña", "sta", "sto",
+        "m", "mm", "mme", "mmes", "mlle", "mlles", "pr", "ste",
+        "hr",
+        "акад", "проф", "доц", "ул", "им",
+    )
+
+    /** Capitals separated by dots, "U.S." and "U.K." stay with the word after them. */
+    private val initialsWord = Regex("[A-Z](\\.[A-Z])+")
+
+    /** The letters and dots right before [end], the word a dot belongs to. */
+    private fun wordBefore(text: String, end: Int): String {
+        var start = end
+        while (start > 0) {
+            val char = text[start - 1]
+            if (!char.isLetter() && char != '.' && char != '\'' && char != '’') break
+            start--
+        }
+        return text.substring(start, end)
+    }
+
+    /** The first character from [from] on that carries meaning, spaces and quotes skipped. */
+    private fun nextMeaningful(text: String, from: Int): Char? {
+        var index = from
+        while (index < text.length &&
+            (text[index].isWhitespace() || closingChars.contains(text[index]))
+        ) {
+            index++
+        }
+        return text.getOrNull(index)
+    }
+
+    /** False when the dot at [index] belongs to a number, a word or an abbreviation. */
+    private fun isLineEnd(text: String, index: Int): Boolean {
+        if (text[index] != '.') return true
+
+        val next = text.getOrNull(index + 1)
+
+        // 28.000, 3.5 and No.5 are numbers, a sentence does not run on into a digit
+        if (next?.isDigit() == true) return false
+        // example.com and URLs carry on without a space
+        if (next != null && !next.isWhitespace() && next.isLetter()) return false
+
+        val word = wordBefore(text, index)
+        if (word.isEmpty()) return true
+        if (initialsWord.matches(word)) return false
+
+        val lower = word.lowercase(Locale.ROOT)
+        val followerStartsSentence = nextMeaningful(text, index + 1)?.isUpperCase() == true
+
+        // e.g. apples, 5 p.m. He: a dot inside a word only ends the line before a new sentence
+        if (word.contains('.')) return followerStartsSentence
+        if (attachedAbbreviations.contains(lower)) return false
+        if (abbreviations.contains(lower)) return followerStartsSentence
+        // J. R. R. Tolkien, an initial continues the name
+        if (word.length == 1 && word[0].isUpperCase()) return !followerStartsSentence
+        return true
+    }
+
+    private fun findLineEnd(text: String, from: Int): Int? {
+        var index = from
+        while (index < text.length) {
+            index = text.indexOfAny(endChars, index)
+            if (index < 0) return null
+            if (isLineEnd(text, index)) return index
+            index++
+        }
+        return null
+    }
+
+    /** "?!" and "..." are a single ending, not one line per character. */
+    private fun endOfRun(text: String, index: Int): Int {
+        var end = index + 1
+        while (end < text.length &&
+            (text[end] == text[index] || (text[index] in "!?‽" && text[end] in "!?‽"))
+        ) {
+            end++
+        }
+        return end
+    }
+
     fun ttsParseText(text: String, tag: Int): ArrayList<TTSLine> {
-        var cleanText = text
-        for ((regex, replacement) in prePassRegex) {
-            cleanText = text.replace(regex, replacement)
-        }
-
-        //println("SIZE: ${text.length}")
-
-        debugAssert({ cleanText.length != text.length }) {
-            "TTS requires same length"
-        }
-
         val ttsLines = ArrayList<TTSLine>()
         var index = 0
         while (true) {
-            index = startAt.find(cleanText, index)?.range?.last ?: Int.MAX_VALUE
+            index = startAt.find(text, index)?.range?.last ?: Int.MAX_VALUE
             if (index >= text.length) {
                 break
             }
-            var endIndex =
-                endAt.find(cleanText, index)?.range?.last?.plus(1)
-                /** +1 for inclusive as substring is [start, end) */
-                    ?: Int.MAX_VALUE
-
-            if (endIndex > text.length) {
-                endIndex = text.length
-            }
+            val endIndex = findLineEnd(text, index)?.let { endOfRun(text, it) } ?: text.length
 
             try {
                 // THIS PART IF FOR THE SPEAK PART, REMOVING STUFF THAT IS WACK

@@ -2,15 +2,10 @@ package com.lagradost.quicknovel.mvvm
 
 import android.util.Log
 import androidx.activity.ComponentActivity
-import androidx.core.view.doOnAttach
-import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LiveData
-import androidx.lifecycle.findViewTreeLifecycleOwner
-import androidx.viewbinding.ViewBinding
 import com.lagradost.quicknovel.BuildConfig
 import com.lagradost.quicknovel.ErrorLoadingException
 import com.lagradost.quicknovel.MLException
-import com.lagradost.quicknovel.ui.BaseFragment
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -63,31 +58,6 @@ fun <T> ComponentActivity.observe(liveData: LiveData<T>, action: (t: T) -> Unit)
 fun <T> ComponentActivity.observeNullable(liveData: LiveData<T>, action: (t: T) -> Unit) {
     liveData.removeObservers(this)
     liveData.observe(this, action)
-}
-
-fun <T, V : ViewBinding> BaseFragment<V>.observe(liveData: LiveData<T>, action: (t: T) -> Unit) {
-    observeNullable(liveData) { t -> t?.run(action) }
-}
-
-/**
- * Attaches an observable to the root binding, instead of the fragment. This is more efficient as
- * it will not call observe if the view is in the background.
- * */
-fun <T, V : ViewBinding> BaseFragment<V>.observeNullable(
-    liveData: LiveData<T>, action: (t: T) -> Unit
-) {
-    val root = this.binding?.root
-    if (root == null) {
-        liveData.removeObservers(this)
-        liveData.observe(this, action)
-    } else {
-        root.doOnAttach { view ->
-            // On attach should make findViewTreeLifecycleOwner non null, but use "this" just in case
-            val owner: LifecycleOwner = view.findViewTreeLifecycleOwner() ?: this@observeNullable
-            liveData.removeObservers(owner)
-            liveData.observe(owner, action)
-        }
-    }
 }
 
 sealed class Resource<out T> {

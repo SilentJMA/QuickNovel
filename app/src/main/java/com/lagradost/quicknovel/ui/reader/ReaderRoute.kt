@@ -42,9 +42,6 @@ internal fun ReaderRoute(
     batteryPercent: Int?,
     pageTurns: Flow<Int>,
     onBack: () -> Unit,
-    onSettings: () -> Unit,
-    onChapters: () -> Unit,
-    onRotate: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -96,6 +93,7 @@ internal fun ReaderRoute(
         )
     }
 
+    val chrome = remember { ReaderChrome() }
     var anchor by remember { mutableStateOf<ScrollIndex?>(null) }
     var pageIndex by remember { mutableStateOf(1) }
     var pageCount by remember { mutableStateOf(0) }
@@ -120,9 +118,9 @@ internal fun ReaderRoute(
     val actions = ReaderActions(
         onBack = onBack,
         onToggleChrome = { viewModel.switchVisibility() },
-        onSettings = onSettings,
-        onChapters = onChapters,
-        onRotate = onRotate,
+        onSettings = { chrome.show(ReaderPanel.Settings) },
+        onChapters = { chrome.show(ReaderPanel.Chapters) },
+        onRotate = { chrome.show(ReaderPanel.Rotation) },
         onSearchOpen = { searchVisible = true },
         onSearchClose = {
             searchVisible = false
@@ -213,6 +211,8 @@ internal fun ReaderRoute(
             actions = actions,
         )
     }
+
+    ReaderChromeHost(chrome = chrome, viewModel = viewModel)
 }
 
 private fun handleNotice(viewModel: ReadActivityViewModel, notice: ReaderNotice) {
@@ -259,7 +259,7 @@ private fun rememberDocument(
 }
 
 @Composable
-private fun <T> LiveData<T>.observeState(): State<T?> {
+internal fun <T> LiveData<T>.observeState(): State<T?> {
     val owner: LifecycleOwner = LocalLifecycleOwner.current
     val state = remember(this) { mutableStateOf(value) }
     DisposableEffect(this, owner) {

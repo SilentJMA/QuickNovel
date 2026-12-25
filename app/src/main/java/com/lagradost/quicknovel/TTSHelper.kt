@@ -29,11 +29,17 @@ import kotlinx.coroutines.sync.Mutex
 import org.jsoup.Jsoup
 import java.util.Locale
 import java.util.Stack
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.roundToInt
 import kotlin.text.replace
 
 
-class TTSSession(val context: Context, event: (TTSHelper.TTSActionType) -> Boolean) {
+class TTSSession(
+    val context: Context,
+    event: (TTSHelper.TTSActionType) -> Boolean,
+    /** The chapter range of every word the engine starts speaking, in the text it was given. */
+    private val onWord: (IntRange) -> Unit = {},
+) {
     private val intentFilter = IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY)
     private val myNoisyAudioStreamReceiver = BecomingNoisyReceiver()
 
@@ -56,6 +62,9 @@ class TTSSession(val context: Context, event: (TTSHelper.TTSActionType) -> Boole
     private var tts: TextToSpeech? = null
     private var TTSQueue: Pair<TTSHelper.TTSLine, Int>? = null
 
+    /** The lines the engine still holds, by utterance id, so a word range knows where it belongs. */
+    private val queuedLines = ConcurrentHashMap<Int, TTSHelper.TTSLine>()
+
     private var TTSQueueId = 0
     private var TTSStartSpeakId = 0
     private var TTSEndSpeakId = 0
@@ -70,6 +79,7 @@ class TTSSession(val context: Context, event: (TTSHelper.TTSActionType) -> Boole
     private fun clearTTS(tts: TextToSpeech) {
         tts.stop()
         TTSQueue = null
+        queuedLines.clear()
     }
 
     fun setSpeed(speed: Float) {
@@ -123,16 +133,21 @@ class TTSSession(val context: Context, event: (TTSHelper.TTSActionType) -> Boole
         val ret = if (queue?.first == line) {
             queue.second
         } else {
-            TTSQueueId++
-            tts.speak(line.speakOutMsg, TextToSpeech.QUEUE_FLUSH, null, TTSQueueId.toString())
-            TTSQueueId
+            val id = ++TTSQueueId
+            queuedLines[id] = line
+            tts.speak(line.speakOutMsg, TextToSpeech.QUEUE_FLUSH, null, id.toString())
+            id
         }
 
         if (next != null) {
-            TTSQueueId++
-            TTSQueue = next to TTSQueueId
-            tts.speak(next.speakOutMsg, TextToSpeech.QUEUE_ADD, null, TTSQueueId.toString())
+            val id = ++TTSQueueId
+            TTSQueue = next to id
+            queuedLines[id] = next
+            tts.speak(next.speakOutMsg, TextToSpeech.QUEUE_ADD, null, id.toString())
         }
+
+        // only the line being spoken and the one queued after it are still known to the engine
+        queuedLines.keys.removeAll { it < ret }
         return ret
     }
 
@@ -237,6 +252,12 @@ class TTSSession(val context: Context, event: (TTSHelper.TTSActionType) -> Boole
                     utteranceId.toIntOrNull()?.let { id ->
                         TTSStartSpeakId = maxOf(TTSStartSpeakId, id)
                     }
+                }
+
+                /** Called for every word by the engines that support it, from API 26 on. */
+                override fun onRangeStart(utteranceId: String, start: Int, end: Int, frame: Int) {
+                    val line = utteranceId.toIntOrNull()?.let { queuedLines[it] } ?: return
+                    line.wordRange(start, end)?.let { onWord(it) }
                 }
             })
 
@@ -414,7 +435,16 @@ object TTSHelper {
         val startChar: Int,
         val endChar: Int,
         val index: Int,
-    )
+    ) {
+        /**
+         * The chapter range that the characters [start] until [end] of [speakOutMsg] stand for.
+         * The spoken text keeps the length of the text it was cut from, so the offsets line up.
+         */
+        fun wordRange(start: Int, end: Int): IntRange? {
+            if (start < 0 || end <= start || end > speakOutMsg.length) return null
+            return (startChar + start) until (startChar + end)
+        }
+    }
 
     enum class TTSStatus {
         IsRunning,
@@ -752,7 +782,8 @@ object TTSHelper {
                 val trimLength = oldLength - newLength
 
                 msg = msg.replace(replaceWithSpaceChars, " ")
-                msg = msg.replace("...", " ")
+                // three spaces, as the spoken offsets must stay aligned with the chapter text
+                msg = msg.replace("...", "   ")
                 if (isValidSpeakOutMsg(msg)) {
                     ttsLines.add(TTSLine(msg, index, endIndex - trimLength, index = tag))
                 }

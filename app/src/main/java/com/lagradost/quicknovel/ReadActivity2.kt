@@ -470,6 +470,29 @@ class ReadActivity2 : AppCompatActivity(), ColorPickerDialogListener {
     var lockBottom: Int? = null
     var currentScroll: Int = 0
 
+    private var ttsWordPosition = -1
+
+    private fun updateTTSWord(word: IntRange?) {
+        textAdapter.updateTTSWord(word)
+        val next = word?.let {
+            cachedChapter.indexOfFirst { display ->
+                display is TextSpan && it.first >= display.start && it.first < display.end
+            }
+        } ?: -1
+
+        // only the item that lost the word and the one that got it need a repaint, no rebind
+        val repaint = if (ttsWordPosition == next) listOf(next) else listOf(ttsWordPosition, next)
+        ttsWordPosition = next
+
+        for (position in repaint) {
+            if (position < 0) continue
+            val span = textAdapter.getItemOrNull(position) as? TextSpan ?: continue
+            val view = (binding.realText.findViewHolderForAdapterPosition(position)
+                as? ViewHolderState<*>)?.view ?: continue
+            textAdapter.applyTTSWord(view, span)
+        }
+    }
+
     private fun updateTTSLine(line: TTSHelper.TTSLine?, depth: Int = 0) {
         // update the visual component
         /*println("LINE: ${line?.speakOutMsg} =>")
@@ -988,6 +1011,10 @@ class ReadActivity2 : AppCompatActivity(), ColorPickerDialogListener {
 
         observeNullable(viewModel.ttsLine) { line ->
             updateTTSLine(line)
+        }
+
+        observeNullable(viewModel.ttsWord) { word ->
+            updateTTSWord(word)
         }
 
         observe(viewModel.title) { title ->

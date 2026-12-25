@@ -4,6 +4,7 @@ import android.content.res.ColorStateList
 import android.graphics.Typeface
 import android.text.Spannable
 import android.text.SpannableString
+import android.text.Spanned
 import android.text.TextPaint
 import android.text.method.LinkMovementMethod
 import android.text.style.BackgroundColorSpan
@@ -169,6 +170,7 @@ fun setHighLightedText(tv: TextView, start: Int, end: Int) {
 }
 
 private const val SEARCH_MATCH_ALPHA = 0x33
+private const val TTS_WORD_ALPHA = 0x4D
 
 /** Separate span type so the TTS "rounded" annotation pass and the search pass never clear each other. */
 private open class SearchHighlightSpan(color: Int) : BackgroundColorSpan(color)
@@ -180,6 +182,9 @@ private class ActiveSearchHighlightSpan(background: Int, private val foreground:
         ds.color = foreground
     }
 }
+
+/** The word being spoken, drawn on top of the highlight of the line it belongs to. */
+private class TTSWordSpan(color: Int) : BackgroundColorSpan(color)
 
 const val CONFIG_COLOR = 1 shl 0
 const val CONFIG_FONT = 1 shl 1
@@ -284,6 +289,7 @@ class TextAdapter(
 ) :
     NoStateAdapter<SpanDisplay>(DiffCallback()) {
     private var currentTTSLine: TTSHelper.TTSLine? = null
+    private var currentTTSWord: IntRange? = null
     private var searchHitsByChapter: Map<Int, List<SearchHit>> = emptyMap()
     private var activeSearchHit: SearchHit? = null
 
@@ -358,6 +364,54 @@ class TextAdapter(
     /** updates new onbind calls, but not current */
     fun updateTTSLine(line: TTSHelper.TTSLine?) {
         currentTTSLine = line
+        // a word is only worth painting inside the line that holds it
+        val word = currentTTSWord
+        if (word != null && (line == null || word.first < line.startChar || word.last >= line.endChar)) {
+            currentTTSWord = null
+        }
+    }
+
+    /** updates new onbind calls, but not current */
+    fun updateTTSWord(word: IntRange?) {
+        currentTTSWord = word
+    }
+
+    /** Repaints the word on an item that is already bound, so no rebind is needed while speaking. */
+    fun applyTTSWord(binding: ViewBinding, span: TextSpan) {
+        if (binding !is SingleTextBinding) return
+        paintTTSWord(binding.root, span)
+    }
+
+    private fun paintTTSWord(tv: TextView, span: TextSpan) {
+        val drawn = (tv.text as? Spanned)?.getSpans<TTSWordSpan>(0, tv.text.length)?.isNotEmpty() == true
+        val word = currentTTSWord
+        val line = currentTTSLine
+        val range = if (word != null && line != null && line.index == span.index) {
+            val start = word.first - span.start
+            val end = word.last + 1 - span.start
+            if (start >= 0 && start < end && end <= tv.text.length) start until end else null
+        } else {
+            null
+        }
+
+        // nothing to paint and nothing left over from the last word
+        if (range == null && !drawn) return
+
+        // the chapter text is shared with the model, so the view needs its own copy first
+        val text = SpannableString(tv.text)
+        for (stale in text.getSpans<TTSWordSpan>(0, text.length)) {
+            text.removeSpan(stale)
+        }
+        if (range != null) {
+            text.setSpan(
+                TTSWordSpan(ColorUtils.setAlphaComponent(config.textColor, TTS_WORD_ALPHA)),
+                range.first,
+                range.last + 1,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+        }
+
+        tv.setText(text, TextView.BufferType.SPANNABLE)
     }
 
     fun setSearchHighlights(query: String, hits: List<SearchHit>, active: SearchHit?) {
@@ -530,6 +584,7 @@ class TextAdapter(
                 if (currentTTSLine != null)
                     this.updateTTSLine(binding, item, currentTTSLine)
                 this.updateSearchHighlights(binding, item)
+                if (binding is SingleTextBinding) this.paintTTSWord(binding.root, item)
             }
 
             is LoadingSpanned -> {

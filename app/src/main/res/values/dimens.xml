@@ -15,8 +15,6 @@
   ~ limitations under the License.
   -->
 <resources>
-    <dimen name="roundedTextBorderRadius">2dp</dimen>
-    <dimen name="roundedTextBorderWidth">0dp</dimen>
     <dimen name="roundedImageRadius">7dp</dimen>
     <dimen name="navbarHeight">0dp</dimen>
     <dimen name="nav_view_height">80dp</dimen>

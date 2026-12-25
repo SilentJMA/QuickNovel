@@ -23,6 +23,10 @@ QuickNovel lo escribió [LagradOst](https://github.com/LagradOst). Este reposito
 lector son su trabajo y siguen bajo su licencia aquí. El fork conserva esa base y rehace encima la
 biblioteca, la pantalla de búsqueda y la de descargas.
 
+Este es un proyecto personal. Ajusto la app a mis propias preferencias, y este fork no tiene nada
+que ver con el QuickNovel original más allá del código heredado: nada de lo que hay aquí está
+respaldado por el proyecto original ni por su autor.
+
 ## Descargar
 
 **[Última versión](https://github.com/SilentJMA/QuickNovel/releases/latest)** &middot; versión 3.9.2

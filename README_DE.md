@@ -23,6 +23,10 @@ Fork von [seinem Projekt](https://github.com/LagradOst/QuickNovel): sämtliche S
 Download-Engine und der Reader sind seine Arbeit und bleiben hier unter seiner Lizenz. Der Fork
 behält dieses Fundament und überarbeitet darauf die Bibliothek, die Suche und den Download-Bildschirm.
 
+Das ist ein persönliches Projekt. Ich passe die App an meine eigenen Vorlieben an, und dieser Fork
+hat über den geerbten Code hinaus nichts mit dem ursprünglichen QuickNovel zu tun: Nichts hier wird
+vom ursprünglichen Projekt oder seinem Autor befürwortet oder unterstützt.
+
 ## Download
 
 **[Neueste Version](https://github.com/SilentJMA/QuickNovel/releases/latest)** &middot; Version 3.9.2

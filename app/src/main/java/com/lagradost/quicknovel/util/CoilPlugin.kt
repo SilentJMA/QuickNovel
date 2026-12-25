@@ -2,8 +2,6 @@ package com.lagradost.quicknovel.util
 
 import android.content.Context
 import android.graphics.drawable.Drawable
-import android.text.Spanned
-import android.widget.TextView
 import coil3.ImageLoader
 import coil3.SingletonImageLoader.get
 import coil3.asDrawable
@@ -15,7 +13,6 @@ import io.noties.markwon.MarkwonConfiguration
 import io.noties.markwon.MarkwonSpansFactory
 import io.noties.markwon.image.AsyncDrawable
 import io.noties.markwon.image.AsyncDrawableLoader
-import io.noties.markwon.image.AsyncDrawableScheduler
 import io.noties.markwon.image.DrawableUtils
 import io.noties.markwon.image.ImageSpanFactory
 import org.commonmark.node.Image
@@ -84,14 +81,6 @@ class CoilImagesPlugin : AbstractMarkwonPlugin {
 
     override fun configureConfiguration(builder: MarkwonConfiguration.Builder) {
         builder.asyncDrawableLoader(coilAsyncDrawableLoader)
-    }
-
-    override fun beforeSetText(textView: TextView, markdown: Spanned) {
-        AsyncDrawableScheduler.unschedule(textView)
-    }
-
-    override fun afterSetText(textView: TextView) {
-        AsyncDrawableScheduler.schedule(textView)
     }
 
     class CoilAsyncDrawableLoader internal constructor(

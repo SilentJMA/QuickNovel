@@ -1,21 +1,11 @@
 package com.lagradost.quicknovel.util
 
-import android.graphics.Bitmap
-import android.graphics.drawable.Drawable
-import android.net.Uri
 import android.util.Log
-import android.widget.ImageView
-import androidx.annotation.DrawableRes
 import coil3.EventListener
 import coil3.ImageLoader
 import coil3.PlatformContext
-import coil3.SingletonImageLoader
 import coil3.disk.DiskCache
-import coil3.dispose
-import coil3.load
 import coil3.memory.MemoryCache
-import coil3.network.NetworkHeaders
-import coil3.network.httpHeaders
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.CachePolicy
 import coil3.request.ErrorResult
@@ -26,14 +16,10 @@ import coil3.util.DebugLogger
 import com.lagradost.nicehttp.ignoreAllSSLErrors
 import com.lagradost.quicknovel.BuildConfig
 import com.lagradost.quicknovel.network.CloudflareKiller
-import com.lagradost.quicknovel.ui.UiImage
-import okhttp3.HttpUrl
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Response
 import okio.Path.Companion.toOkioPath
-import java.io.File
-import java.nio.ByteBuffer
 
 // Taken from cs3
 
@@ -122,103 +108,4 @@ object ImageLoader {
             Log.d(TAG, "setupCoilLogger: Activated EVENT_LISTENER FOR COIL")
         }
     }
-
-    /** we use coil's built in loader with our global synchronized instance, this way we achieve
-    latest and complete functionality as well as stability **/
-    private fun ImageView.loadImageInternal(
-        imageData: Any?,
-        headers: Map<String, String>? = null,
-        builder: ImageRequest.Builder.() -> Unit = {} // for placeholder, error & transformations
-    ) {
-        // clear image to avoid loading & flickering issue at fast scrolling (e.g, an image recycler)
-        this.dispose()
-
-        if(imageData == null) return // Just in case
-
-        // setImageResource is better than coil3 on resources due to attr
-        if(imageData is Int) {
-            this.setImageResource(imageData)
-            return
-        }
-
-        // Use Coil's built-in load method but with our custom module & a decent USER-AGENT always
-        // which can be overridden by extensions.
-        this.load(imageData, SingletonImageLoader.get(context)) {
-            this.httpHeaders(NetworkHeaders.Builder().also { headerBuilder ->
-                headers?.forEach { (key, value) ->
-                    headerBuilder[key] = value
-                }
-            }.build())
-            builder() // if passed
-        }
-    }
-
-    /** TYPE_SAFE_LOADERS **/
-    fun ImageView.loadImage(
-        imageData: UiImage?,
-        builder: ImageRequest.Builder.() -> Unit = {}
-    ) = when (imageData) {
-        is UiImage.Image -> loadImageInternal(
-            imageData = imageData.url,
-            headers = imageData.headers,
-            builder = builder
-        )
-
-        is UiImage.Bitmap -> loadImageInternal(imageData = imageData.bitmap, builder = builder)
-        is UiImage.Drawable -> loadImageInternal(imageData = imageData.resId, builder = builder)
-        null -> loadImageInternal(null, builder = builder)
-        is UiImage.Uri -> loadImageInternal(imageData = imageData.uri, builder = builder)
-    }
-
-    fun ImageView.loadImage(
-        imageData: String?,
-        headers: Map<String, String>? = null,
-        builder: ImageRequest.Builder.() -> Unit = {}
-    ) = loadImageInternal(
-        imageData = imageData,
-        headers = headers,
-        builder = builder
-    )
-
-    fun ImageView.loadImage(
-        imageData: Uri?,
-        headers: Map<String, String>? = null,
-        builder: ImageRequest.Builder.() -> Unit = {}
-    ) = loadImageInternal(imageData, headers, builder)
-
-    fun ImageView.loadImage(
-        imageData: HttpUrl?,
-        headers: Map<String, String>? = null,
-        builder: ImageRequest.Builder.() -> Unit = {}
-    ) = loadImageInternal(imageData, headers, builder)
-
-    fun ImageView.loadImage(
-        imageData: File?,
-        builder: ImageRequest.Builder.() -> Unit = {}
-    ) = loadImageInternal(imageData = imageData, builder = builder)
-
-    fun ImageView.loadImage(
-        @DrawableRes imageData: Int?,
-        builder: ImageRequest.Builder.() -> Unit = {}
-    ) = loadImageInternal(imageData = imageData, builder = builder)
-
-    fun ImageView.loadImage(
-        imageData: Drawable?,
-        builder: ImageRequest.Builder.() -> Unit = {}
-    ) = loadImageInternal(imageData = imageData, builder = builder)
-
-    fun ImageView.loadImage(
-        imageData: Bitmap?,
-        builder: ImageRequest.Builder.() -> Unit = {}
-    ) = loadImageInternal(imageData = imageData, builder = builder)
-
-    fun ImageView.loadImage(
-        imageData: ByteArray?,
-        builder: ImageRequest.Builder.() -> Unit = {}
-    ) = loadImageInternal(imageData = imageData, builder = builder)
-
-    fun ImageView.loadImage(
-        imageData: ByteBuffer?,
-        builder: ImageRequest.Builder.() -> Unit = {}
-    ) = loadImageInternal(imageData = imageData, builder = builder)
 }

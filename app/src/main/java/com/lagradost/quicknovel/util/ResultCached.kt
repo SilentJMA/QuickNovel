@@ -8,8 +8,6 @@ import com.lagradost.quicknovel.BookDownloader2Helper.IMPORT_SOURCE_PDF
 import com.lagradost.quicknovel.EPUB_CURRENT_POSITION
 import com.lagradost.quicknovel.RESULT_BOOKMARK
 import com.lagradost.quicknovel.SlopStatus
-import com.lagradost.quicknovel.ui.UiImage
-import com.lagradost.quicknovel.ui.img
 
 @Immutable
 data class ResultCached(
@@ -33,8 +31,6 @@ data class ResultCached(
     val slopStatus: SlopStatus?,
 ) {
     val isImported: Boolean get() = (apiName == IMPORT_SOURCE || apiName == IMPORT_SOURCE_PDF)
-
-    val image : UiImage? get() = img(poster)
 
     override fun hashCode(): Int {
         return id

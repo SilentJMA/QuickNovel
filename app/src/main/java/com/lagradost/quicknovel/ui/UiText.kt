@@ -2,15 +2,8 @@ package com.lagradost.quicknovel.ui
 
 import android.content.Context
 import android.util.Log
-import android.widget.ImageView
-import android.widget.TextView
-import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.core.view.isGone
-import androidx.core.view.isVisible
 import com.lagradost.quicknovel.mvvm.logError
-import com.lagradost.quicknovel.util.UIHelper.setImage
-import com.lagradost.quicknovel.util.UIHelper.html
 
 sealed class UiText {
     companion object {
@@ -59,65 +52,8 @@ sealed class UiText {
     }
 }
 
-sealed class UiImage {
-    data class Image(
-        val url: String,
-        val headers: Map<String, String>? = null,
-        @DrawableRes val errorDrawable: Int? = null
-    ) : UiImage()
-
-    data class Drawable(@DrawableRes val resId: Int) : UiImage()
-    data class Bitmap(val bitmap: android.graphics.Bitmap) : UiImage()
-    data class Uri(val uri: android.net.Uri) : UiImage()
-}
-
-fun ImageView?.setImage(value: UiImage?, fadeIn: Boolean = true) {
-    if (this == null) return
-
-    this.isVisible = setImage(uiImage = value, fadeIn = fadeIn)
-}
-
 fun String.toUiText(): UiText {
     return txt(this)
-}
-
-fun ImageView?.setImageImage(value: UiImage.Image, fadeIn: Boolean = true) {
-    if (this == null) return
-    this.isVisible = setImage(value.url, value.headers, value.errorDrawable, fadeIn)
-}
-
-fun ImageView?.setImageDrawable(value: UiImage.Drawable) {
-    if (this == null) return
-    this.isVisible = true
-    this.setImage(value)
-}
-
-fun ImageView?.setImageBitmap(value: UiImage.Bitmap) {
-    if (this == null) return
-    this.isVisible = true
-    this.setImage(value)
-}
-
-@JvmName("imgNull")
-fun img(
-    url: String?,
-    headers: Map<String, String>? = null,
-    @DrawableRes errorDrawable: Int? = null
-): UiImage? {
-    if (url.isNullOrBlank()) return null
-    return UiImage.Image(url, headers, errorDrawable)
-}
-
-fun img(
-    url: String,
-    headers: Map<String, String>? = null,
-    @DrawableRes errorDrawable: Int? = null
-): UiImage {
-    return UiImage.Image(url, headers, errorDrawable)
-}
-
-fun img(@DrawableRes drawable: Int): UiImage {
-    return UiImage.Drawable(drawable)
 }
 
 fun txt(value: String): UiText {
@@ -139,33 +75,4 @@ fun txt(@StringRes resId: Int?, vararg args: Any?): UiText? {
         return null
     }
     return UiText.StringResource(resId, args.filterNotNull().toList())
-}
-
-fun TextView?.setText(text: UiText?) {
-    if (this == null) return
-    if (text == null) {
-        this.isVisible = false
-    } else {
-        val str = text.asStringNull(context)?.let {
-            if (this.maxLines == 1) {
-                it.replace("\n", " ")
-            } else {
-                it
-            }
-        }
-
-        this.isGone = str.isNullOrBlank()
-        this.text = str
-    }
-}
-
-fun TextView?.setTextHtml(text: UiText?) {
-    if (this == null) return
-    if (text == null) {
-        this.isVisible = false
-    } else {
-        val str = text.asStringNull(context)
-        this.isGone = str.isNullOrBlank()
-        this.text = str.html()
-    }
 }

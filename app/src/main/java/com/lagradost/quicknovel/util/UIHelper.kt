@@ -20,7 +20,7 @@ import android.os.TransactionTooLargeException
 import android.text.Spanned
 import android.util.Log
 import android.view.Gravity
-import android.view.LayoutInflater
+import android.view.ViewGroup
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
@@ -60,7 +60,6 @@ import com.lagradost.quicknovel.CommonActivity
 import com.lagradost.quicknovel.CommonActivity.showToast
 import com.lagradost.quicknovel.ui.UiImage
 import com.lagradost.quicknovel.R
-import com.lagradost.quicknovel.databinding.ImageLayoutBinding
 import com.lagradost.quicknovel.mvvm.logError
 import com.lagradost.quicknovel.ui.UiText
 import com.lagradost.quicknovel.ui.txt
@@ -280,18 +279,20 @@ object UIHelper {
 
     fun showImageDialog(context: Context, apply: (ImageView) -> Unit) {
         val settingsDialog = Dialog(context, R.style.AlertDialogCustomTransparentFullscreen)
-        //settingsDialog.window?.apply {
-        //    requestFeature(Window.FEATURE_NO_TITLE)
-        //}
-        val binding = ImageLayoutBinding.inflate(LayoutInflater.from(context))
-        apply(binding.image)
+        val image = ImageView(context).apply {
+            layoutParams = ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT,
+            )
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            contentDescription = context.getString(R.string.poster_descript)
+        }
+        apply(image)
 
-        binding.image.setOnClickListener {
+        image.setOnClickListener {
             settingsDialog.dismissSafe(CommonActivity.activity)
         }
-        settingsDialog.setContentView(
-            binding.root
-        )
+        settingsDialog.setContentView(image)
 
         settingsDialog.show()
     }

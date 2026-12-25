@@ -3,26 +3,45 @@ package com.lagradost.quicknovel
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
-import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.net.Uri
 import android.os.Bundle
+import android.util.Xml
 import android.view.Menu
-import android.view.MenuItem
+import android.view.View
 import android.view.WindowManager
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.DrawableRes
 import androidx.annotation.IdRes
+import androidx.annotation.MenuRes
+import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.referentialEqualityPolicy
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.ComposeView
-import androidx.core.view.forEach
-import androidx.core.view.isVisible
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.fragment.app.FragmentContainerView
 import androidx.fragment.app.FragmentActivity
+import androidx.fragment.app.commit
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -34,8 +53,6 @@ import com.anggrayudi.storage.StorageFile
 import com.fasterxml.jackson.databind.DeserializationFeature
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
-import com.google.android.material.bottomnavigation.BottomNavigationView
-import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.lagradost.cloudstream4.compose.CloudStreamThemeAppSettings
 import com.lagradost.nicehttp.Requests
 import com.lagradost.nicehttp.ResponseParser
@@ -51,8 +68,6 @@ import com.lagradost.quicknovel.CommonActivity.updateLocale
 import com.lagradost.quicknovel.DataStore.getKey
 import com.lagradost.quicknovel.DataStore.getKeys
 import com.lagradost.quicknovel.NotificationHelper.requestNotifications
-import com.lagradost.quicknovel.databinding.ActivityMainBinding
-import com.lagradost.quicknovel.databinding.BottomPreviewBinding
 import com.lagradost.quicknovel.downloader.BookDownloadPackage
 import com.lagradost.quicknovel.downloader.BookDownloader
 import com.lagradost.quicknovel.downloader.BookState
@@ -73,10 +88,9 @@ import com.lagradost.quicknovel.util.Coroutines
 import com.lagradost.quicknovel.util.Coroutines.main
 import com.lagradost.quicknovel.util.ResultCached
 import com.lagradost.quicknovel.util.UIHelper.colorFromAttribute
-import com.lagradost.quicknovel.util.UIHelper.fixSystemBarsPadding
-import com.lagradost.quicknovel.util.UIHelper.getResourceColor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.xmlpull.v1.XmlPullParser
 import okhttp3.OkHttpClient
 import java.lang.ref.WeakReference
 import java.util.concurrent.TimeUnit
@@ -87,6 +101,9 @@ import com.lagradost.cloudstream4.AppSettings
 
 class MainActivity : AppCompatActivity() {
     companion object {
+        const val NAV_HOST_VIEW_ID = 0x0f010001
+        private const val NAV_HOST_TAG = "navHostFragment"
+
         private var _mainActivity: WeakReference<MainActivity>? = null
         private var mainActivity
             get() = _mainActivity?.get()
@@ -168,7 +185,7 @@ class MainActivity : AppCompatActivity() {
             try {
                 if (this is FragmentActivity) {
                     val navHostFragment =
-                        supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as? NavHostFragment?
+                        supportFragmentManager.findFragmentById(NAV_HOST_VIEW_ID) as? NavHostFragment?
                     navHostFragment?.navController?.navigate(navigation, arguments)
                 }
             } catch (t: Throwable) {
@@ -313,13 +330,17 @@ class MainActivity : AppCompatActivity() {
     private fun NavDestination.matchDestination(@IdRes destId: Int): Boolean =
         hierarchy.any { it.id == destId }
 
-    private fun onNavDestinationSelected(item: MenuItem, navController: NavController): Boolean {
+    private fun onNavDestinationSelected(
+        @IdRes destinationId: Int,
+        order: Int,
+        navController: NavController,
+    ): Boolean {
         val builder = NavOptions.Builder().setLaunchSingleTop(true).setRestoreState(true)
             .setEnterAnim(R.anim.enter_anim)
             .setExitAnim(R.anim.exit_anim)
             .setPopEnterAnim(R.anim.pop_enter)
             .setPopExitAnim(R.anim.pop_exit)
-        if (item.order and Menu.CATEGORY_SECONDARY == 0) {
+        if (order and Menu.CATEGORY_SECONDARY == 0) {
             builder.setPopUpTo(
                 navController.graph.findStartDestination().id,
                 inclusive = false,
@@ -328,8 +349,8 @@ class MainActivity : AppCompatActivity() {
         }
         val options = builder.build()
         return try {
-            navController.navigate(item.itemId, null, options)
-            navController.currentDestination?.matchDestination(item.itemId) == true
+            navController.navigate(destinationId, null, options)
+            navController.currentDestination?.matchDestination(destinationId) == true
         } catch (e: IllegalArgumentException) {
             false
         }
@@ -467,28 +488,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    var bottomPreviewBinding: BottomPreviewBinding? = null
-    var bottomPreviewPopup: BottomSheetDialog? = null
-    private fun showPreviewPopupDialog(): BottomPreviewBinding {
-        val ret = (bottomPreviewBinding ?: run {
-            val builder =
-                BottomSheetDialog(this)
-
-            val bottom = BottomPreviewBinding.inflate(layoutInflater, null, false)
-            builder.setContentView(bottom.root)
-            builder.setOnDismissListener {
-                bottomPreviewBinding = null
-                bottomPreviewPopup = null
-            }
-            builder.setCanceledOnTouchOutside(true)
-            builder.show()
-            bottomPreviewPopup = builder
-            bottom
-        })
-        bottomPreviewBinding = ret
-        return ret
-    }
-
     /* // MOON READER WONT RETURN THE DURATION, BUT THIS CAN BE USED FOR SOME USER FEEDBACK IN THE FUTURE??? SEE @moonreader
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
@@ -538,25 +537,20 @@ class MainActivity : AppCompatActivity() {
     }
 
 
+    private var currentDestinationId by mutableStateOf<Int?>(null)
+
+    private val navBarDestinations = setOf(
+        R.id.navigation_mainpage,
+        R.id.navigation_homepage,
+        R.id.navigation_history,
+        R.id.navigation_download,
+        R.id.navigation_updates,
+        R.id.navigation_search,
+        R.id.navigation_settings,
+    )
+
     private fun updateNavBar(destination: NavDestination) {
-        //this.hideKeyboard()
-
-        val isNavVisible = listOf(
-            R.id.navigation_mainpage,
-            R.id.navigation_homepage,
-            R.id.navigation_history,
-            R.id.navigation_download,
-            R.id.navigation_updates,
-            R.id.navigation_search,
-            R.id.navigation_settings,
-        ).contains(destination.id)
-
-        binding?.apply {
-            navView.isVisible = isNavVisible
-            // A tap is the only thing that marks a tab, so going back to a section would
-            // leave the tab it came from highlighted.
-            navView.menu.forEach { it.isChecked = destination.matchDestination(it.itemId) }
-        }
+        currentDestinationId = destination.id
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
@@ -564,7 +558,8 @@ class MainActivity : AppCompatActivity() {
         updateLocale() // android fucks me by chaining lang when rotating the phone
     }
 
-    var binding: ActivityMainBinding? = null
+    private var navController: NavController? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         mainActivity = this
 
@@ -581,114 +576,43 @@ class MainActivity : AppCompatActivity() {
         CommonActivity.init(this)
 
         super.onCreate(savedInstanceState)
-        binding = ActivityMainBinding.inflate(layoutInflater)
-        setContentView(binding!!.root)
 
-        val navHostFragment =
-            supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment
-        val navController = navHostFragment.navController
+        val bottomNavItems = readBottomNavItems(this, R.menu.bottom_nav_menu)
 
-        navController.addOnDestinationChangedListener { _: NavController, navDestination: NavDestination, bundle: Bundle? ->
-            // Intercept search and add a query
-            updateNavBar(navDestination)
-            /*if (navDestination.matchDestination(R.id.navigation_search) && !nextSearchQuery.isNullOrBlank()) {
-                bundle?.apply {
-                    this.putString(SearchFragment.SEARCH_QUERY, nextSearchQuery)
-                }
-            }
-
-            if (isTvSettings()) {
-                if (navDestination.matchDestination(R.id.navigation_home)) {
-                    attachBackPressedCallback()
-                } else detachBackPressedCallback()
-            }*/
-        }
-
-        // Adding the listener does not replay the current destination, so a restored graph
-        // would keep whatever tab the bar marked on its own.
-        navController.currentDestination?.let { updateNavBar(it) }
-
-        val navView: BottomNavigationView = findViewById(R.id.nav_view)
-
-        val rippleColor = ColorStateList.valueOf(getResourceColor(R.attr.colorPrimary, 0.1f))
-        navView.itemRippleColor = rippleColor
-        navView.itemActiveIndicatorColor = rippleColor
-
-        fixSystemBarsPadding(
-            navView, heightResId = R.dimen.nav_view_height,
-            padTop = false,
-            overlayCutout = false
-        )
-
-        navView.setOnItemSelectedListener { item ->
-            onNavDestinationSelected(
-                item,
-                navController = navController
-            )
-        }
-
-        findViewById<ComposeView>(R.id.compose_view)?.apply {
-            setContent {
-                CloudStreamThemeAppSettings {
-                    var nullableViewmodel by viewModel2
-                    nullableViewmodel?.let { viewModel ->
-                        val viewModelState by viewModel.state.collectAsState()
-                        MainActivityScreen.Content(
-                            state = viewModelState,
-                            onAction = viewModel::onAction,
-                            onDismissRequest = {
-                                nullableViewmodel = null
-                            }
+        setContent {
+            CloudStreamThemeAppSettings {
+                MainShell(
+                    navItems = bottomNavItems,
+                    currentDestinationId = currentDestinationId,
+                    navBarDestinationIds = navBarDestinations,
+                    onDestinationSelected = { destinationId ->
+                        navController?.let { controller ->
+                            onNavDestinationSelected(destinationId, 0, controller)
+                        }
+                    },
+                    navHost = {
+                        AndroidView(
+                            factory = { context -> createNavHostContainer(context) },
+                            modifier = Modifier.fillMaxSize(),
                         )
-                    }
+                    },
+                )
 
-                    GithubScreen.Content()
+                var nullableViewmodel by viewModel2
+                nullableViewmodel?.let { viewModel ->
+                    val viewModelState by viewModel.state.collectAsState()
+                    MainActivityScreen.Content(
+                        state = viewModelState,
+                        onAction = viewModel::onAction,
+                        onDismissRequest = {
+                            nullableViewmodel = null
+                        }
+                    )
                 }
+
+                GithubScreen.Content()
             }
         }
-
-        //val navController = findNavController(R.id.nav_host_fragment)
-
-        //window.navigationBarColor = colorFromAttribute(R.attr.darkBackground)
-        navOptions = NavOptions.Builder()
-            .setLaunchSingleTop(true)
-            .setEnterAnim(R.anim.nav_enter_anim)
-            .setExitAnim(R.anim.nav_exit_anim)
-            .setPopEnterAnim(R.anim.nav_pop_enter)
-            .setPopExitAnim(R.anim.nav_pop_exit)
-            .setPopUpTo(navController.graph.startDestinationId, false)
-            .build()
-        /*
-                navView.setOnNavigationItemReselectedListener { item ->
-                    return@setOnNavigationItemReselectedListener
-                }*/
-        /*navView.setOnNavigationItemSelectedListener { item ->
-            when (item.itemId) {
-                R.id.navigation_homepage -> {
-                    navController.navigate(R.id.navigation_homepage, null, navOptions)
-                }
-
-                R.id.navigation_search -> {
-                    navController.navigate(R.id.navigation_search, null, navOptions)
-                }
-
-                R.id.navigation_download -> {
-                    navController.navigate(R.id.navigation_download, null, navOptions)
-                }
-
-                R.id.navigation_history -> {
-                    navController.navigate(R.id.navigation_history, null, navOptions)
-                }
-
-                R.id.navigation_settings -> {
-                    navController.navigate(R.id.navigation_settings, null, navOptions)
-                }
-            }
-            true
-        }*/
-
-        //navView.itemRippleColor =
-        //    ColorStateList.valueOf(getResourceColor(R.attr.colorPrimary, 0.1f))
 
         val apiNames = getApiSettings()
         providersActive = apiNames
@@ -708,8 +632,6 @@ class MainActivity : AppCompatActivity() {
                 getKey<DownloadFragment.DownloadData>(k)
             }
         }
-
-        handleIntent(intent)
 
         if (!checkWrite()) {
             requestRW()
@@ -743,8 +665,147 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
+    private fun createNavHostContainer(context: Context): FragmentContainerView =
+        FragmentContainerView(context).apply {
+            id = NAV_HOST_VIEW_ID
+
+            val restored =
+                supportFragmentManager.findFragmentById(NAV_HOST_VIEW_ID) as? NavHostFragment
+            if (restored != null) {
+                bindNavHost(restored)
+                handleIntent(intent)
+                return@apply
+            }
+
+            val navHostFragment = NavHostFragment.create(R.navigation.mobile_navigation)
+            supportFragmentManager.commit {
+                add(NAV_HOST_VIEW_ID, navHostFragment, NAV_HOST_TAG)
+            }
+            post {
+                supportFragmentManager.executePendingTransactions()
+                bindNavHost(navHostFragment)
+                handleIntent(intent)
+            }
+        }
+
+    private fun bindNavHost(navHostFragment: NavHostFragment) {
+        if (navController != null) return
+        val controller = navHostFragment.navController
+        navController = controller
+
+        controller.addOnDestinationChangedListener { _: NavController, navDestination: NavDestination, bundle: Bundle? ->
+            // Intercept search and add a query
+            updateNavBar(navDestination)
+            /*if (navDestination.matchDestination(R.id.navigation_search) && !nextSearchQuery.isNullOrBlank()) {
+                bundle?.apply {
+                    this.putString(SearchFragment.SEARCH_QUERY, nextSearchQuery)
+                }
+            }
+
+            if (isTvSettings()) {
+                if (navDestination.matchDestination(R.id.navigation_home)) {
+                    attachBackPressedCallback()
+                } else detachBackPressedCallback()
+            }*/
+        }
+
+        // Adding the listener does not replay the current destination, so a restored graph
+        // would keep whatever tab the bar marked on its own.
+        controller.currentDestination?.let { updateNavBar(it) }
+
+        navOptions = NavOptions.Builder()
+            .setLaunchSingleTop(true)
+            .setEnterAnim(R.anim.nav_enter_anim)
+            .setExitAnim(R.anim.nav_exit_anim)
+            .setPopEnterAnim(R.anim.nav_pop_enter)
+            .setPopExitAnim(R.anim.nav_pop_exit)
+            .setPopUpTo(controller.graph.startDestinationId, false)
+            .build()
+    }
+
     fun test() {
         // val response = app.get("https://ranobes.net/up/a-bored-lich/936969-1.html")
         // println(response.text)
+    }
+}
+
+private data class BottomNavItem(
+    @IdRes val id: Int,
+    @DrawableRes val icon: Int,
+    @StringRes val title: Int,
+)
+
+private fun readBottomNavItems(context: Context, @MenuRes menuRes: Int): List<BottomNavItem> {
+    val itemAttributes = intArrayOf(android.R.attr.id, android.R.attr.icon, android.R.attr.title)
+    val items = mutableListOf<BottomNavItem>()
+    val parser = context.resources.getXml(menuRes)
+    while (parser.eventType != XmlPullParser.END_DOCUMENT) {
+        if (parser.eventType == XmlPullParser.START_TAG && parser.name == "item") {
+            val attributes = context.obtainStyledAttributes(
+                Xml.asAttributeSet(parser),
+                itemAttributes,
+            )
+            val id = attributes.getResourceId(0, View.NO_ID)
+            val icon = attributes.getResourceId(1, 0)
+            val title = attributes.getResourceId(2, 0)
+            attributes.recycle()
+            if (id != View.NO_ID && icon != 0 && title != 0) {
+                items.add(BottomNavItem(id = id, icon = icon, title = title))
+            }
+        }
+        parser.next()
+    }
+    parser.close()
+    return items
+}
+
+@Composable
+private fun MainShell(
+    navItems: List<BottomNavItem>,
+    currentDestinationId: Int?,
+    navBarDestinationIds: Set<Int>,
+    onDestinationSelected: (Int) -> Unit,
+    navHost: @Composable () -> Unit,
+) {
+    val isNavBarVisible =
+        currentDestinationId == null || navBarDestinationIds.contains(currentDestinationId)
+
+    Scaffold(
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        containerColor = MaterialTheme.colorScheme.background,
+        bottomBar = {
+            if (isNavBarVisible) {
+                NavigationBar {
+                    navItems.forEach { item ->
+                        NavigationBarItem(
+                            selected = item.id == currentDestinationId,
+                            onClick = { onDestinationSelected(item.id) },
+                            icon = {
+                                Icon(
+                                    painter = painterResource(item.icon),
+                                    contentDescription = null,
+                                )
+                            },
+                            label = { Text(text = stringResource(item.title)) },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = MaterialTheme.colorScheme.primary,
+                                selectedTextColor = MaterialTheme.colorScheme.primary,
+                                indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
+                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            ),
+                        )
+                    }
+                }
+            }
+        },
+    ) { padding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+        ) {
+            navHost()
+        }
     }
 }

@@ -1,42 +1,54 @@
 package com.lagradost.quicknovel.ui.home
 
-import android.content.res.Configuration
+import android.os.Bundle
+import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
-import com.lagradost.quicknovel.databinding.FragmentHomeBinding
-import com.lagradost.quicknovel.mvvm.observe
-import com.lagradost.quicknovel.ui.BaseFragment
-import com.lagradost.quicknovel.util.UIHelper.fixPaddingStatusbar
+import androidx.lifecycle.Observer
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.lagradost.cloudstream4.compose.CloudStreamThemeAppSettings
+import com.lagradost.quicknovel.MainAPI
+import com.lagradost.quicknovel.MainActivity.Companion.navigate
+import com.lagradost.quicknovel.R
+import com.lagradost.quicknovel.ui.mainpage.MainPageFragment
 
-class HomeFragment : BaseFragment<FragmentHomeBinding>(
-    BindingCreator.Inflate(FragmentHomeBinding::inflate)
-) {
+class HomeFragment : Fragment() {
     private val viewModel: HomeViewModel by viewModels()
 
-    override fun fixLayout(view: View) {
-        val compactView = false
-        val spanCountLandscape = if (compactView) 2 else 6
-        val spanCountPortrait = if (compactView) 1 else 3
-        val orientation = resources.configuration.orientation
-        if (orientation == Configuration.ORIENTATION_LANDSCAPE) {
-            binding?.homeBrowselist?.spanCount = spanCountLandscape
-        } else {
-            binding?.homeBrowselist?.spanCount = spanCountPortrait
-        }
-    }
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?,
+    ): View = ComposeView(inflater.context).apply {
+        setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
 
-    override fun onBindingCreated(binding: FragmentHomeBinding) {
-        val browseAdapter = BrowseAdapter()
-        binding.homeBrowselist.apply {
-            adapter = browseAdapter
-            // layoutManager = GridLayoutManager(context, 1)
-            setHasFixedSize(true)
-        }
+        setContent {
+            val lifecycleOwner = LocalLifecycleOwner.current
+            var apis by remember { mutableStateOf(viewModel.homeApis.value.orEmpty()) }
 
-        observe(viewModel.homeApis) { list ->
-            browseAdapter.submitList(list)
-        }
+            DisposableEffect(lifecycleOwner, viewModel) {
+                val observer = Observer<List<MainAPI>> { providers -> apis = providers }
+                viewModel.homeApis.observe(lifecycleOwner, observer)
+                onDispose { viewModel.homeApis.removeObserver(observer) }
+            }
 
-        activity?.fixPaddingStatusbar(binding.homeToolbar)
+            CloudStreamThemeAppSettings {
+                HomeScreen(apis = apis) { api ->
+                    activity?.navigate(
+                        R.id.global_to_navigation_mainpage,
+                        MainPageFragment.newInstance(api.name)
+                    )
+                }
+            }
+        }
     }
 }

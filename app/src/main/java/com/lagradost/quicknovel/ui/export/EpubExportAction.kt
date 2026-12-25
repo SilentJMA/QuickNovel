@@ -14,6 +14,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import com.lagradost.cloudstream4.rememberAppSettings
 import com.lagradost.quicknovel.epub.export.EpubExportFailure
 import com.lagradost.quicknovel.epub.export.EpubExportPreparation
 import com.lagradost.quicknovel.epub.export.EpubExportResult
@@ -55,6 +56,7 @@ private fun ExportableBookAction(
     onFinished: (EpubExportResult) -> Unit,
 ) {
     val context = LocalContext.current
+    val settings = rememberAppSettings()
     val scope = rememberCoroutineScope()
     var state by remember(response.id) { mutableStateOf<EpubExportState>(EpubExportState.Idle) }
     val pending = remember(response.id) { PendingExport() }
@@ -98,7 +100,11 @@ private fun ExportableBookAction(
                         report(EpubExportResult.Failed(UNREPORTED_FAILURE))
                         return@launch
                     }
-                    when (val outcome = preparedArchive(activity.cacheDir, source)) {
+                    when (val outcome = preparedArchive(
+                        activity.cacheDir,
+                        source,
+                        settings.reader.epubNameWithChapterAndSource.get(),
+                    )) {
                         is EpubExportPreparation.Ready -> {
                             pending.hold(outcome)
                             runCatching { chooseDestination.launch(outcome.fileName) }
@@ -152,8 +158,9 @@ private class PendingExport {
 private suspend fun preparedArchive(
     cacheDir: File,
     source: EpubExportSource,
+    nameWithChapterAndSource: Boolean,
 ): EpubExportPreparation = try {
-    prepareExport(cacheDir, source)
+    prepareExport(cacheDir, source, nameWithChapterAndSource)
 } catch (cancellation: CancellationException) {
     throw cancellation
 } catch (error: Exception) {

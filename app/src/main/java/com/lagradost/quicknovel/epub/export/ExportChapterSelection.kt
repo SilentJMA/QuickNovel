@@ -10,20 +10,33 @@ fun selectExportChapters(source: EpubExportSource): EpubChapterSelection {
     val lastIndex = candidates.lastOrNull()?.first ?: return EpubChapterSelection.NoChapters
 
     val chapters = mutableListOf<EpubChapterRef>()
-    var expectedIndex = source.offset
-    for ((index, file) in candidates) {
-        if (index != expectedIndex) break
+    for ((index, file) in chapterRun(candidates, source.offset)) {
         chapters += readChapter(index, file) ?: break
-        expectedIndex++
     }
 
     if (chapters.isEmpty()) return EpubChapterSelection.NoChapters
+    val expectedIndex = source.offset + chapters.size
     if (expectedIndex > lastIndex) return EpubChapterSelection.Ready(chapters)
     return EpubChapterSelection.Partial(
         chapters = chapters,
         missingIndexes = (expectedIndex..lastIndex).toList(),
         totalChapters = lastIndex - source.offset + 1,
     )
+}
+
+/** The chapters stored from [offset] up to the first gap, counted without reading them. */
+fun contiguousChapterCount(directory: File, offset: Int): Int =
+    chapterRun(chapterFiles(directory, offset), offset).size
+
+private fun chapterRun(candidates: List<Pair<Int, File>>, offset: Int): List<Pair<Int, File>> {
+    val run = mutableListOf<Pair<Int, File>>()
+    var expectedIndex = offset
+    for (candidate in candidates) {
+        if (candidate.first != expectedIndex) break
+        run += candidate
+        expectedIndex++
+    }
+    return run
 }
 
 private fun chapterFiles(directory: File, offset: Int): List<Pair<Int, File>> =

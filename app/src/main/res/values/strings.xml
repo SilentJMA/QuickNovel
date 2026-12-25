@@ -239,6 +239,8 @@
     <string name="backup_path_key">backup_path_key</string>
 
     <string name="download_path_pref">Download location</string>
+    <string name="epub_name_chapter_and_source">Name saved EPUBs after the chapter and source</string>
+    <string name="epub_name_chapter_and_source_desc">Writes Title - Last chapter - Source.epub, for example Solo Leveling - 300 - NovelFull.epub</string>
     <string name="bionic_reading">Bionic Reading</string>
     <string name="selectable_text">Selectable text</string>
     <string name="sleep_timer">Sleep</string>

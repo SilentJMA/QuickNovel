@@ -693,6 +693,11 @@ class ReadActivityViewModel : ViewModel() {
         MutableLiveData<TTSHelper.TTSLine?>(null)
     val ttsLine: LiveData<TTSHelper.TTSLine?> = _ttsLine
 
+    /** The word the engine is speaking right now, as a range in the current chapter text. */
+    private val _ttsWord: MutableLiveData<IntRange?> =
+        MutableLiveData<IntRange?>(null)
+    val ttsWord: LiveData<IntRange?> = _ttsWord
+
 
     /*  private val _orientation: MutableLiveData<OrientationType> =
           MutableLiveData<OrientationType>(null)
@@ -1686,7 +1691,9 @@ class ReadActivityViewModel : ViewModel() {
 
     private fun initTTSSession(context: Context) {
         runOnMainThread {
-            ttsSession = TTSSession(context, ::parseAction)
+            ttsSession = TTSSession(context, ::parseAction) { word ->
+                _ttsWord.postValue(word)
+            }
         }
     }
 
@@ -1899,6 +1906,7 @@ class ReadActivityViewModel : ViewModel() {
 
 
                         // post visual
+                        _ttsWord.postValue(null)
                         _ttsLine.postValue(line)
 
                         // wait for next line
@@ -1974,6 +1982,7 @@ class ReadActivityViewModel : ViewModel() {
             ttsSession.interruptTTS()
             ttsSession.unregister()
             _ttsLine.postValue(null)
+            _ttsWord.postValue(null)
             ttsTimeRemaining.postValue(null)
         }
     }

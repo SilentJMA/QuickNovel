@@ -665,6 +665,10 @@ class ReadActivityViewModel : ViewModel() {
         MutableLiveData<Resource<Boolean>>(null)
     val loadingStatus: LiveData<Resource<Boolean>> = _loadingStatus
 
+    /** False until [book] exists; the reader chrome reads book settings and cannot compose before. */
+    private val _bookLoaded: MutableLiveData<Boolean> = MutableLiveData(false)
+    val bookLoaded: LiveData<Boolean> = _bookLoaded
+
     private val _chaptersTitles: MutableLiveData<List<UiText>> =
         MutableLiveData<List<UiText>>(null)
     val chaptersTitles: LiveData<List<UiText>> = _chaptersTitles
@@ -1563,6 +1567,7 @@ class ReadActivityViewModel : ViewModel() {
         when (loadedBook) {
             is Resource.Success -> {
                 init(loadedBook.value, context)
+                _bookLoaded.postValue(true)
 
                 initMLFromSettings(mlSettings, false)
 

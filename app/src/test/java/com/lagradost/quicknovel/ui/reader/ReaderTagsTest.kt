@@ -4,8 +4,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * The test tags the reader publishes are what integration tests and the device smoke check look
- * for, so their names may not drift with the composables behind them.
+ * The names the reader publishes as test tags. The device smoke reads [ReaderTags.PAGE] and
+ * [ReaderTags.TOOLBAR] out of the running app, so a rename has to fail here first rather than
+ * only on a device.
  */
 class ReaderTagsTest {
 

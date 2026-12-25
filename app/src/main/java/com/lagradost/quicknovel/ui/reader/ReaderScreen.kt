@@ -31,6 +31,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -107,7 +109,12 @@ internal fun ReaderScreen(
     modifier: Modifier = Modifier,
 ) {
     val style = ui.style
-    Box(modifier.fillMaxSize().background(Color(style.backgroundColor))) {
+    Box(
+        modifier
+            .fillMaxSize()
+            .background(Color(style.backgroundColor))
+            .semantics { testTagsAsResourceId = true }
+    ) {
         when (val status = ui.status) {
             is ReaderStatus.Ready -> ReaderPager(
                 document = status.document,

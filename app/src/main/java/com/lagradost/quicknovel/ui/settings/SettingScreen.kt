@@ -52,11 +52,10 @@ import com.lagradost.cloudstream4.compose.circle
 import com.lagradost.cloudstream4.compose.rounded
 import com.lagradost.cloudstream4.rememberAppSettings
 import com.lagradost.quicknovel.compose.LaunchedEffectSkipFirst
+import com.lagradost.cloudstream4.theme.AppTheme
+import com.lagradost.cloudstream4.theme.AppThemeMode
 import com.lagradost.cloudstream4.theme.CloudStreamPreviewTheme
-import com.lagradost.cloudstream4.theme.CloudStreamPrimaryColor
-import com.lagradost.cloudstream4.theme.modeToTheme
-import com.lagradost.cloudstream4.theme.perfToColor
-import com.lagradost.cloudstream4.theme.perfToMode
+import com.lagradost.cloudstream4.theme.parseThemeMode
 import com.lagradost.cloudstream4.viewmodels.GithubAction
 import com.lagradost.quicknovel.BuildConfig
 import com.lagradost.quicknovel.CommonActivity.activity
@@ -97,14 +96,8 @@ object SettingScreen : SearchableSettings {
     override fun Content() {
         val store = AndroidPreferenceStore(LocalContext.current)
         val locale by store.getString(stringResource(R.string.locale_key), "en").collectAsState()
-        val theme by store.getString(stringResource(R.string.theme_key), "AmoledLight")
-            .collectAsState()
-        val color by store.getString(stringResource(R.string.primary_color_key), "Normal")
-            .collectAsState()
 
         LaunchedEffectSkipFirst(locale) { activity?.recreate() }
-        LaunchedEffectSkipFirst(theme) { activity?.recreate() }
-        LaunchedEffectSkipFirst(color) { activity?.recreate() }
 
         super.Content()
     }
@@ -172,6 +165,11 @@ object SettingScreen : SearchableSettings {
         val store = AndroidPreferenceStore(context)
         val scope = rememberCoroutineScope()
         val settings = rememberAppSettings()
+        val themeMode by settings.ui.themeMode.collectAsState()
+        val appTheme by settings.ui.appTheme.collectAsState()
+        val themeAmoled by settings.ui.themeAmoled.collectAsState()
+        val mode = parseThemeMode(themeMode)
+        val theme = AppTheme.fromPrefValue(appTheme)
         val githubViewModel = GithubScreen.githubViewModel()
         val logcat =
             getFilePreference(FileHelper.logcat, store, stringResource(R.string.log_cat_location))
@@ -237,6 +235,14 @@ object SettingScreen : SearchableSettings {
                             code to "$flag $name"
                         }.associate { it }.toPersistentMap(),
                     ),
+                    Preference.PreferenceItem.ListPreference(
+                        icon = painterResource(R.drawable.star_24px),
+                        title = stringResource(R.string.rating_format),
+                        preference = settings.ui.ratingFormat,
+                        entries = stringArrayResource(R.array.RatingFormatData).zip(
+                            stringArrayResource(R.array.RatingFormat)
+                        ).associate { it }.toPersistentMap()
+                    ),
                     Preference.PreferenceItem.MultiSelectListPreference(
                         icon = painterResource(R.drawable.plugin_lang),
                         title = stringResource(R.string.provider_lang_settings),
@@ -263,51 +269,26 @@ object SettingScreen : SearchableSettings {
             ),
             Preference.PreferenceGroup(
                 title = stringResource(R.string.theme),
-                preferenceItems = persistentListOf(
-                    Preference.PreferenceItem.ListPreference(
-                        icon = painterResource(R.drawable.palette_24px),
+                preferenceItems = listOfNotNull<Preference.PreferenceItem<out Any?, out Any?>>(
+                    Preference.PreferenceItem.CustomPreference(
                         title = stringResource(R.string.theme),
-                        preference = settings.ui.theme,
-                        entries = stringArrayResource(R.array.themes_names_values).zip(
-                            stringArrayResource(R.array.themes_names)
-                        ).associate { it }.toPersistentMap().let { mapping ->
-                            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) { // remove monet on android 11 and less
-                                mapping.removing("Monet")
-                            } else {
-                                mapping
-                            }
-                        },
-                        iconProvider = { k, _ ->
-                            val theme = modeToTheme(perfToMode(k), CloudStreamPrimaryColor.NORMAL)
-                            RoundColor(theme.background)
-                        }
-                    ),
-                    Preference.PreferenceItem.ListPreference(
-                        icon = painterResource(R.drawable.colors_24px),
-                        title = stringResource(R.string.primary_color_settings),
-                        preference = settings.ui.primaryColor,
-                        entries = stringArrayResource(R.array.themes_overlay_names_values).zip(
-                            stringArrayResource(R.array.themes_overlay_names)
-                        ).associate { it }.toPersistentMap().let { mapping ->
-                            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) { // remove monet on android 11 and less
-                                mapping.removing("Monet").removing("Monet2")
-                            } else {
-                                mapping
-                            }
-                        },
-                        iconProvider = { k, _ ->
-                            val color = perfToColor(k)
-                            RoundColor(color.color)
-                        }
-                    ),
-                    Preference.PreferenceItem.ListPreference(
-                        icon = painterResource(R.drawable.star_24px),
-                        title = stringResource(R.string.rating_format),
-                        preference = settings.ui.ratingFormat,
-                        entries = stringArrayResource(R.array.RatingFormatData).zip(
-                            stringArrayResource(R.array.RatingFormat)
-                        ).associate { it }.toPersistentMap()
-                    ),
+                    ) {
+                        ThemeSection(
+                            mode = mode,
+                            theme = theme,
+                            amoled = themeAmoled,
+                            onModeChange = { settings.ui.themeMode.set(it.prefValue) },
+                            onThemeChange = { settings.ui.appTheme.set(it.prefValue) },
+                        )
+                    },
+                    if (mode != AppThemeMode.LIGHT) {
+                        Preference.PreferenceItem.SwitchPreference(
+                            title = stringResource(R.string.theme_pure_black),
+                            preference = settings.ui.themeAmoled,
+                        )
+                    } else {
+                        null
+                    },
                 )
             ),
             Preference.PreferenceGroup(

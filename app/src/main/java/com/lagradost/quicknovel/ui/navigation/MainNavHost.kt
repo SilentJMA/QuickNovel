@@ -132,7 +132,14 @@ fun MainNavHost(
             )
         }
         composable(MainRoutes.SETTINGS_SEARCH) {
-            SettingsSearchScreen(onNavigateUp = { navController.navigateUp() })
+            SettingsSearchScreen(
+                onNavigateUp = { navController.navigateUp() },
+                onOpenCategory = { category ->
+                    navController.navigate(category.route) {
+                        popUpTo(MainRoutes.SETTINGS_SEARCH) { inclusive = true }
+                    }
+                },
+            )
         }
         composable(MainRoutes.HOME) { HomeDestination() }
 

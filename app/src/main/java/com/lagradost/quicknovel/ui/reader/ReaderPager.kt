@@ -1,5 +1,6 @@
 package com.lagradost.quicknovel.ui.reader
 
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -7,9 +8,12 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
@@ -85,7 +89,26 @@ internal fun ReaderPager(
         }
     }
 
-    Box(modifier.fillMaxSize()) {
+    val lockNow by rememberUpdatedState(lockScroll)
+    val tapNow by rememberUpdatedState(onTapText)
+
+    Box(
+        modifier
+            .fillMaxSize()
+            .pointerInput(isRtl, pageCount) {
+                detectTapGestures { offset ->
+                    if (lockNow) {
+                        tapNow()
+                    } else {
+                        when (readerTapZone(offset.x, size.width.toFloat(), isRtl)) {
+                            ReaderTapZone.PREVIOUS -> turnPage(-1)
+                            ReaderTapZone.CHROME -> tapNow()
+                            ReaderTapZone.NEXT -> turnPage(1)
+                        }
+                    }
+                }
+            }
+    ) {
         HorizontalPager(
             state = pagerState,
             modifier = Modifier.fillMaxSize().padding(horizontal = horizontal, vertical = vertical),
@@ -98,17 +121,7 @@ internal fun ReaderPager(
                 style = style,
                 speech = speech,
                 search = search,
-                onTapText = { x, width ->
-                    if (lockScroll) {
-                        onTapText()
-                    } else {
-                        when (readerTapZone(x, width, isRtl)) {
-                            ReaderTapZone.PREVIOUS -> turnPage(-1)
-                            ReaderTapZone.CHROME -> onTapText()
-                            ReaderTapZone.NEXT -> turnPage(1)
-                        }
-                    }
-                },
+                onTapAction = onTapText,
                 onNotice = onNotice,
             )
         }

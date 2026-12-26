@@ -57,9 +57,7 @@ internal fun ReaderScroll(
     LaunchedEffect(document, spokenChapter, spokenChar) {
         if (spokenChar == null || spokenChapter == null) return@LaunchedEffect
         val target = document.indexOfPage(spokenChapter, spokenChar) ?: return@LaunchedEffect
-        if (target != listState.firstVisibleItemIndex) {
-            listState.animateScrollToItem(target)
-        }
+        listState.animateScrollToItem(target)
     }
 
     LaunchedEffect(pageTurns, listState, document) {
@@ -97,7 +95,7 @@ internal fun ReaderScroll(
                     style = style,
                     speech = speech,
                     search = search,
-                    onTapText = null,
+                    onTapAction = onTapText,
                     onNotice = onNotice,
                 )
             }

@@ -39,7 +39,10 @@ import com.lagradost.quicknovel.ui.opds.OpdsViewModel
 import com.lagradost.quicknovel.ui.result.ResultScreen
 import com.lagradost.quicknovel.ui.result.ResultViewModel2
 import com.lagradost.quicknovel.ui.search.SearchScreen
-import com.lagradost.quicknovel.ui.settings.SettingScreen
+import com.lagradost.quicknovel.ui.settings.SettingsCategory
+import com.lagradost.quicknovel.ui.settings.SettingsCategoryDestination
+import com.lagradost.quicknovel.ui.settings.SettingsMainScreen
+import com.lagradost.quicknovel.ui.settings.search.SettingsSearchScreen
 import com.lagradost.quicknovel.ui.updates.UpdatesScreen
 import com.lagradost.quicknovel.util.UIHelper.colorFromAttribute
 
@@ -80,7 +83,57 @@ fun MainNavHost(
         composable(MainRoutes.UPDATES) { UpdatesScreen.Content() }
         composable(MainRoutes.HISTORY) { HistoryScreen.Content() }
         composable(MainRoutes.SEARCH) { SearchScreen.Content() }
-        composable(MainRoutes.SETTINGS) { SettingScreen.Content() }
+        composable(MainRoutes.SETTINGS) {
+            SettingsMainScreen(
+                onCategoryClick = { category -> navController.navigate(category.route) },
+                onSearchClick = { navController.navigate(MainRoutes.SETTINGS_SEARCH) },
+            )
+        }
+        composable(MainRoutes.SETTINGS_APPEARANCE) {
+            SettingsCategoryDestination(
+                SettingsCategory.APPEARANCE,
+                onNavigateUp = { navController.navigateUp() },
+            )
+        }
+        composable(MainRoutes.SETTINGS_GENERAL) {
+            SettingsCategoryDestination(
+                SettingsCategory.GENERAL,
+                onNavigateUp = { navController.navigateUp() },
+            )
+        }
+        composable(MainRoutes.SETTINGS_READER) {
+            SettingsCategoryDestination(
+                SettingsCategory.READER,
+                onNavigateUp = { navController.navigateUp() },
+            )
+        }
+        composable(MainRoutes.SETTINGS_DOWNLOADS) {
+            SettingsCategoryDestination(
+                SettingsCategory.DOWNLOADS,
+                onNavigateUp = { navController.navigateUp() },
+            )
+        }
+        composable(MainRoutes.SETTINGS_NETWORK) {
+            SettingsCategoryDestination(
+                SettingsCategory.NETWORK,
+                onNavigateUp = { navController.navigateUp() },
+            )
+        }
+        composable(MainRoutes.SETTINGS_ADVANCED) {
+            SettingsCategoryDestination(
+                SettingsCategory.ADVANCED,
+                onNavigateUp = { navController.navigateUp() },
+            )
+        }
+        composable(MainRoutes.SETTINGS_ABOUT) {
+            SettingsCategoryDestination(
+                SettingsCategory.ABOUT,
+                onNavigateUp = { navController.navigateUp() },
+            )
+        }
+        composable(MainRoutes.SETTINGS_SEARCH) {
+            SettingsSearchScreen(onNavigateUp = { navController.navigateUp() })
+        }
         composable(MainRoutes.HOME) { HomeDestination() }
 
         composable(

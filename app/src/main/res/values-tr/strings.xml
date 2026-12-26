@@ -222,4 +222,22 @@
     <string name="export_epub_failed_destination">Seçilen konum açılamadı</string>
     <string name="export_epub_failed_write">Seçilen konuma yazılamadı</string>
 <string name="export_epub_failed">EPUB oluşturulamadı</string>
+    <string name="settings_category_appearance">Görünüm</string>
+    <string name="settings_category_appearance_summary">Tema, renkler ve karanlık mod</string>
+    <string name="settings_category_general">Genel</string>
+    <string name="settings_category_general_summary">Dil, puanlama biçimi ve sağlayıcılar</string>
+    <string name="settings_category_reader">Okuyucu</string>
+    <string name="settings_category_reader_summary">Okuma davranışı ve yazar notları</string>
+    <string name="settings_category_downloads">İndirmeler</string>
+    <string name="settings_category_downloads_summary">İndirme konumu, EPUB adlandırma ve eşzamanlılık</string>
+    <string name="settings_category_network">Ağ</string>
+    <string name="settings_category_network_summary">Cloudflare ve FlareSolverr</string>
+    <string name="settings_category_advanced">Gelişmiş</string>
+    <string name="settings_category_advanced_summary">Güncellemeler, yedekleme ve günlükler</string>
+    <string name="settings_category_about">Hakkında</string>
+    <string name="settings_category_about_summary">Sürüm ve proje bağlantıları</string>
+    <string name="settings_search">Ayarlarda ara</string>
+    <string name="settings_search_hint">Ayarlarda ara…</string>
+    <string name="settings_search_clear">Aramayı temizle</string>
+    <string name="settings_search_no_results">Sonuç bulunamadı</string>
 </resources>

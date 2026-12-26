@@ -292,4 +292,22 @@
     <string name="export_epub_failed_destination">Не удалось открыть выбранное место</string>
     <string name="export_epub_failed_write">Не удалось записать в выбранное место</string>
 <string name="export_epub_failed">Не удалось создать EPUB</string>
+    <string name="settings_category_appearance">Внешний вид</string>
+    <string name="settings_category_appearance_summary">Тема, цвета и тёмный режим</string>
+    <string name="settings_category_general">Общие</string>
+    <string name="settings_category_general_summary">Язык, формат оценки и поставщики</string>
+    <string name="settings_category_reader">Чтение</string>
+    <string name="settings_category_reader_summary">Поведение при чтении и заметки автора</string>
+    <string name="settings_category_downloads">Загрузки</string>
+    <string name="settings_category_downloads_summary">Расположение, имена EPUB и одновременные загрузки</string>
+    <string name="settings_category_network">Сеть</string>
+    <string name="settings_category_network_summary">Cloudflare и FlareSolverr</string>
+    <string name="settings_category_advanced">Дополнительно</string>
+    <string name="settings_category_advanced_summary">Обновления, резервные копии и журналы</string>
+    <string name="settings_category_about">О приложении</string>
+    <string name="settings_category_about_summary">Версия и ссылки на проект</string>
+    <string name="settings_search">Поиск настроек</string>
+    <string name="settings_search_hint">Поиск настроек…</string>
+    <string name="settings_search_clear">Очистить поиск</string>
+    <string name="settings_search_no_results">Результаты не найдены</string>
 </resources>

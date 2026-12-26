@@ -372,4 +372,22 @@
     <string name="translate_to">Traducir a</string>
     <string name="transparency">Transparencia</string>
     <string name="tts_language_error">No se pudo iniciar el TTS, descarga el idioma</string>
+    <string name="settings_category_appearance">Apariencia</string>
+    <string name="settings_category_appearance_summary">Tema, colores y modo oscuro</string>
+    <string name="settings_category_general">General</string>
+    <string name="settings_category_general_summary">Idioma, formato de valoración y proveedores</string>
+    <string name="settings_category_reader">Lector</string>
+    <string name="settings_category_reader_summary">Comportamiento de lectura y notas del autor</string>
+    <string name="settings_category_downloads">Descargas</string>
+    <string name="settings_category_downloads_summary">Ubicación, nombres de EPUB y descargas simultáneas</string>
+    <string name="settings_category_network">Red</string>
+    <string name="settings_category_network_summary">Cloudflare y FlareSolverr</string>
+    <string name="settings_category_advanced">Avanzado</string>
+    <string name="settings_category_advanced_summary">Actualizaciones, copia de seguridad y registros</string>
+    <string name="settings_category_about">Acerca de</string>
+    <string name="settings_category_about_summary">Versión y enlaces del proyecto</string>
+    <string name="settings_search">Buscar ajustes</string>
+    <string name="settings_search_hint">Buscar ajustes…</string>
+    <string name="settings_search_clear">Borrar búsqueda</string>
+    <string name="settings_search_no_results">No se han encontrado resultados</string>
 </resources>

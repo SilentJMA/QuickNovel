@@ -346,4 +346,22 @@
     <string name="log_cat">logcat 🐈</string>
     <string name="log_cat_location">موقع logcat</string>
     <string name="logcat_success">تم حفظ logcat في %s</string>
+    <string name="settings_category_appearance">المظهر</string>
+    <string name="settings_category_appearance_summary">السمة والألوان والوضع الداكن</string>
+    <string name="settings_category_general">عام</string>
+    <string name="settings_category_general_summary">اللغة وتنسيق التقييم والمزوّدون</string>
+    <string name="settings_category_reader">القارئ</string>
+    <string name="settings_category_reader_summary">سلوك القراءة وملاحظات المؤلف</string>
+    <string name="settings_category_downloads">التنزيلات</string>
+    <string name="settings_category_downloads_summary">موقع التنزيل وتسمية EPUB والتنزيلات المتزامنة</string>
+    <string name="settings_category_network">الشبكة</string>
+    <string name="settings_category_network_summary">Cloudflare وFlareSolverr</string>
+    <string name="settings_category_advanced">متقدّم</string>
+    <string name="settings_category_advanced_summary">التحديثات والنسخ الاحتياطي والسجلات</string>
+    <string name="settings_category_about">حول</string>
+    <string name="settings_category_about_summary">الإصدار وروابط المشروع</string>
+    <string name="settings_search">البحث في الإعدادات</string>
+    <string name="settings_search_hint">البحث في الإعدادات…</string>
+    <string name="settings_search_clear">مسح البحث</string>
+    <string name="settings_search_no_results">لم يتم العثور على نتائج</string>
 </resources>

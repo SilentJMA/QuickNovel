@@ -346,4 +346,22 @@
     <string name="log_cat">Logcat 🐈</string>
     <string name="log_cat_location">Logcat-Speicherort</string>
     <string name="logcat_success">Logcat erfolgreich gespeichert unter %s</string>
+    <string name="settings_category_appearance">Darstellung</string>
+    <string name="settings_category_appearance_summary">Farbschema, Farben und Dunkelmodus</string>
+    <string name="settings_category_general">Allgemein</string>
+    <string name="settings_category_general_summary">Sprache, Bewertungsformat und Anbieter</string>
+    <string name="settings_category_reader">Leser</string>
+    <string name="settings_category_reader_summary">Leseverhalten und Anmerkungen der Autoren</string>
+    <string name="settings_category_downloads">Downloads</string>
+    <string name="settings_category_downloads_summary">Speicherort, EPUB-Benennung und Parallelität</string>
+    <string name="settings_category_network">Netzwerk</string>
+    <string name="settings_category_network_summary">Cloudflare und FlareSolverr</string>
+    <string name="settings_category_advanced">Erweitert</string>
+    <string name="settings_category_advanced_summary">Updates, Sicherung und Protokolle</string>
+    <string name="settings_category_about">Über</string>
+    <string name="settings_category_about_summary">Version und Projektlinks</string>
+    <string name="settings_search">Einstellungen durchsuchen</string>
+    <string name="settings_search_hint">Einstellungen durchsuchen…</string>
+    <string name="settings_search_clear">Suche leeren</string>
+    <string name="settings_search_no_results">Keine Ergebnisse gefunden</string>
 </resources>

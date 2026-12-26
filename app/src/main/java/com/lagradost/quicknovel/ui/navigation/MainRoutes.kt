@@ -18,6 +18,14 @@ object MainRoutes {
     const val HISTORY = "history"
     const val SEARCH = "search"
     const val SETTINGS = "settings"
+    const val SETTINGS_APPEARANCE = "settings/appearance"
+    const val SETTINGS_GENERAL = "settings/general"
+    const val SETTINGS_READER = "settings/reader"
+    const val SETTINGS_DOWNLOADS = "settings/downloads"
+    const val SETTINGS_NETWORK = "settings/network"
+    const val SETTINGS_ADVANCED = "settings/advanced"
+    const val SETTINGS_ABOUT = "settings/about"
+    const val SETTINGS_SEARCH = "settings/search"
     const val HOME = "home"
 
     const val MAIN_PAGE =

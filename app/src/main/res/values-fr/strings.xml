@@ -346,4 +346,22 @@
     <string name="log_cat">Logcat 🐈</string>
     <string name="log_cat_location">Emplacement du logcat</string>
     <string name="logcat_success">Logcat enregistré dans %s</string>
+    <string name="settings_category_appearance">Apparence</string>
+    <string name="settings_category_appearance_summary">Thème, couleurs et mode sombre</string>
+    <string name="settings_category_general">Général</string>
+    <string name="settings_category_general_summary">Langue, format de note et fournisseurs</string>
+    <string name="settings_category_reader">Lecteur</string>
+    <string name="settings_category_reader_summary">Comportement de lecture et notes de l\'auteur</string>
+    <string name="settings_category_downloads">Téléchargements</string>
+    <string name="settings_category_downloads_summary">Emplacement, nommage EPUB et téléchargements simultanés</string>
+    <string name="settings_category_network">Réseau</string>
+    <string name="settings_category_network_summary">Cloudflare et FlareSolverr</string>
+    <string name="settings_category_advanced">Avancé</string>
+    <string name="settings_category_advanced_summary">Mises à jour, sauvegarde et journaux</string>
+    <string name="settings_category_about">À propos</string>
+    <string name="settings_category_about_summary">Version et liens du projet</string>
+    <string name="settings_search">Rechercher les paramètres</string>
+    <string name="settings_search_hint">Rechercher les paramètres…</string>
+    <string name="settings_search_clear">Effacer la recherche</string>
+    <string name="settings_search_no_results">Aucun résultat trouvé</string>
 </resources>

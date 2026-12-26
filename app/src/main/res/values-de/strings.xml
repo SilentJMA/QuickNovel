@@ -55,6 +55,7 @@
     <string name="theme_yotsuba">Yotsuba</string>
     <string name="theme_tokyo_night">Tokyo Night</string>
     <string name="theme_monochrome">Monochrom</string>
+    <string name="theme_selected">%1$s, ausgewählt</string>
     <string name="color">Farbe</string>
     <string name="transparency">Transparenz</string>
     <string name="luminance">Helligkeit</string>

@@ -55,6 +55,7 @@
     <string name="theme_yotsuba">Yotsuba</string>
     <string name="theme_tokyo_night">Tokyo Night</string>
     <string name="theme_monochrome">أحادي اللون</string>
+    <string name="theme_selected">%1$s، محدد</string>
     <string name="color">اللون</string>
     <string name="transparency">الشفافية</string>
     <string name="luminance">الإضاءة</string>

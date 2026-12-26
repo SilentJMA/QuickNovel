@@ -60,7 +60,7 @@ fun ThemeSection(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small)) {
         ThemeModeSelector(mode = mode, onModeChange = onModeChange)
-        AppThemeSelector(theme = theme, amoled = amoled, onThemeChange = onThemeChange)
+        AppThemeSelector(mode = mode, theme = theme, amoled = amoled, onThemeChange = onThemeChange)
     }
 }
 
@@ -85,7 +85,12 @@ fun ThemeModeSelector(mode: AppThemeMode, onModeChange: (AppThemeMode) -> Unit) 
 }
 
 @Composable
-fun AppThemeSelector(theme: AppTheme, amoled: Boolean, onThemeChange: (AppTheme) -> Unit) {
+fun AppThemeSelector(
+    mode: AppThemeMode,
+    theme: AppTheme,
+    amoled: Boolean,
+    onThemeChange: (AppTheme) -> Unit,
+) {
     val themes = AppTheme.selectable(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
     LazyRow(
         contentPadding = PaddingValues(horizontal = PrefsHorizontalPadding),
@@ -94,6 +99,7 @@ fun AppThemeSelector(theme: AppTheme, amoled: Boolean, onThemeChange: (AppTheme)
         items(items = themes, key = { it.prefValue }) { item ->
             Column(modifier = Modifier.width(114.dp).padding(top = 8.dp)) {
                 AppThemePreviewCard(
+                    mode = mode,
                     theme = item,
                     amoled = amoled,
                     selected = theme == item,
@@ -117,13 +123,15 @@ fun AppThemeSelector(theme: AppTheme, amoled: Boolean, onThemeChange: (AppTheme)
 
 @Composable
 fun AppThemePreviewCard(
+    mode: AppThemeMode,
     theme: AppTheme,
     amoled: Boolean,
     selected: Boolean,
     onClick: () -> Unit,
 ) {
     val label = theme.label()
-    CloudStreamPreviewTheme(theme = theme, amoled = amoled) {
+    val description = if (selected) stringResource(R.string.theme_selected, label) else label
+    CloudStreamPreviewTheme(theme = theme, amoled = amoled, mode = mode) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -142,7 +150,7 @@ fun AppThemePreviewCard(
                 .background(MaterialTheme.colorScheme.background)
                 .selectable(selected = selected, onClick = onClick, role = Role.RadioButton)
                 .semantics {
-                    contentDescription = if (selected) "$label, selected" else label
+                    contentDescription = description
                 }
                 .testTag("theme.palette." + theme.prefValue),
         ) {

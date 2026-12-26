@@ -39,9 +39,10 @@ fun MaterialTheme.infiniteSharedTransition() = LocalSharedInfiniteTransition.cur
 fun CloudStreamPreviewTheme(
     theme: AppTheme = AppTheme.DEFAULT,
     amoled: Boolean = false,
+    mode: AppThemeMode = AppThemeMode.SYSTEM,
     content: @Composable () -> Unit,
 ) {
-    CloudStreamTheme(theme = theme, amoled = amoled, content = content)
+    CloudStreamTheme(mode = mode, theme = theme, amoled = amoled, content = content)
 }
 
 @Composable

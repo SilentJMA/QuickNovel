@@ -162,6 +162,7 @@
     <string name="theme_yotsuba">Yotsuba</string>
     <string name="theme_tokyo_night">Tokyo Night</string>
     <string name="theme_monochrome">Монохромная</string>
+    <string name="theme_selected">%1$s, выбран</string>
     <string name="library_display_mode">Режим отображения библиотеки</string>
     <string name="rating_format">Формат рейтинга</string>
     <string name="cancel">Отмена</string>

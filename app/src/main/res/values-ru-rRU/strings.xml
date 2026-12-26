@@ -99,7 +99,7 @@
     <string name="read_display_settings">Настройки</string>
     <string name="read_text_size">Текст</string>
     <string name="scroll_with_volume_keys">Прокрутка кнопками громкости</string>
-    <string name="general_settings">Общие</string>
+    <string name="general_settings">Общие настройки</string>
     <string name="lock_tts">Заблокировать область TTS</string>
     <string name="reading_color">Цвет чтения</string>
     <string name="read_color">Тема читалки</string>

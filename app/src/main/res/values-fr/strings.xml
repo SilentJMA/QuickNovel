@@ -20,7 +20,7 @@
 
     <!-- Paramètres généraux -->
     <string name="app_settings">Paramètres de l\'app</string>
-    <string name="general_settings">Général</string>
+    <string name="general_settings">Paramètres généraux</string>
     <string name="general">Général</string>
     <string name="advanced_search">Recherche avancée</string>
     <string name="advanced_search_desc">Présente les résultats de recherche séparés par source</string>

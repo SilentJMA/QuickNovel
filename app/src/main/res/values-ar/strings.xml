@@ -20,7 +20,7 @@
 
     <!-- الإعدادات العامة -->
     <string name="app_settings">إعدادات التطبيق</string>
-    <string name="general_settings">عام</string>
+    <string name="general_settings">إعدادات عامة</string>
     <string name="general">عام</string>
     <string name="advanced_search">بحث متقدم</string>
     <string name="advanced_search_desc">يعرض نتائج البحث مفصولة حسب المصدر</string>

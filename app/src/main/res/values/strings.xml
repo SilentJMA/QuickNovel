@@ -127,7 +127,7 @@
     <string name="tab_translation">Translate</string>
     <string name="read_text_size">Text</string>
     <string name="scroll_with_volume_keys">Scroll with volume keys</string>
-    <string name="general_settings">General</string>
+    <string name="general_settings">General settings</string>
     <string name="lock_tts">Lock TTS scroll area</string>
     <string name="reading_color">Reading Color</string>
     <string name="reader_settings">Reader Settings</string>

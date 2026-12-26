@@ -80,7 +80,7 @@
     <string name="read_display_settings">Ayarlar</string>
     <string name="read_text_size">Metin</string>
     <string name="scroll_with_volume_keys">Ses tuşlarıyla kaydır</string>
-    <string name="general_settings">Genel</string>
+    <string name="general_settings">Genel ayarlar</string>
     <string name="lock_tts">Metni seslendirme kaydırma alanını kilitle</string>
     <string name="reading_color">Okuma Rengi</string>
     <string name="read_color">Okuyucu Teması</string>

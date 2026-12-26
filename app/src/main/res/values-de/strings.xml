@@ -20,7 +20,7 @@
 
     <!-- Einstellungen, allgemein -->
     <string name="app_settings">App-Einstellungen</string>
-    <string name="general_settings">Allgemein</string>
+    <string name="general_settings">Allgemeine Einstellungen</string>
     <string name="general">Allgemein</string>
     <string name="advanced_search">Erweiterte Suche</string>
     <string name="advanced_search_desc">Zeigt die Suchergebnisse nach Quelle getrennt an</string>

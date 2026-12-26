@@ -98,6 +98,9 @@
     <string name="reset_value">Varsayılana sıfırla</string>
     <string name="text_font">Metin Yazı Tipi</string>
     <string name="scroll_type">Kaydırma Türü</string>
+    <string name="reading_mode">Okuma modu</string>
+    <string name="reading_mode_page">Sayfa</string>
+    <string name="reading_mode_scroll">Dikey kaydırma</string>
     <string name="no_chapters_found">Bölüm bulunamadı</string>
     <string name="error_loading_novel">Roman yüklenirken hata oluştu</string>
 

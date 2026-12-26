@@ -78,6 +78,7 @@ import com.lagradost.quicknovel.ui.download.DownloadData
 import com.lagradost.quicknovel.ui.toScroll
 import com.lagradost.quicknovel.ui.toUiText
 import com.lagradost.quicknovel.ui.txt
+import com.lagradost.quicknovel.ui.reader.ReaderReadingMode
 import com.lagradost.quicknovel.util.Apis
 import com.lagradost.quicknovel.util.CoilImagesPlugin
 import com.lagradost.quicknovel.util.CoilImagesPlugin.CoilStore
@@ -1049,6 +1050,7 @@ class ReadActivityViewModel : ViewModel() {
         // dynamically increase padding in case of very small chapters with a maximum of 10 chapters
         val first = visibility.firstInMemory.index
         val last = visibility.lastInMemory.index
+        if (first !in chaptersTitlesInternal.indices || last !in chaptersTitlesInternal.indices) return
         chapterPaddingTop = minOf(10, maxOf(chapterPaddingTop, (last - first) + 1))
 
         val current = currentIndex
@@ -2176,6 +2178,20 @@ class ReadActivityViewModel : ViewModel() {
             updateReadArea(seekToDesired = true)
         }
 
+
+    val readingModeLive: MutableLiveData<Int> = MutableLiveData(null)
+    private var readingModePref by PreferenceDelegateLiveView(
+        EPUB_READING_MODE,
+        ReaderReadingMode.PAGE.prefValue,
+        Int::class,
+        readingModeLive,
+    )
+
+    internal var readingMode: ReaderReadingMode
+        get() = ReaderReadingMode.fromPref(readingModePref)
+        set(value) {
+            readingModePref = value.prefValue
+        }
 
     var scrollWithVolume by PreferenceDelegate(EPUB_SCROLL_VOL, true, Boolean::class)
 

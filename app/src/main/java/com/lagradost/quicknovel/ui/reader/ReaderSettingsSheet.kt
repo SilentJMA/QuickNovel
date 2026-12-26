@@ -41,6 +41,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.lagradost.cloudstream4.compose.RoundedShape
@@ -60,6 +63,7 @@ internal data class ReaderSettingsValues(
     val ttsPitch: Float,
     val fontLabel: String,
     val readerType: ReadingType,
+    val readingMode: ReaderReadingMode,
     val palette: List<Pair<Int, Int>>,
     val savedBackground: Int,
     val savedText: Int,
@@ -95,6 +99,7 @@ internal data class ReaderSettingsActions(
     val onResetReaderType: () -> Unit,
     val onPickFont: () -> Unit,
     val onPickReaderType: () -> Unit,
+    val onPickReadingMode: () -> Unit,
     val onScrollWithVolume: (Boolean) -> Unit,
     val onLockTts: (Boolean) -> Unit,
     val onShowClock: (Boolean) -> Unit,
@@ -145,6 +150,7 @@ internal fun ReaderSettingsSheet(
             Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
+                .semantics { testTagsAsResourceId = true }
         ) {
             SecondaryScrollableTabRow(
                 selectedTabIndex = values.tab.ordinal,
@@ -199,6 +205,12 @@ private fun ReaderDisplaySettings(values: ReaderSettingsValues, actions: ReaderS
     ReaderCheck(stringResource(R.string.selectable_text), values.selectableText, actions.onSelectableText)
     ReaderCheck(stringResource(R.string.keep_screen_active), values.keepScreenActive, actions.onKeepScreenActive)
     ReaderCheck(stringResource(R.string.show_authors_notes), values.authorNotes, actions.onAuthorNotes)
+    ReaderLabel(stringResource(R.string.reading_mode))
+    ReaderValueButton(
+        value = stringResource(values.readingMode.labelRes),
+        onClick = actions.onPickReadingMode,
+        modifier = Modifier.testTag(ReaderTags.SETTINGS_MODE),
+    )
     ReaderLabel(stringResource(R.string.scroll_type))
     ReaderValueButton(
         value = stringResource(values.readerType.stringRes),
@@ -369,10 +381,15 @@ private fun ReaderLabel(label: String) {
 }
 
 @Composable
-private fun ReaderValueButton(value: String, onClick: () -> Unit, onReset: (() -> Unit)? = null) {
+private fun ReaderValueButton(
+    value: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    onReset: (() -> Unit)? = null,
+) {
     var menu by remember { mutableStateOf(false) }
     val resetLabel = stringResource(R.string.reset_value)
-    Box {
+    Box(modifier) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()

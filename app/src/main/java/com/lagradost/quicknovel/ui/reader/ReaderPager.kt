@@ -7,11 +7,15 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import com.lagradost.quicknovel.ui.ScrollIndex
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.launch
 
 @Composable
 internal fun ReaderPager(
@@ -30,10 +34,13 @@ internal fun ReaderPager(
     val pageCount = document.pages.size
     if (pageCount == 0) return
 
-    val pagerState = rememberPagerState(pageCount = { pageCount })
+    val initialPage = anchor?.let { document.indexOfPage(it) }?.coerceIn(0, pageCount - 1) ?: 0
+    val pagerState = rememberPagerState(initialPage = initialPage, pageCount = { pageCount })
     val density = LocalDensity.current
     val horizontal = with(density) { style.horizontalPaddingPx.toDp() }
     val vertical = with(density) { style.verticalPaddingPx.toDp() }
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val scope = rememberCoroutineScope()
 
     LaunchedEffect(document, anchor?.index, anchor?.char) {
         if (anchor == null) return@LaunchedEffect
@@ -53,7 +60,6 @@ internal fun ReaderPager(
         }
     }
 
-
     LaunchedEffect(pageTurns, pagerState, pageCount) {
         pageTurns.collect { delta ->
             if (pagerState.isScrollInProgress) return@collect
@@ -70,6 +76,15 @@ internal fun ReaderPager(
             }
     }
 
+    val turnPage: (Int) -> Unit = { delta ->
+        if (!pagerState.isScrollInProgress) {
+            val target = (pagerState.currentPage + delta).coerceIn(0, pageCount - 1)
+            if (target != pagerState.currentPage) {
+                scope.launch { pagerState.animateScrollToPage(target) }
+            }
+        }
+    }
+
     Box(modifier.fillMaxSize()) {
         HorizontalPager(
             state = pagerState,
@@ -83,7 +98,17 @@ internal fun ReaderPager(
                 style = style,
                 speech = speech,
                 search = search,
-                onTapText = onTapText,
+                onTapText = { x, width ->
+                    if (lockScroll) {
+                        onTapText()
+                    } else {
+                        when (readerTapZone(x, width, isRtl)) {
+                            ReaderTapZone.PREVIOUS -> turnPage(-1)
+                            ReaderTapZone.CHROME -> onTapText()
+                            ReaderTapZone.NEXT -> turnPage(1)
+                        }
+                    }
+                },
                 onNotice = onNotice,
             )
         }

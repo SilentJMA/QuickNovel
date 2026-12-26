@@ -56,6 +56,7 @@ internal fun ReaderChromeHost(chrome: ReaderChrome, viewModel: ReadActivityViewM
     val translationAgentLive by viewModel.mlTranslationAgentLive.observeState()
     val sleepTimerLive by viewModel.ttsTimerLive.observeState()
     val orientationLive by viewModel.orientationLive.observeState()
+    val readingModeLive by viewModel.readingModeLive.observeState()
     val chapterRows by viewModel.chapterRows.observeState()
 
     val textSize = mirrored(textSizeLive, viewModel.textSize)
@@ -67,6 +68,10 @@ internal fun ReaderChromeHost(chrome: ReaderChrome, viewModel: ReadActivityViewM
     val scrollWithVolume = remember { mutableStateOf(viewModel.scrollWithVolume) }
     val lockTts = remember { mutableStateOf(viewModel.ttsLock) }
     val readerType = remember { mutableStateOf(viewModel.readerType) }
+    val readingMode = remember { mutableStateOf(viewModel.readingMode) }
+    LaunchedEffect(readingModeLive) {
+        readingModeLive?.let { readingMode.value = ReaderReadingMode.fromPref(it) }
+    }
     val authorNotes = remember {
         mutableStateOf(AppSettings(context.applicationContext).reader.authorNotes.get())
     }
@@ -99,6 +104,7 @@ internal fun ReaderChromeHost(chrome: ReaderChrome, viewModel: ReadActivityViewM
         ttsPitch = ttsPitch.value,
         fontLabel = font.value.takeIf { it.isNotBlank() }?.let { parseFontFileName(it) }.orEmpty(),
         readerType = readerType.value,
+        readingMode = readingMode.value,
         palette = palette,
         savedBackground = backgroundLive ?: viewModel.backgroundColor,
         savedText = textColorLive ?: viewModel.textColor,
@@ -153,6 +159,9 @@ internal fun ReaderChromeHost(chrome: ReaderChrome, viewModel: ReadActivityViewM
         },
         onPickReaderType = {
             chrome.ask(ReaderPicker.ReadingTypes(ReadingType.entries.indexOf(readerType.value)))
+        },
+        onPickReadingMode = {
+            chrome.ask(ReaderPicker.ReadingModes(ReaderReadingMode.entries.indexOf(readingMode.value)))
         },
         onScrollWithVolume = { scrollWithVolume.value = it; viewModel.scrollWithVolume = it },
         onLockTts = { lockTts.value = it; viewModel.ttsLock = it },
@@ -391,6 +400,10 @@ private fun answerPicker(viewModel: ReadActivityViewModel, picker: ReaderPicker,
 
         is ReaderPicker.ReadingTypes -> {
             viewModel.readerType = ReadingType.entries.getOrNull(index) ?: ReadingType.DEFAULT
+        }
+
+        is ReaderPicker.ReadingModes -> {
+            viewModel.readingMode = ReaderReadingMode.entries.getOrNull(index) ?: ReaderReadingMode.PAGE
         }
 
         is ReaderPicker.TranslateFrom -> {

@@ -77,6 +77,14 @@ internal fun ReaderPickerDialog(
             confirm = onPick,
         )
 
+        is ReaderPicker.ReadingModes -> SingleSelectDialog(
+            title = stringResource(R.string.reading_mode),
+            entries = ReaderReadingMode.entries.map { context.getString(it.labelRes) },
+            selectedIndex = picker.selected,
+            dismiss = onDismiss,
+            confirm = onPick,
+        )
+
         is ReaderPicker.TranslateFrom -> SingleSelectDialog(
             title = stringResource(R.string.translate_from),
             entries = picker.entries.map { (key, value) -> "${SubtitleHelper.getFlagFromIso(key)} $value" },

@@ -20,6 +20,7 @@ internal sealed interface ReaderPicker {
     data class Voices(val choices: List<ReaderVoice>, val selected: Int) : ReaderPicker
     data class SleepTimer(val selected: Int) : ReaderPicker
     data class ReadingTypes(val selected: Int) : ReaderPicker
+    data class ReadingModes(val selected: Int) : ReaderPicker
     data class TranslateFrom(val entries: List<Pair<String, String>>, val selected: Int) : ReaderPicker
     data class TranslateTo(val entries: List<Pair<String, String>>, val selected: Int) : ReaderPicker
 }

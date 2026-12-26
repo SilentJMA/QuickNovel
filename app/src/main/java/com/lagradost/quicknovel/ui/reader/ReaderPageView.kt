@@ -1,11 +1,11 @@
 package com.lagradost.quicknovel.ui.reader
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -14,7 +14,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -22,6 +23,7 @@ import androidx.compose.ui.graphics.asComposePath
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -39,6 +41,7 @@ internal object ReaderTags {
     const val TOOLBAR = "reader.toolbar"
     const val SENTENCE = "tts.sentence"
     const val WORD = "tts.word"
+    const val SETTINGS_MODE = "reader.settings.mode"
 }
 
 /** The sentence being spoken and, inside it, the word the engine is on. */
@@ -62,15 +65,39 @@ internal fun ReaderPageView(
     speech: ReaderSpeech?,
     search: List<ReaderSearchMark>,
     modifier: Modifier = Modifier,
-    onTapText: () -> Unit,
+    onTapText: ((x: Float, width: Float) -> Unit)?,
     onNotice: (ReaderNotice) -> Unit,
 ) {
     Box(modifier = modifier.clipToBounds().testTag(ReaderTags.PAGE)) {
-        if (page.body == null && page.title == null) {
-            ReaderNoticeView(page.notice, style, onNotice)
+        if (page.isNotice) {
+            ReaderNoticePage(page.notice, style, onTapText, onNotice)
         } else {
             ReaderTextPage(page, style, speech, search, onTapText)
         }
+    }
+}
+
+@Composable
+private fun ReaderNoticePage(
+    notice: ReaderNotice?,
+    style: ReaderStyle,
+    onTapText: ((x: Float, width: Float) -> Unit)?,
+    onNotice: (ReaderNotice) -> Unit,
+) {
+    val currentOnTapText by rememberUpdatedState(onTapText)
+    val actionable = notice is ReaderNotice.ChapterLink || (notice is ReaderNotice.Failed && notice.retryable)
+    Box(
+        Modifier
+            .fillMaxSize()
+            .then(
+                if (actionable || onTapText == null) Modifier else Modifier.pointerInput(Unit) {
+                    detectTapGestures { offset ->
+                        currentOnTapText?.invoke(offset.x, size.width.toFloat())
+                    }
+                }
+            )
+    ) {
+        ReaderNoticeView(notice, style, onNotice)
     }
 }
 
@@ -80,7 +107,7 @@ private fun ReaderTextPage(
     style: ReaderStyle,
     speech: ReaderSpeech?,
     search: List<ReaderSearchMark>,
-    onTapText: () -> Unit,
+    onTapText: ((x: Float, width: Float) -> Unit)?,
 ) {
     val sentenceColor = Color(style.textColor).copy(alpha = 0.24f)
     val wordColor = Color(style.textColor).copy(alpha = 0.5f)
@@ -92,14 +119,17 @@ private fun ReaderTextPage(
     val wordBounds = onThisChapter?.word?.let { page.selectionBounds(it.first, it.last + 1) }
     val marks = search.filter { it.chapter == page.chapter }
     val pageText = page.body?.text?.toString().orEmpty()
+    val currentOnTapText by rememberUpdatedState(onTapText)
 
     Box(
         Modifier
             .fillMaxWidth()
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = onTapText,
+            .then(
+                if (onTapText == null) Modifier else Modifier.pointerInput(Unit) {
+                    detectTapGestures { offset ->
+                        currentOnTapText?.invoke(offset.x, size.width.toFloat())
+                    }
+                }
             )
             .semantics(mergeDescendants = true) {
                 text = AnnotatedString(pageText)

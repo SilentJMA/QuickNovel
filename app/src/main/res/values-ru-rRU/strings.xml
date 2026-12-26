@@ -117,6 +117,9 @@
     <string name="reset_value">Сбросить по умолчанию</string>
     <string name="text_font">Шрифт текста</string>
     <string name="scroll_type">Тип прокрутки</string>
+    <string name="reading_mode">Режим чтения</string>
+    <string name="reading_mode_page">Страница</string>
+    <string name="reading_mode_scroll">Вертикальная прокрутка</string>
     <string name="no_chapters_found">Главы не найдены</string>
     <string name="error_loading_novel">Ошибка загрузки новеллы</string>
 

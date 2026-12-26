@@ -142,12 +142,6 @@ class UIPreferences(preferences: PreferenceStore) {
     init {
         migrateThemePreferences(preferences)
     }
-    val primaryColor = preferences.getString(
-        "primary_color_key", "Normal"
-    )
-    val theme = preferences.getString(
-        "theme_key", "AmoledLight"
-    )
     val themeMode = preferences.getString(
         ThemePrefKeys.MODE, AppThemeMode.SYSTEM.prefValue
     )

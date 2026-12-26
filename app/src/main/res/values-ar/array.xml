@@ -33,62 +33,6 @@
         <item>list</item>
     </string-array>
 
-    <string-array name="themes_names">
-        <item>داكن</item>
-        <item>رمادي</item>
-        <item>Amoled</item>
-        <item>Flashbang</item>
-        <item>Material You</item>
-    </string-array>
-    <string-array name="themes_names_values">
-        <item>AmoledLight</item>
-        <item>Black</item>
-        <item>Amoled</item>
-        <item>Light</item>
-        <item>Monet</item>
-    </string-array>
-
-    <string-array name="themes_overlay_names">
-        <item>عادي</item>
-        <item>وردي قرنفلي</item>
-        <item>أخضر داكن</item>
-        <item>كستنائي</item>
-        <item>أزرق بحري</item>
-        <item>رمادي</item>
-        <item>أبيض</item>
-        <item>بني</item>
-        <item>بارد</item>
-        <item>ناري</item>
-        <item>بنفسجي</item>
-        <item>أخضر</item>
-        <item>تفاحي</item>
-        <item>موز</item>
-        <item>حفلة</item>
-        <item>وردي</item>
-        <item>Material You</item>
-        <item>Material You (ثانوي)</item>
-    </string-array>
-    <string-array name="themes_overlay_names_values">
-        <item>Normal</item>
-        <item>CarnationPink</item>
-        <item>DarkGreen</item>
-        <item>Maroon</item>
-        <item>NavyBlue</item>
-        <item>Grey</item>
-        <item>White</item>
-        <item>Brown</item>
-        <item>Blue</item>
-        <item>Red</item>
-        <item>Purple</item>
-        <item>Green</item>
-        <item>GreenApple</item>
-        <item>Banana</item>
-        <item>Party</item>
-        <item>Pink</item>
-        <item>Monet</item>
-        <item>Monet2</item>
-    </string-array>
-
     <array name="readerBgColors">
         <item>@color/readerBackground</item>
         <item>#2B2C30</item>

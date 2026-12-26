@@ -10,7 +10,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.foundation.layout.RowScope
 import androidx.core.content.ContextCompat
 import com.lagradost.cloudstream4.rememberAppSettings
 import com.lagradost.quicknovel.CommonActivity.activity

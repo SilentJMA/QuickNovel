@@ -1,3 +1,4 @@
+// Palette values follow Material Theme Builder schemes; Catppuccin and Nord palettes are MIT-licensed.
 package com.lagradost.cloudstream4.theme
 
 import android.content.Context

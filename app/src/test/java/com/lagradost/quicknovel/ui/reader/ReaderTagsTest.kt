@@ -16,11 +16,18 @@ class ReaderTagsTest {
         assertEquals("reader.toolbar", ReaderTags.TOOLBAR)
         assertEquals("tts.sentence", ReaderTags.SENTENCE)
         assertEquals("tts.word", ReaderTags.WORD)
+        assertEquals("reader.settings.mode", ReaderTags.SETTINGS_MODE)
     }
 
     @Test
     fun everyTag_isFoundExactlyOnce() {
-        val tags = listOf(ReaderTags.PAGE, ReaderTags.TOOLBAR, ReaderTags.SENTENCE, ReaderTags.WORD)
+        val tags = listOf(
+            ReaderTags.PAGE,
+            ReaderTags.TOOLBAR,
+            ReaderTags.SENTENCE,
+            ReaderTags.WORD,
+            ReaderTags.SETTINGS_MODE,
+        )
 
         assertEquals(tags.size, tags.toSet().size)
     }

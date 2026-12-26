@@ -20,8 +20,9 @@ works as a plain EPUB reader.
 
 QuickNovel was written by [LagradOst](https://github.com/LagradOst). This repository is a fork of
 [his project](https://github.com/LagradOst/QuickNovel): every scraper, the download engine and the
-reader are his work and stay under his licence here. The fork keeps that foundation and reworks the
-library, the search screen and the downloads screen on top of it.
+reader are his work and stay under his licence here. The fork keeps that foundation and rebuilds the
+interface — library, search, history, downloads, updates, settings, OPDS and the reader chrome — in
+Jetpack Compose.
 
 This is a personal project. I adjust the app to match my own preferences, and this fork has nothing to
 do with the original QuickNovel beyond the code it inherited: nothing here is endorsed by or supported
@@ -44,6 +45,8 @@ this build — the two cannot be installed side by side.
   library.
 - **EPUB reader.** Text size, font, colours and themes, page turns, text-to-speech with a playback
   notification, and support for handing a book to an external reader.
+- **Themes.** Fifteen colour palettes with light, dark and system modes, a pure-black AMOLED option,
+  and instant switching; your existing theme choice is migrated automatically.
 - **Chapter list.** Filter chapters by title and see at a glance which ones are already stored on disk
   and which still have to be fetched.
 - **Search inside a book.** Look up a word across the chapters you have locally; every match is
@@ -64,7 +67,7 @@ this build — the two cannot be installed side by side.
 
 ## Screenshots
 
-<img src="./.github/library.jpg" height="400"/><img src="./.github/search.jpg" height="400"/><img src="./.github/history.jpg" height="400"/><img src="./.github/updates.jpg" height="400"/>
+<img src="./.github/library.jpg" height="400"/><img src="./.github/search.jpg" height="400"/><img src="./.github/history.jpg" height="400"/><img src="./.github/updates.jpg" height="400"/><img src="./.github/theme.jpg" height="400"/>
 
 ## Providers
 

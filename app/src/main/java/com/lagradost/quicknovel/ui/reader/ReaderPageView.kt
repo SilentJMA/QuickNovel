@@ -1,7 +1,6 @@
 package com.lagradost.quicknovel.ui.reader
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,10 +22,10 @@ import androidx.compose.ui.graphics.asComposePath
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
@@ -65,14 +64,14 @@ internal fun ReaderPageView(
     speech: ReaderSpeech?,
     search: List<ReaderSearchMark>,
     modifier: Modifier = Modifier,
-    onTapText: ((x: Float, width: Float) -> Unit)?,
+    onTapAction: (() -> Unit)?,
     onNotice: (ReaderNotice) -> Unit,
 ) {
     Box(modifier = modifier.clipToBounds().testTag(ReaderTags.PAGE)) {
         if (page.isNotice) {
-            ReaderNoticePage(page.notice, style, onTapText, onNotice)
+            ReaderNoticePage(page.notice, style, onTapAction, onNotice)
         } else {
-            ReaderTextPage(page, style, speech, search, onTapText)
+            ReaderTextPage(page, style, speech, search, onTapAction)
         }
     }
 }
@@ -81,21 +80,19 @@ internal fun ReaderPageView(
 private fun ReaderNoticePage(
     notice: ReaderNotice?,
     style: ReaderStyle,
-    onTapText: ((x: Float, width: Float) -> Unit)?,
+    onTapAction: (() -> Unit)?,
     onNotice: (ReaderNotice) -> Unit,
 ) {
-    val currentOnTapText by rememberUpdatedState(onTapText)
-    val actionable = notice is ReaderNotice.ChapterLink || (notice is ReaderNotice.Failed && notice.retryable)
+    val currentOnTapAction by rememberUpdatedState(onTapAction)
     Box(
         Modifier
             .fillMaxSize()
-            .then(
-                if (actionable || onTapText == null) Modifier else Modifier.pointerInput(Unit) {
-                    detectTapGestures { offset ->
-                        currentOnTapText?.invoke(offset.x, size.width.toFloat())
-                    }
+            .semantics {
+                if (currentOnTapAction != null) onClick {
+                    currentOnTapAction?.invoke()
+                    true
                 }
-            )
+            }
     ) {
         ReaderNoticeView(notice, style, onNotice)
     }
@@ -107,7 +104,7 @@ private fun ReaderTextPage(
     style: ReaderStyle,
     speech: ReaderSpeech?,
     search: List<ReaderSearchMark>,
-    onTapText: ((x: Float, width: Float) -> Unit)?,
+    onTapAction: (() -> Unit)?,
 ) {
     val sentenceColor = Color(style.textColor).copy(alpha = 0.24f)
     val wordColor = Color(style.textColor).copy(alpha = 0.5f)
@@ -119,20 +116,17 @@ private fun ReaderTextPage(
     val wordBounds = onThisChapter?.word?.let { page.selectionBounds(it.first, it.last + 1) }
     val marks = search.filter { it.chapter == page.chapter }
     val pageText = page.body?.text?.toString().orEmpty()
-    val currentOnTapText by rememberUpdatedState(onTapText)
+    val currentOnTapAction by rememberUpdatedState(onTapAction)
 
     Box(
         Modifier
             .fillMaxWidth()
-            .then(
-                if (onTapText == null) Modifier else Modifier.pointerInput(Unit) {
-                    detectTapGestures { offset ->
-                        currentOnTapText?.invoke(offset.x, size.width.toFloat())
-                    }
-                }
-            )
             .semantics(mergeDescendants = true) {
                 text = AnnotatedString(pageText)
+                if (currentOnTapAction != null) onClick {
+                    currentOnTapAction?.invoke()
+                    true
+                }
             }
     ) {
         Canvas(Modifier.fillMaxWidth().pageSize(page)) {

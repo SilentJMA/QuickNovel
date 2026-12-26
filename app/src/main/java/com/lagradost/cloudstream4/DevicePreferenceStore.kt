@@ -4,6 +4,10 @@ import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import com.lagradost.cloudstream4.theme.AppTheme
+import com.lagradost.cloudstream4.theme.AppThemeMode
+import com.lagradost.cloudstream4.theme.ThemePrefKeys
+import com.lagradost.cloudstream4.theme.migrateThemePreferences
 import com.lagradost.quicknovel.network.CloudflareSettings
 import com.lagradost.quicknovel.ui.common.ChapterSortingMethodType
 import com.lagradost.quicknovel.ui.common.SortingMethodType
@@ -135,11 +139,23 @@ class UpdatePreferences(preferences: PreferenceStore) {
 }
 
 class UIPreferences(preferences: PreferenceStore) {
+    init {
+        migrateThemePreferences(preferences)
+    }
     val primaryColor = preferences.getString(
         "primary_color_key", "Normal"
     )
     val theme = preferences.getString(
         "theme_key", "AmoledLight"
+    )
+    val themeMode = preferences.getString(
+        ThemePrefKeys.MODE, AppThemeMode.SYSTEM.prefValue
+    )
+    val appTheme = preferences.getString(
+        ThemePrefKeys.THEME, AppTheme.DEFAULT.prefValue
+    )
+    val themeAmoled = preferences.getBoolean(
+        ThemePrefKeys.AMOLED, false
     )
     val ratingFormat = preferences.getString(
         "rating_format",

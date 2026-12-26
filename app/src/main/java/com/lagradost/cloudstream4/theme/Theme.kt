@@ -3,6 +3,7 @@ package com.lagradost.cloudstream4.theme
 import androidx.compose.animation.core.InfiniteTransition
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -12,6 +13,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 
 enum class CloudStreamThemeMode {
     /** "Black" standard dark, #111111 backgrounds */
@@ -101,6 +103,19 @@ private fun CloudStreamColorScheme.toMaterial3ColorScheme() = if (isLight) {
 
 internal val LocalSharedInfiniteTransition = staticCompositionLocalOf<InfiniteTransition> { throw NotImplementedError() }
 
+@Composable
+fun appThemeScheme(theme: AppTheme, mode: AppThemeMode, amoled: Boolean): ColorScheme {
+    val isDark = resolveIsDark(mode, isSystemInDarkTheme())
+    val context = LocalContext.current
+    return remember(theme, isDark, amoled, context) {
+        if (theme == AppTheme.MONET) {
+            dynamicThemeScheme(context, isDark, amoled)
+        } else {
+            paletteScheme(theme, isDark, amoled)
+        }
+    }
+}
+
 /**
  * Global synchronized animation, so many items in e.g. a LazyList can animate at the same time,
  * even if they appeared at different times
@@ -110,22 +125,26 @@ internal val LocalSharedInfiniteTransition = staticCompositionLocalOf<InfiniteTr
 fun MaterialTheme.infiniteSharedTransition() = LocalSharedInfiniteTransition.current
 
 @Composable
-fun CloudStreamPreviewTheme(content: @Composable () -> Unit) {
-    CloudStreamTheme(content = content)
+fun CloudStreamPreviewTheme(
+    theme: AppTheme = AppTheme.DEFAULT,
+    amoled: Boolean = false,
+    content: @Composable () -> Unit,
+) {
+    CloudStreamTheme(theme = theme, amoled = amoled, content = content)
 }
 
 @Composable
 fun CloudStreamTheme(
-    mode: CloudStreamThemeMode = CloudStreamThemeMode.FollowSystem,
-    primaryColor: CloudStreamPrimaryColor = CloudStreamPrimaryColor.NORMAL,
+    mode: AppThemeMode = AppThemeMode.SYSTEM,
+    theme: AppTheme = AppTheme.DEFAULT,
+    amoled: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val csColors = modeToTheme(mode, primaryColor)
+    val colorScheme = appThemeScheme(theme, mode, amoled)
     val globalTransition = rememberInfiniteTransition(label = "GlobalSharedTransition")
-    // We do not provide csColors as a global, because people should use MaterialTheme directly instead
     CompositionLocalProvider(LocalSharedInfiniteTransition provides globalTransition) {
         MaterialTheme(
-            colorScheme = csColors.toMaterial3ColorScheme(),
+            colorScheme = colorScheme,
             content = content,
             typography = AppFont.typography
         )

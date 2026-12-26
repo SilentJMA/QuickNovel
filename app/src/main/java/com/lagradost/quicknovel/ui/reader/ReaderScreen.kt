@@ -81,6 +81,7 @@ internal data class ReaderUi(
     val searchTotal: Int,
     val lockScroll: Boolean,
     val pageTurns: Flow<Int>,
+    val readingMode: ReaderReadingMode,
 )
 
 internal data class ReaderActions(
@@ -116,18 +117,33 @@ internal fun ReaderScreen(
             .semantics { testTagsAsResourceId = true }
     ) {
         when (val status = ui.status) {
-            is ReaderStatus.Ready -> ReaderPager(
-                document = status.document,
-                style = style,
-                speech = ui.speech,
-                search = ui.search,
-                anchor = ui.anchor,
-                lockScroll = ui.lockScroll,
-                onPosition = actions.onPosition,
-                onTapText = actions.onToggleChrome,
-                onNotice = actions.onNotice,
-                pageTurns = ui.pageTurns,
-            )
+            is ReaderStatus.Ready -> if (ui.readingMode == ReaderReadingMode.SCROLL) {
+                ReaderScroll(
+                    document = status.document,
+                    style = style,
+                    speech = ui.speech,
+                    search = ui.search,
+                    anchor = ui.anchor,
+                    lockScroll = ui.lockScroll,
+                    onPosition = actions.onPosition,
+                    onTapText = actions.onToggleChrome,
+                    onNotice = actions.onNotice,
+                    pageTurns = ui.pageTurns,
+                )
+            } else {
+                ReaderPager(
+                    document = status.document,
+                    style = style,
+                    speech = ui.speech,
+                    search = ui.search,
+                    anchor = ui.anchor,
+                    lockScroll = ui.lockScroll,
+                    onPosition = actions.onPosition,
+                    onTapText = actions.onToggleChrome,
+                    onNotice = actions.onNotice,
+                    pageTurns = ui.pageTurns,
+                )
+            }
 
             is ReaderStatus.Failed -> ReaderMessage(status.message, style, loading = false)
             is ReaderStatus.Loading -> ReaderMessage(status.message, style, loading = true)

@@ -57,6 +57,7 @@ internal fun ReaderRoute(
     val ttsStatus by viewModel.ttsStatus.observeState()
     val ttsRemaining by viewModel.ttsTimeRemaining.observeState()
     val searchOutcome by viewModel.searchOutcome.observeState()
+    val readingModeLive by viewModel.readingModeLive.observeState()
 
     val textColor by viewModel.textColorLive.observeState()
     val backgroundColor by viewModel.backgroundColorLive.observeState()
@@ -144,17 +145,19 @@ internal fun ReaderRoute(
         onPosition = { page, index, count ->
             pageIndex = index + 1
             pageCount = count
-            anchor = page.scrollIndex()
-            val first = page.firstLine()
-            viewModel.onScroll(
-                ScrollVisibilityIndex(
-                    firstInMemory = first,
-                    lastInMemory = page.lastLine(),
-                    firstFullyVisible = first,
-                    lastHalfVisible = null,
-                    firstFullyVisibleUnderLine = first,
+            if (!page.isNotice) {
+                anchor = page.scrollIndex()
+                val first = page.firstLine()
+                viewModel.onScroll(
+                    ScrollVisibilityIndex(
+                        firstInMemory = first,
+                        lastInMemory = page.lastLine(),
+                        firstFullyVisible = first,
+                        lastHalfVisible = null,
+                        firstFullyVisibleUnderLine = first,
+                    )
                 )
-            )
+            }
         },
     )
 
@@ -207,6 +210,7 @@ internal fun ReaderRoute(
                 searchTotal = searchOutcome?.hits?.size ?: 0,
                 lockScroll = runningTts && viewModel.ttsLock,
                 pageTurns = pageTurns,
+                readingMode = ReaderReadingMode.fromPref(readingModeLive ?: viewModel.readingMode.prefValue),
             ),
             actions = actions,
         )

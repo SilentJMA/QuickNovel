@@ -1,0 +1,106 @@
+package com.lagradost.quicknovel.ui.reader
+
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import com.lagradost.quicknovel.ui.ScrollIndex
+import kotlinx.coroutines.flow.Flow
+
+@Composable
+internal fun ReaderScroll(
+    document: ReaderDocument,
+    style: ReaderStyle,
+    speech: ReaderSpeech?,
+    search: List<ReaderSearchMark>,
+    anchor: ScrollIndex?,
+    lockScroll: Boolean,
+    pageTurns: Flow<Int>,
+    modifier: Modifier = Modifier,
+    onPosition: (page: ReaderPage, index: Int, count: Int) -> Unit,
+    onTapText: () -> Unit,
+    onNotice: (ReaderNotice) -> Unit,
+) {
+    val pageCount = document.pages.size
+    if (pageCount == 0) return
+
+    val density = LocalDensity.current
+    val horizontal = with(density) { style.horizontalPaddingPx.toDp() }
+    val vertical = with(density) { style.verticalPaddingPx.toDp() }
+    val initialPage = anchor?.let { document.indexOfPage(it) }?.coerceIn(0, pageCount - 1) ?: 0
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = initialPage)
+    val lockScrollNow by rememberUpdatedState(lockScroll)
+    val onTapNow by rememberUpdatedState(onTapText)
+
+    LaunchedEffect(document, anchor?.index, anchor?.char) {
+        if (anchor == null) return@LaunchedEffect
+        val target = document.indexOfPage(anchor).coerceIn(0, pageCount - 1)
+        if (listState.firstVisibleItemIndex != target) {
+            listState.scrollToItem(target)
+        }
+    }
+
+    val spokenChar = speech?.sentence?.first
+    val spokenChapter = speech?.chapter
+    LaunchedEffect(document, spokenChapter, spokenChar) {
+        if (spokenChar == null || spokenChapter == null) return@LaunchedEffect
+        val target = document.indexOfPage(spokenChapter, spokenChar) ?: return@LaunchedEffect
+        if (target != listState.firstVisibleItemIndex) {
+            listState.animateScrollToItem(target)
+        }
+    }
+
+    LaunchedEffect(pageTurns, listState, document) {
+        pageTurns.collect { delta ->
+            if (delta == 0 || lockScrollNow) return@collect
+            val viewport = listState.layoutInfo.viewportSize.height.toFloat()
+            if (viewport > 0f) listState.animateScrollBy(delta * viewport)
+        }
+    }
+
+    LaunchedEffect(listState, document) {
+        snapshotFlow { listState.firstVisibleItemIndex to listState.isScrollInProgress }
+            .collect { (index, scrolling) ->
+                if (scrolling) return@collect
+                document.pages.getOrNull(index)?.let { onPosition(it, index, pageCount) }
+            }
+    }
+
+    Box(
+        modifier
+            .fillMaxSize()
+            .pointerInput(Unit) {
+                detectTapGestures { onTapNow() }
+            }
+    ) {
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = horizontal, vertical = vertical),
+            userScrollEnabled = !lockScroll,
+        ) {
+            items(document.pages, key = { it.identity }) { page ->
+                ReaderPageView(
+                    page = page,
+                    style = style,
+                    speech = speech,
+                    search = search,
+                    onTapText = null,
+                    onNotice = onNotice,
+                )
+            }
+        }
+    }
+}

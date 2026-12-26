@@ -43,6 +43,8 @@ internal class ReaderPage(
     private val titleGap: Int,
     private val innerIndexFor: (Int) -> Int,
 ) {
+    val isNotice: Boolean get() = body == null && title == null
+
     val titleHeight: Int get() = title?.let { it.height + titleGap } ?: 0
 
     val innerIndex: Int get() = innerIndexFor(startChar)

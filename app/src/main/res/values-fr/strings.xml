@@ -235,6 +235,9 @@
     <string name="show_battery">Afficher la batterie</string>
     <string name="show_time">Afficher l\'heure</string>
     <string name="scroll_type">Type de défilement</string>
+    <string name="reading_mode">Mode de lecture</string>
+    <string name="reading_mode_page">Page</string>
+    <string name="reading_mode_scroll">Défilement vertical</string>
     <string name="inf_scroll">Défilement infini</string>
     <string name="button_scroll">Boutons de chapitre</string>
     <string name="overscroll_scroll">Surdéfilement</string>

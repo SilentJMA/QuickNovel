@@ -146,6 +146,9 @@
     <string name="reset_value">Reset to default</string>
     <string name="text_font">Text Font</string>
     <string name="scroll_type">Scroll Type</string>
+    <string name="reading_mode">Reading mode</string>
+    <string name="reading_mode_page">Page</string>
+    <string name="reading_mode_scroll">Vertical scroll</string>
     <string name="no_chapters_found">No chapters found</string>
     <string name="error_loading_novel">Error loading novel</string>
 

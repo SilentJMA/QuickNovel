@@ -106,6 +106,9 @@
 
     <!-- Comportamiento del Lector -->
     <string name="scroll_type">Tipo de desplazamiento</string>
+    <string name="reading_mode">Modo de lectura</string>
+    <string name="reading_mode_page">Página</string>
+    <string name="reading_mode_scroll">Desplazamiento vertical</string>
     <string name="inf_scroll">Desplazamiento infinito</string>
     <string name="button_scroll">Botones de capítulos</string>
     <string name="overscroll_scroll">Efecto de rebote (Overscroll)</string>

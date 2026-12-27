@@ -26,6 +26,9 @@ android {
         applicationId "com.lagradost.quicknovel"
         minSdkVersion 23
         targetSdkVersion 37
+        // Bumped with versionName only: Android refuses to install a lower versionCode, so
+        // keeping it constant across a version line is what lets the app switch between its
+        // own releases in either direction.
         versionCode 67
         versionName "3.9.2"
         // Tag of the release this build came from, compared against the tag of the latest release

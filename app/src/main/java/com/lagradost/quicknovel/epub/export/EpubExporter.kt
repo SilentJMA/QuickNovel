@@ -5,6 +5,7 @@ import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
 import android.provider.OpenableColumns
+import com.lagradost.quicknovel.cover.CustomCover
 import com.lagradost.quicknovel.downloader.BookFileHandle
 import com.lagradost.quicknovel.ui.common.ImmutableSearchResponse
 import kotlinx.coroutines.Dispatchers
@@ -72,7 +73,8 @@ fun exportSourceOf(context: Context, response: ImmutableSearchResponse): EpubExp
         author = response.author,
         synopsis = response.synopsis,
         chaptersDir = handle.directoryFile(),
-        coverFile = handle.posterFile().takeIf { it.isFile },
+        coverFile = CustomCover.existingFile(context, response.id)
+            ?: handle.posterFile().takeIf { it.isFile },
         offset = response.downloadState?.downloadOffset ?: 0,
         knownChapterCount = response.chapters,
     )

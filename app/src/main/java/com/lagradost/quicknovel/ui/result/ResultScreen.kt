@@ -104,6 +104,8 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
@@ -154,6 +156,9 @@ import com.lagradost.quicknovel.ui.common.SearchResponseOperation
 import com.lagradost.quicknovel.ui.common.chapterSortingMethods
 import com.lagradost.quicknovel.ui.common.html
 import com.lagradost.quicknovel.ui.common.loading
+import com.lagradost.quicknovel.ui.cover.CoverEditor
+import com.lagradost.quicknovel.ui.cover.CoverOptionsSheet
+import com.lagradost.quicknovel.ui.cover.isInLibrary
 import com.lagradost.quicknovel.ui.download.DownloadPageAction
 import com.lagradost.quicknovel.ui.mainpage.MainPageAction
 import com.lagradost.quicknovel.ui.result.ResultPageAction.ChapterAction
@@ -557,9 +562,13 @@ object ResultScreen {
         val response = state.response ?: return
         // val scrollState = rememberScrollState()
         val posterInteractionSource = remember { MutableInteractionSource() }
+        val posterCoverInteractionSource = remember { MutableInteractionSource() }
         val posterBigInteractionSource = remember { MutableInteractionSource() }
 
         val isPosterShown = remember { mutableStateOf(false) }
+        var coverActionsShown by remember { mutableStateOf(false) }
+        val coverAvailable = response.id?.let(::isInLibrary) == true
+        val coverLabel = stringResource(R.string.cover_choose)
 
         val tabNames = persistentListOf(
             R.string.novel
@@ -670,10 +679,6 @@ object ResultScreen {
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
                             .size(width = 100.dp, height = 150.dp)
-                            .indication(
-                                interactionSource = posterInteractionSource,
-                                indication = ripple()
-                            )
                             .rounded(),
                         model = response.imageRequest(),
                         contentDescription = stringResource(R.string.poster_descript),
@@ -736,8 +741,8 @@ object ResultScreen {
 
             LazyColumn(modifier = Modifier.fillMaxSize(), state = outerListState) {
                 item(key = "top spacer") {
-                    Spacer(
-                        Modifier
+                    Box(
+                        modifier = Modifier
                             .height(170.dp + padding.calculateTopPadding())
                             .fillMaxWidth()
                             .clickable(
@@ -746,7 +751,26 @@ object ResultScreen {
                                 onClick = {
                                     isPosterShown.value = !isPosterShown.value
                                 })
-                    )
+                    ) {
+                        if (coverAvailable && scrollAlpha.value == 0f) {
+                            Spacer(
+                                modifier = Modifier
+                                    .padding(start = padding.calculateStartPadding(LocalLayoutDirection.current))
+                                    .padding(end = padding.calculateEndPadding(LocalLayoutDirection.current))
+                                    .padding(top = padding.calculateTopPadding())
+                                    .padding(10.dp)
+                                    .size(width = 100.dp, height = 150.dp)
+                                    .rounded()
+                                    .clickable(
+                                        interactionSource = posterCoverInteractionSource,
+                                        indication = ripple(),
+                                        onClickLabel = coverLabel,
+                                        onClick = { coverActionsShown = true },
+                                    )
+                                    .semantics { contentDescription = coverLabel }
+                            )
+                        }
+                    }
                 }
                 if (tabNames.size > 1) {
                     item(key = "tab layout") {
@@ -809,6 +833,23 @@ object ResultScreen {
                             }
                         }
                     }
+                }
+            }
+
+            CoverEditor(bookId = response.id) { cover ->
+                if (coverActionsShown) {
+                    CoverOptionsSheet(
+                        hasCustomCover = cover.hasCustomCover,
+                        onDismiss = { coverActionsShown = false },
+                        onChooseCover = {
+                            coverActionsShown = false
+                            cover.pickImage()
+                        },
+                        onRestoreOriginal = {
+                            coverActionsShown = false
+                            cover.restoreOriginal()
+                        },
+                    )
                 }
             }
 

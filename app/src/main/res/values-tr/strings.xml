@@ -250,4 +250,10 @@
     <string name="downgrade_blocked_title">Android bu yüklemeyi engelliyor</string>
     <string name="downgrade_blocked_body">QuickNovel %1$d, yüklü %2$d sürümünün üzerine yüklenemez. APK\'yı kaydet, QuickNovel\'i kaldır, sonra yükle.</string>
     <string name="save_apk">APK kaydet</string>
+    <string name="cover_title">Kapak görseli</string>
+    <string name="cover_choose">Kapak görseli seç</string>
+    <string name="cover_restore">Özgün kapağa dön</string>
+    <string name="cover_rejected_not_an_image">Bu dosya bir görsel değil. JPEG, PNG, GIF veya WebP bir görsel seç.</string>
+    <string name="cover_rejected_too_large">Bu görsel %1$s boyutundan büyük. Daha küçük bir görsel seç.</string>
+    <string name="cover_rejected_unreadable">Bu görsel açılamadı. Başka bir dosya seç.</string>
 </resources>

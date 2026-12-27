@@ -28,6 +28,7 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import coil3.request.error
 import coil3.request.transformations
+import coil3.transform.Transformation
 import com.lagradost.cloudstream4.state.FilterByQuery
 import com.lagradost.cloudstream4.state.SearchableData
 import com.lagradost.cloudstream4.state.SortByName
@@ -64,6 +65,7 @@ import com.lagradost.quicknovel.SearchResponse
 import com.lagradost.quicknovel.SlopStatus
 import com.lagradost.quicknovel.StreamResponse
 import com.lagradost.quicknovel.UserReview
+import com.lagradost.quicknovel.cover.CustomCover
 import com.lagradost.quicknovel.downloader.BookDownloadStatus
 import com.lagradost.quicknovel.downloader.BookState
 import com.lagradost.quicknovel.ui.ReadType
@@ -299,17 +301,38 @@ data class ImmutableSearchResponse(
     val imageRequest
         get() = @Composable {
             val context = LocalContext.current
-            remember(context, posterUrl, posterHeaders) {
+            val coverRevision = id?.let { bookId -> CustomCover.version(context, bookId) } ?: 0L
+            remember(context, posterUrl, posterHeaders, coverRevision) {
                 ImageRequest(context)
             }
         }
     val blurImageRequest
         get() = @Composable {
             val context = LocalContext.current
-            remember(context, posterUrl, posterHeaders) {
+            val coverRevision = id?.let { bookId -> CustomCover.version(context, bookId) } ?: 0L
+            remember(context, posterUrl, posterHeaders, coverRevision) {
                 ImageRequest(context, radius = 100, sample = 3)
             }
         }
+
+    private fun customCoverImageRequest(
+        context: Context,
+        radius: Int,
+        sample: Int,
+        transformations: List<Transformation>,
+    ): ImageRequest? {
+        val bookId = id ?: return null
+        val file = CustomCover.existingFile(context, bookId) ?: return null
+        val revision = CustomCover.version(context, bookId)
+        return ImageRequest.Builder(context)
+            .data(file)
+            .error(R.drawable.error_poster)
+            .crossfade(true)
+            .transformations(transformations)
+            .memoryCacheKey("custom-cover-$bookId-$revision-$radius-$sample")
+            .diskCacheKey("custom-cover-$bookId-$revision")
+            .build()
+    }
 
     fun ImageRequest(
         context: Context,
@@ -322,6 +345,8 @@ data class ImmutableSearchResponse(
                 radius = radius
             )
         ) else emptyList()
+
+        customCoverImageRequest(context, radius, sample, transformations)?.let { return it }
 
         return if (isImported) {
             val file = File(

@@ -374,4 +374,10 @@
     <string name="downgrade_blocked_title">يمنع أندرويد عملية التثبيت هذه</string>
     <string name="downgrade_blocked_body">لا يمكن تثبيت QuickNovel %1$d فوق الإصدار المثبَّت %2$d. احفظ ملف APK، ثم ألغِ تثبيت QuickNovel وثبّته بعد ذلك.</string>
     <string name="save_apk">حفظ ملف APK</string>
+    <string name="cover_title">صورة الغلاف</string>
+    <string name="cover_choose">اختيار صورة الغلاف</string>
+    <string name="cover_restore">العودة إلى الغلاف الأصلي</string>
+    <string name="cover_rejected_not_an_image">هذا الملف ليس صورة. اختر صورة بصيغة JPEG أو PNG أو GIF أو WebP.</string>
+    <string name="cover_rejected_too_large">حجم هذه الصورة أكبر من %1$s. اختر صورة أصغر.</string>
+    <string name="cover_rejected_unreadable">تعذّر فتح هذه الصورة. اختر ملفًا آخر.</string>
 </resources>

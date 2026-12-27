@@ -70,6 +70,8 @@ import com.lagradost.quicknovel.ui.common.SearchResponseOperation
 import com.lagradost.quicknovel.ui.common.downloadOutline
 import com.lagradost.quicknovel.ui.common.html
 import com.lagradost.quicknovel.ui.common.loading
+import com.lagradost.quicknovel.ui.cover.CoverEditor
+import com.lagradost.quicknovel.ui.cover.CoverEditorActions
 import com.lagradost.quicknovel.ui.export.EpubExportAction
 import com.lagradost.quicknovel.ui.result.ResultPageAction
 import com.lagradost.quicknovel.ui.result.ResultScreen
@@ -92,21 +94,28 @@ object MainActivityScreen {
         onAction: (ResultPageAction) -> Unit,
         onDismissRequest: () -> Unit = {},
     ) {
-        val sheetState = rememberModalBottomSheetState()
-        ModalBottomSheet(
-            onDismissRequest = onDismissRequest,
-            containerColor = MaterialTheme.colorScheme.background,
-            contentColor = MaterialTheme.colorScheme.onBackground,
-            dragHandle = {},
-            sheetState = sheetState,
-        ) {
-            val scope = rememberCoroutineScope()
-            InnerContent(state = state, onAction = onAction, onDismissRequest = {
-                scope.launch {
-                    sheetState.hide()
-                    onDismissRequest()
-                }
-            })
+        CoverEditor(bookId = state.response?.id) { cover ->
+            val sheetState = rememberModalBottomSheetState()
+            ModalBottomSheet(
+                onDismissRequest = onDismissRequest,
+                containerColor = MaterialTheme.colorScheme.background,
+                contentColor = MaterialTheme.colorScheme.onBackground,
+                dragHandle = {},
+                sheetState = sheetState,
+            ) {
+                val scope = rememberCoroutineScope()
+                InnerContent(
+                    state = state,
+                    onAction = onAction,
+                    cover = cover,
+                    onDismissRequest = {
+                        scope.launch {
+                            sheetState.hide()
+                            onDismissRequest()
+                        }
+                    },
+                )
+            }
         }
     }
 
@@ -114,6 +123,7 @@ object MainActivityScreen {
     fun InnerContent(
         state: ResultState,
         onAction: (ResultPageAction) -> Unit,
+        cover: CoverEditorActions,
         onDismissRequest: () -> Unit = {},
     ) {
         val innerPadding = PaddingValues(
@@ -134,6 +144,7 @@ object MainActivityScreen {
             ResultScreenImpl(
                 state = state,
                 onAction = onAction,
+                cover = cover,
                 onDismissRequest = onDismissRequest
             )
         }
@@ -283,6 +294,7 @@ object MainActivityScreen {
     fun ResultScreenImpl(
         state: ResultState,
         onAction: (ResultPageAction) -> Unit,
+        cover: CoverEditorActions,
         onDismissRequest: () -> Unit
     ) {
         state.dialog?.let { dialog ->
@@ -503,6 +515,23 @@ object MainActivityScreen {
                     modifier = modifier,
                     response = response,
                 )
+
+                if (cover.available) {
+                    IconTextButton2(
+                        modifier = modifier,
+                        onClick = cover.pickImage,
+                        icon = painterResource(R.drawable.preview_24px),
+                        text = stringResource(R.string.cover_choose),
+                    )
+                    if (cover.hasCustomCover) {
+                        IconTextButton2(
+                            modifier = modifier,
+                            onClick = cover.restoreOriginal,
+                            icon = painterResource(R.drawable.restore_page_24px),
+                            text = stringResource(R.string.cover_restore),
+                        )
+                    }
+                }
             }
         }
     }
@@ -523,7 +552,16 @@ fun Preview() {
                     responseError = null,//Throwable("Hello world"),
                     response = ImmutableSearchResponse.preview,
                     api = APIRepository(RoyalRoadProvider)
-                ), onAction = { }, onDismissRequest = {})
+                ),
+                onAction = { },
+                cover = CoverEditorActions(
+                    available = true,
+                    hasCustomCover = false,
+                    pickImage = {},
+                    restoreOriginal = {},
+                ),
+                onDismissRequest = {}
+            )
         }
     }
 }

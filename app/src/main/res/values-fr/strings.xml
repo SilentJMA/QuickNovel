@@ -374,4 +374,10 @@
     <string name="downgrade_blocked_title">Android bloque cette installation</string>
     <string name="downgrade_blocked_body">Impossible d\'installer QuickNovel %1$d par-dessus la version installée %2$d. Enregistre l\'APK, désinstalle QuickNovel, puis installe-le.</string>
     <string name="save_apk">Enregistrer l\'APK</string>
+    <string name="cover_title">Image de couverture</string>
+    <string name="cover_choose">Choisir une image de couverture</string>
+    <string name="cover_restore">Revenir à la couverture d\'origine</string>
+    <string name="cover_rejected_not_an_image">Ce fichier n\'est pas une image. Choisis une image JPEG, PNG, GIF ou WebP.</string>
+    <string name="cover_rejected_too_large">Cette image dépasse %1$s. Choisis une image plus petite.</string>
+    <string name="cover_rejected_unreadable">Impossible d\'ouvrir cette image. Choisis un autre fichier.</string>
 </resources>

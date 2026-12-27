@@ -320,4 +320,10 @@
     <string name="downgrade_blocked_title">Android блокирует эту установку</string>
     <string name="downgrade_blocked_body">QuickNovel %1$d нельзя установить поверх установленной версии %2$d. Сохраните APK, удалите QuickNovel, затем установите его.</string>
     <string name="save_apk">Сохранить APK</string>
+    <string name="cover_title">Обложка</string>
+    <string name="cover_choose">Выбрать изображение обложки</string>
+    <string name="cover_restore">Вернуть исходную обложку</string>
+    <string name="cover_rejected_not_an_image">Этот файл не является изображением. Выберите изображение в формате JPEG, PNG, GIF или WebP.</string>
+    <string name="cover_rejected_too_large">Это изображение больше %1$s. Выберите изображение меньшего размера.</string>
+    <string name="cover_rejected_unreadable">Не удалось открыть это изображение. Выберите другой файл.</string>
 </resources>

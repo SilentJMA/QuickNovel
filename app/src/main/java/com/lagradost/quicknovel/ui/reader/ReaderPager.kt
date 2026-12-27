@@ -30,6 +30,7 @@ internal fun ReaderPager(
     anchor: ScrollIndex?,
     lockScroll: Boolean,
     pageTurns: Flow<Int>,
+    insets: ReaderInsets,
     modifier: Modifier = Modifier,
     onPosition: (page: ReaderPage, index: Int, count: Int) -> Unit,
     onTapText: () -> Unit,
@@ -42,7 +43,10 @@ internal fun ReaderPager(
     val pagerState = rememberPagerState(initialPage = initialPage, pageCount = { pageCount })
     val density = LocalDensity.current
     val horizontal = with(density) { style.horizontalPaddingPx.toDp() }
-    val vertical = with(density) { style.verticalPaddingPx.toDp() }
+    val start = with(density) { (style.horizontalPaddingPx + insets.left).toDp() }
+    val top = with(density) { (style.verticalPaddingPx + insets.top).toDp() }
+    val end = with(density) { (style.horizontalPaddingPx + insets.right).toDp() }
+    val bottom = with(density) { (style.verticalPaddingPx + insets.bottom).toDp() }
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val scope = rememberCoroutineScope()
 
@@ -111,7 +115,7 @@ internal fun ReaderPager(
     ) {
         HorizontalPager(
             state = pagerState,
-            modifier = Modifier.fillMaxSize().padding(horizontal = horizontal, vertical = vertical),
+            modifier = Modifier.fillMaxSize().padding(start = start, top = top, end = end, bottom = bottom),
             userScrollEnabled = !lockScroll,
             key = { document.pages[it].identity },
             pageSpacing = horizontal,

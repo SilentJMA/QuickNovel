@@ -28,6 +28,7 @@ internal fun ReaderScroll(
     anchor: ScrollIndex?,
     lockScroll: Boolean,
     pageTurns: Flow<Int>,
+    insets: ReaderInsets,
     modifier: Modifier = Modifier,
     onPosition: (page: ReaderPage, index: Int, count: Int) -> Unit,
     onTapText: () -> Unit,
@@ -37,8 +38,10 @@ internal fun ReaderScroll(
     if (pageCount == 0) return
 
     val density = LocalDensity.current
-    val horizontal = with(density) { style.horizontalPaddingPx.toDp() }
-    val vertical = with(density) { style.verticalPaddingPx.toDp() }
+    val start = with(density) { (style.horizontalPaddingPx + insets.left).toDp() }
+    val top = with(density) { (style.verticalPaddingPx + insets.top).toDp() }
+    val end = with(density) { (style.horizontalPaddingPx + insets.right).toDp() }
+    val bottom = with(density) { (style.verticalPaddingPx + insets.bottom).toDp() }
     val initialPage = anchor?.let { document.indexOfPage(it) }?.coerceIn(0, pageCount - 1) ?: 0
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = initialPage)
     val lockScrollNow by rememberUpdatedState(lockScroll)
@@ -86,7 +89,7 @@ internal fun ReaderScroll(
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = horizontal, vertical = vertical),
+            contentPadding = PaddingValues(start = start, top = top, end = end, bottom = bottom),
             userScrollEnabled = !lockScroll,
         ) {
             items(document.pages, key = { it.identity }) { page ->

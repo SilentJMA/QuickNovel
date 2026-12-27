@@ -149,6 +149,28 @@ internal class ReaderDocument(
 /** A page as the visual lines of its chapter it holds; [endLine] is exclusive. */
 internal data class ReaderLinePage(val firstLine: Int, val endLine: Int)
 
+/** Screen room the text has to stay out of, such as the display cutout, in pixels. */
+internal data class ReaderInsets(
+    val left: Int = 0,
+    val top: Int = 0,
+    val right: Int = 0,
+    val bottom: Int = 0,
+)
+
+/** The area a page is measured for: the container without the reader padding and [insets]. */
+internal data class ReaderViewport(val widthPx: Int, val heightPx: Int)
+
+internal fun readerViewport(
+    widthPx: Int,
+    heightPx: Int,
+    horizontalPaddingPx: Int,
+    verticalPaddingPx: Int,
+    insets: ReaderInsets,
+): ReaderViewport = ReaderViewport(
+    widthPx = (widthPx - 2 * horizontalPaddingPx - insets.left - insets.right).coerceAtLeast(1),
+    heightPx = (heightPx - 2 * verticalPaddingPx - insets.top - insets.bottom).coerceAtLeast(1),
+)
+
 /**
  * Groups [lineCount] visual lines into pages no taller than [heightPx], measuring each line
  * through [lineHeight]. [titleHeightPx] is the room the chapter title takes on the first page.

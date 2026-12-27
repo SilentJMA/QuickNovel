@@ -107,6 +107,7 @@ internal data class ReaderActions(
 internal fun ReaderScreen(
     ui: ReaderUi,
     actions: ReaderActions,
+    insets: ReaderInsets,
     modifier: Modifier = Modifier,
 ) {
     val style = ui.style
@@ -129,6 +130,7 @@ internal fun ReaderScreen(
                     onTapText = actions.onToggleChrome,
                     onNotice = actions.onNotice,
                     pageTurns = ui.pageTurns,
+                    insets = insets,
                 )
             } else {
                 ReaderPager(
@@ -142,6 +144,7 @@ internal fun ReaderScreen(
                     onTapText = actions.onToggleChrome,
                     onNotice = actions.onNotice,
                     pageTurns = ui.pageTurns,
+                    insets = insets,
                 )
             }
 

@@ -1,6 +1,8 @@
 package com.lagradost.quicknovel.ui.reader
 
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -14,6 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.LifecycleOwner
@@ -46,6 +49,7 @@ internal fun ReaderRoute(
 ) {
     val context = LocalContext.current
     val localDensity = LocalDensity.current
+    val layoutDirection = LocalLayoutDirection.current
 
     val chapter by viewModel.chapter.observeState()
     val loading by viewModel.loadingStatus.observeState()
@@ -162,10 +166,22 @@ internal fun ReaderRoute(
     )
 
     BoxWithConstraints(modifier.fillMaxSize()) {
-        val widthPx = (constraints.maxWidth - 2 * style.horizontalPaddingPx).coerceAtLeast(1)
-        val heightPx = (constraints.maxHeight - 2 * style.verticalPaddingPx).coerceAtLeast(1)
+        val cutout = WindowInsets.displayCutout
+        val insets = ReaderInsets(
+            left = cutout.getLeft(localDensity, layoutDirection),
+            top = cutout.getTop(localDensity),
+            right = cutout.getRight(localDensity, layoutDirection),
+            bottom = cutout.getBottom(localDensity),
+        )
+        val viewport = readerViewport(
+            widthPx = constraints.maxWidth,
+            heightPx = constraints.maxHeight,
+            horizontalPaddingPx = style.horizontalPaddingPx,
+            verticalPaddingPx = style.verticalPaddingPx,
+            insets = insets,
+        )
         val items: List<SpanDisplay> = chapter?.data?.toList().orEmpty()
-        val document = rememberDocument(items, style, widthPx, heightPx)
+        val document = rememberDocument(items, style, viewport.widthPx, viewport.heightPx)
 
         val loaded = loading
         val status = when {
@@ -213,6 +229,7 @@ internal fun ReaderRoute(
                 readingMode = ReaderReadingMode.fromPref(readingModeLive ?: viewModel.readingMode.prefValue),
             ),
             actions = actions,
+            insets = insets,
         )
     }
 

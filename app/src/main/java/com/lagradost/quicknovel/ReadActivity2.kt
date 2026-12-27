@@ -47,6 +47,7 @@ class ReadActivity2 : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         readActivity = this
         WindowCompat.setDecorFitsSystemWindows(window, false)
+        applyDisplayCutoutMode()
 
         registerBattery()
         showSystemUI()
@@ -161,6 +162,9 @@ class ReadActivity2 : AppCompatActivity() {
             controller.systemBarsBehavior =
                 WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
+    }
+
+    private fun applyDisplayCutoutMode() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             window.attributes.layoutInDisplayCutoutMode =
                 WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES

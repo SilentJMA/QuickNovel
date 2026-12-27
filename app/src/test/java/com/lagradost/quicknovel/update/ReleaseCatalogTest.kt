@@ -97,7 +97,7 @@ class ReleaseCatalogTest {
 
     @Test
     fun releaseNotes_declareTheVersionCodeLine() {
-        assertEquals(65, declaredVersionCode(body(versionCode = 65)))
+        assertEquals(66, declaredVersionCode(body(versionCode = 66)))
     }
 
     @Test
@@ -150,7 +150,10 @@ class ReleaseCatalogTest {
         $line
     """.trimIndent()
 
-    private fun body(versionCode: Int) = notes("(versionCode $versionCode)")
+    private fun body(versionCode: Int) =
+        "Fork build of QuickNovel 3.9.2 (versionCode $versionCode).\n\n" +
+            "- Commit: `e23a83f`\n" +
+            "- Build stamp: `271226012420` (UTC, `DDMMYYHHMMSS`)"
 
     private fun release(
         tagName: String,

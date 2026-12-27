@@ -242,7 +242,7 @@
     <string name="settings_search_clear">Aramayı temizle</string>
     <string name="settings_search_no_results">Sonuç bulunamadı</string>
     <string name="older_releases">Eski sürümler</string>
-    <string name="older_releases_desc">Önceki bir derlemeyi yükle</string>
+    <string name="older_releases_desc">Yüklü sürümü değiştir</string>
     <string name="older_releases_empty">Başka sürüm bulunamadı</string>
     <string name="older_release_needs_uninstall">Önce kaldırma gerektirir</string>
     <string name="downgrade_blocked_title">Android bu yüklemeyi engelliyor</string>

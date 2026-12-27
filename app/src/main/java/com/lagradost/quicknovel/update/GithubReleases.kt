@@ -97,12 +97,15 @@ object GithubReleases : GithubRepository {
         return app.get(
             url = "https://api.github.com/repos/$userName/$repository/releases?per_page=100",
             headers = defaultHeaders
-        ).parsed<Array<GithubRelease>>().mapNotNull { it.toGithubFile(contentType) }
+        ).parsed<Array<GithubRelease>>()
+            .filterNot { it.prerelease }
+            .mapNotNull { it.toGithubFile(contentType) }
     }
 
     private fun GithubRelease.toGithubFile(contentType: String): GithubFile? {
-        val foundAsset = assets.firstOrNull { asset -> asset.contentType == contentType }
-            ?: return null
+        val foundAsset = assets.firstOrNull { asset ->
+            asset.contentType == contentType || asset.name.endsWith(".apk")
+        } ?: return null
 
         return GithubFile(
             digest = foundAsset.digest,

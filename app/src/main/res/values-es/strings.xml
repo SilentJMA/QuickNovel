@@ -392,7 +392,7 @@
     <string name="settings_search_clear">Borrar búsqueda</string>
     <string name="settings_search_no_results">No se han encontrado resultados</string>
     <string name="older_releases">Versiones anteriores</string>
-    <string name="older_releases_desc">Instalar una compilación anterior</string>
+    <string name="older_releases_desc">Cambiar la versión instalada</string>
     <string name="older_releases_empty">No se encontraron otras versiones</string>
     <string name="older_release_needs_uninstall">Requiere desinstalar primero</string>
     <string name="downgrade_blocked_title">Android bloquea esta instalación</string>

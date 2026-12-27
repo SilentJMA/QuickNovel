@@ -312,7 +312,7 @@
     <string name="settings_search_clear">Очистить поиск</string>
     <string name="settings_search_no_results">Результаты не найдены</string>
     <string name="older_releases">Предыдущие версии</string>
-    <string name="older_releases_desc">Установить предыдущую сборку</string>
+    <string name="older_releases_desc">Сменить установленную версию</string>
     <string name="older_releases_empty">Других версий не найдено</string>
     <string name="older_release_needs_uninstall">Сначала требуется удалить</string>
     <string name="downgrade_blocked_title">Android блокирует эту установку</string>

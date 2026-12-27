@@ -366,7 +366,7 @@
     <string name="settings_search_clear">مسح البحث</string>
     <string name="settings_search_no_results">لم يتم العثور على نتائج</string>
     <string name="older_releases">الإصدارات السابقة</string>
-    <string name="older_releases_desc">تثبيت إصدار قديم</string>
+    <string name="older_releases_desc">تغيير الإصدار المثبّت</string>
     <string name="older_releases_empty">لا توجد إصدارات أخرى</string>
     <string name="older_release_needs_uninstall">يتطلّب إلغاء التثبيت أولًا</string>
     <string name="downgrade_blocked_title">يمنع أندرويد عملية التثبيت هذه</string>

@@ -408,7 +408,7 @@
     <string name="settings_search_clear">Clear search</string>
     <string name="settings_search_no_results">No results found</string>
     <string name="older_releases">Older releases</string>
-    <string name="older_releases_desc">Install a previous build</string>
+    <string name="older_releases_desc">Change the installed build</string>
     <string name="older_releases_empty">No other releases found</string>
     <string name="older_release_needs_uninstall">Needs uninstall first</string>
     <string name="downgrade_blocked_title">Android blocks this install</string>

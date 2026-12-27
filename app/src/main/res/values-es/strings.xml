@@ -318,6 +318,7 @@
     <string name="filter_clear">Limpiar</string>
     <string name="filter_no_matches">Nada coincide con estos filtros.</string>
     <string name="library_filter_downloads">Descargas</string>
+    <string name="library_filter_bookmarked">Con marcador</string>
     <string name="library_empty">Tu biblioteca está vacía.</string>
 
     <!-- Nubes y red -->

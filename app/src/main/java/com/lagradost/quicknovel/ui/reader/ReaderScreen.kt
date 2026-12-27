@@ -154,13 +154,13 @@ internal fun ReaderScreen(
             )
         }
 
-        if (ui.status is ReaderStatus.Ready && (ui.showClock || ui.showBattery)) {
+        if (ui.status is ReaderStatus.Ready && !ui.chromeVisible && (ui.showClock || ui.showBattery)) {
             ReaderStatusLine(
                 ui = ui,
                 modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .statusBarsPadding()
-                    .padding(end = 12.dp),
+                    .align(Alignment.BottomCenter)
+                    .navigationBarsPadding()
+                    .padding(bottom = 8.dp),
             )
         }
 
@@ -185,6 +185,9 @@ internal fun ReaderScreen(
                     .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.96f))
                     .navigationBarsPadding()
             ) {
+                if (ui.showClock || ui.showBattery) {
+                    ReaderStatusLine(ui = ui)
+                }
                 if (ui.searchVisible) {
                     ReaderSearchBar(ui, actions)
                 }
@@ -219,21 +222,30 @@ private fun ReaderMessage(message: String?, style: ReaderStyle, loading: Boolean
 private fun ReaderStatusLine(ui: ReaderUi, modifier: Modifier = Modifier) {
     val time by rememberClock(ui.showClock)
     val battery = ui.batteryPercent
-    val label = when {
-        ui.showBattery && ui.showClock -> {
-            "${stringResource(R.string.battery_format, battery ?: 0)}  $time"
-        }
+    val color = Color(ui.style.textColor).copy(alpha = 0.7f)
 
-        ui.showBattery -> stringResource(R.string.battery_format, battery ?: 0)
-        else -> time
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = if (ui.showClock) time else "",
+            color = color,
+            style = MaterialTheme.typography.labelSmall,
+        )
+        Spacer(Modifier.weight(1f))
+        Text(
+            text = if (ui.showBattery) {
+                stringResource(R.string.battery_format, battery ?: 0)
+            } else {
+                ""
+            },
+            color = color,
+            style = MaterialTheme.typography.labelSmall,
+        )
     }
-
-    Text(
-        text = label,
-        color = Color(ui.style.textColor).copy(alpha = 0.7f),
-        style = MaterialTheme.typography.labelSmall,
-        modifier = modifier,
-    )
 }
 
 private const val CLOCK_TICK_MS = 20_000L
@@ -278,10 +290,7 @@ private fun ReaderToolbar(ui: ReaderUi, actions: ReaderActions) {
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        ReaderAction(R.drawable.ic_baseline_screen_rotation_24, R.string.read_action_screen_rotation, actions.onRotate)
         ReaderAction(R.drawable.ic_search, R.string.search_reader_action, actions.onSearchOpen)
-        ReaderAction(R.drawable.ic_baseline_list_24, R.string.read_action_chapters, actions.onChapters)
-        ReaderAction(R.drawable.ic_outline_settings_24, R.string.read_action_settings, actions.onSettings)
     }
 }
 
@@ -319,7 +328,10 @@ private fun ReaderActionBar(ui: ReaderUi, actions: ReaderActions) {
                 modifier = Modifier.padding(start = 8.dp),
             )
             Spacer(Modifier.weight(1f))
+            ReaderAction(R.drawable.ic_baseline_screen_rotation_24, R.string.read_action_screen_rotation, actions.onRotate)
             ReaderAction(R.drawable.ic_baseline_play_arrow_24, R.string.read_action_tts, actions.onTtsPlay)
+            ReaderAction(R.drawable.ic_baseline_list_24, R.string.read_action_chapters, actions.onChapters)
+            ReaderAction(R.drawable.ic_outline_settings_24, R.string.read_action_settings, actions.onSettings)
         }
     }
 }

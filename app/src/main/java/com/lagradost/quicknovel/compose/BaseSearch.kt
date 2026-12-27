@@ -77,6 +77,15 @@ fun BaseSearchBar(
                 .fillMaxWidth()
                 .wrapContentHeight()
                 .background(MaterialTheme.colorScheme.surfaceVariant)
+                .then(
+                    if (title == null) {
+                        Modifier.windowInsetsPadding(
+                            WindowInsets.statusBars.only(WindowInsetsSides.Top)
+                        )
+                    } else {
+                        Modifier
+                    }
+                )
                 .semantics { isTraversalGroup = true },
         ) {
             if (title != null) {
@@ -94,11 +103,7 @@ fun BaseSearchBar(
                 textFieldState = textFieldState,
                 trailingIcon = trailingIcon,
                 leadingIcon = leadingIcon,
-                windowInsets = if (title == null) {
-                    SearchBarDefaults.windowInsets
-                } else {
-                    WindowInsets.systemBars.only(WindowInsetsSides.Horizontal)
-                },
+                windowInsets = WindowInsets.systemBars.only(WindowInsetsSides.Horizontal),
                 placeholder = placeholder
             )
             Spacer(modifier = Modifier.height(5.dp))

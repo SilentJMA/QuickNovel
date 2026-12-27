@@ -206,11 +206,18 @@ object WattpadProvider : MainAPI() {
         val totalPages = data.pages
         val textUrlBase = data.textUrl.text
 
+        // Page 0 is the whole chapter; the numbered pages split it and are kept as a fallback.
+        val fullChapter = app.get("${textUrlBase}0").text
+        if (fullChapter.isNotBlank() && !fullChapter.trimStart().startsWith("{")) {
+            return fullChapter
+        }
+
         val fullHtml = StringBuilder()
 
-        for (page in 1..totalPages) {
+        for (page in 1..totalPages.coerceAtLeast(1)) {
             val pageResp = app.get("$textUrlBase$page").text
-            fullHtml.append(pageResp)
+            if (pageResp.isBlank()) continue
+            fullHtml.append(pageResp).append('\n')
         }
         return fullHtml.toString()
     }

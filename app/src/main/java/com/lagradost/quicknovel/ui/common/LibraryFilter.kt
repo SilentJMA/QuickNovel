@@ -6,6 +6,7 @@ import com.lagradost.quicknovel.ui.ReadType
 
 enum class LibraryFilter(@StringRes val label: Int) {
     Downloads(R.string.library_filter_downloads),
+    Bookmarked(R.string.library_filter_bookmarked),
     Reading(R.string.type_reading),
     OnHold(R.string.type_on_hold),
     PlanToRead(R.string.type_plan_to_read),
@@ -18,6 +19,8 @@ enum class LibraryFilter(@StringRes val label: Int) {
 
 fun LibraryFilter.matches(item: ImmutableSearchResponse): Boolean = when (this) {
     LibraryFilter.Downloads -> item.downloadState != null
+    /** Every library bookmark carries a reading status; a plain download does not. */
+    LibraryFilter.Bookmarked -> item.readType != null
     LibraryFilter.Reading -> item.readType == ReadType.READING
     LibraryFilter.OnHold -> item.readType == ReadType.ON_HOLD
     LibraryFilter.PlanToRead -> item.readType == ReadType.PLAN_TO_READ

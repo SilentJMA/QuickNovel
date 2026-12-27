@@ -35,6 +35,21 @@ class LibraryFilterTest {
     }
 
     @Test
+    fun bookmarked_keepsOnlyLibraryBookmarks() {
+        val items = listOf(
+            fresh("plain"),
+            downloaded("plain-download"),
+            item("planned", readType = ReadType.PLAN_TO_READ),
+            item("offline-reading", downloaded = true, readType = ReadType.READING),
+        )
+
+        assertEquals(
+            listOf("planned", "offline-reading"),
+            applyLibraryFilters(items, setOf(LibraryFilter.Bookmarked)).map { it.name },
+        )
+    }
+
+    @Test
     fun statusFilters_keepOnlyThatReadingStatus() {
         val items = listOf(
             fresh("untouched"),

@@ -138,6 +138,7 @@
     <string name="filter_clear">Zurücksetzen</string>
     <string name="filter_no_matches">Nichts entspricht diesen Filtern.</string>
     <string name="library_filter_downloads">Downloads</string>
+    <string name="library_filter_bookmarked">Mit Lesezeichen</string>
     <string name="library_empty">Deine Bibliothek ist leer.</string>
     <string name="filter_dialog_sort_by">Sortieren nach</string>
     <string name="filter_dialog_general">Allgemein</string>

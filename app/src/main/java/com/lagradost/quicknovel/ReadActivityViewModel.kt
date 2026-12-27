@@ -5,12 +5,15 @@ import android.content.Intent
 import android.content.res.Resources
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Color
 import android.graphics.Rect
+import android.graphics.drawable.ColorDrawable
 import android.media.MediaPlayer
 import android.speech.tts.Voice
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.util.Log
+import android.util.LruCache
 import android.widget.Toast
 import androidx.annotation.WorkerThread
 import androidx.core.graphics.drawable.toDrawable
@@ -124,6 +127,9 @@ import kotlin.reflect.KProperty
 const val DEF_FONT_SIZE: Int = 14
 const val DEF_HORIZONTAL_PAD: Int = 20
 const val DEF_VERTICAL_PAD: Int = 0
+
+private const val MAX_CHAPTER_IMAGE_BYTES = 12 * 1024 * 1024
+private const val CHAPTER_IMAGE_CACHE_BYTES = 16 * 1024 * 1024
 
 class PreferenceDelegate<T : Any>(
     val key: String, val default: T, private val klass: KClass<T>
@@ -393,6 +399,34 @@ class QuickBook(val data: QuickStreamData) : AbstractBook() {
             }
         }
         return null
+    }
+
+    /**
+     * A stored chapter keeps only the html, so chapter images still point at the provider's CDN.
+     * The reader renders the chapter in one pass, therefore the bytes are fetched when it asks
+     * for them and kept for the session; a failed image is left blank rather than drawn as a
+     * replacement glyph in the text.
+     */
+    private val imageCache = object : LruCache<String, ByteArray>(CHAPTER_IMAGE_CACHE_BYTES) {
+        override fun sizeOf(key: String, value: ByteArray): Int = value.size
+    }
+
+    override fun loadImage(image: String): InputStream? {
+        val url = resolveUrl(image)
+        if (!url.startsWith("http://") && !url.startsWith("https://")) return null
+        imageCache.get(url)?.let { return it.inputStream() }
+
+        val provider = Apis.getApiFromNameNull(data.meta.apiName)
+        val client = provider?.app ?: MainActivity.app
+        val bytes = runBlocking(Dispatchers.IO) {
+            runCatching {
+                client.get(url).okhttpResponse.body.bytes()
+            }.getOrNull()
+        } ?: return null
+
+        if (bytes.size > MAX_CHAPTER_IMAGE_BYTES) return null
+        imageCache.put(url, bytes)
+        return bytes.inputStream()
     }
 }
 
@@ -1284,10 +1318,17 @@ class ReadActivityViewModel : ViewModel() {
 
                     val asyncDrawables = rendered.getSpans<AsyncDrawableSpan>()
                     for (async in asyncDrawables) {
-                        async.drawable.result =
-                            book.loadImageBitmap(async.drawable.destination)?.toDrawable(
-                                Resources.getSystem()
-                            )
+                        val image = book.loadImageBitmap(async.drawable.destination)
+                        if (image != null) {
+                            val drawable = image.toDrawable(Resources.getSystem())
+                            if (drawable.bounds.isEmpty) {
+                                drawable.setBounds(0, 0, image.width, image.height)
+                            }
+                            async.drawable.result = drawable
+                        } else {
+                            async.drawable.result =
+                                ColorDrawable(Color.TRANSPARENT).apply { setBounds(0, 0, 1, 1) }
+                        }
                     }
 
                     // translation may strip stuff, idk how to solve that in a clean way atm
@@ -1682,7 +1723,19 @@ class ReadActivityViewModel : ViewModel() {
                 override fun configureConfiguration(builder: MarkwonConfiguration.Builder) {
                     builder.imageSizeResolver(object : ImageSizeResolver() {
                         override fun resolveImageSize(drawable: AsyncDrawable): Rect {
-                            return drawable.result.bounds
+                            val result = drawable.result ?: return Rect(0, 0, 1, 1)
+                            val bounds = result.bounds
+                            val width = (bounds.width().takeIf { it > 0 }
+                                ?: result.intrinsicWidth).coerceAtLeast(1)
+                            val height = (bounds.height().takeIf { it > 0 }
+                                ?: result.intrinsicHeight).coerceAtLeast(1)
+                            val canvasWidth = drawable.lastKnownCanvasWidth
+                            if (canvasWidth <= 0 || width <= canvasWidth) {
+                                return Rect(0, 0, width, height)
+                            }
+                            val scaledHeight =
+                                (height.toLong() * canvasWidth / width).toInt().coerceAtLeast(1)
+                            return Rect(0, 0, canvasWidth, scaledHeight)
                         }
                     })
                 }

@@ -368,6 +368,7 @@
     <string name="display">Display</string>
     <string name="filter_clear">Clear</string>
     <string name="library_filter_downloads">Downloads</string>
+    <string name="library_filter_bookmarked">Bookmarked</string>
     <string name="filter_no_matches">Nothing matches these filters.</string>
     <string name="library_empty">Your library is empty.</string>
     <string name="opds_catalogs">OPDS Catalogs</string>

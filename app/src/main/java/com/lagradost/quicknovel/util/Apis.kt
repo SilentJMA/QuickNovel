@@ -26,6 +26,7 @@ import com.lagradost.quicknovel.providers.FaqWikiProvider
 import com.lagradost.quicknovel.providers.FenrirRealProvider
 import com.lagradost.quicknovel.providers.FreewebnovelProvider
 import com.lagradost.quicknovel.providers.GalaxyNovelsProvider
+import com.lagradost.quicknovel.providers.HassenoBlogProvider
 import com.lagradost.quicknovel.providers.HiraethTranslationProvider
 import com.lagradost.quicknovel.providers.IndoWebNovelProvider
 import com.lagradost.quicknovel.providers.LnoriProvider
@@ -107,6 +108,7 @@ class Apis {
             FreewebnovelProvider,
             //GraycityProvider, //domain dead
             GalaxyNovelsProvider,
+            HassenoBlogProvider,
             HiraethTranslationProvider,
             IndoWebNovelProvider,
             KolNovelProvider,

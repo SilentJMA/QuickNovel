@@ -37,7 +37,7 @@ de instalar esta: las dos no pueden estar instaladas a la vez.
 
 ## Funciones
 
-- **62 fuentes.** Busca y descarga entre scrapers independientes, así una web que desaparece solo te
+- **63 fuentes.** Busca y descarga entre scrapers independientes, así una web que desaparece solo te
   cuesta esa fuente.
 - **Catálogos OPDS.** Explora Project Gutenberg y Wolne Lektury sin cuenta, añade cualquier otro
   catálogo OPDS pegando su URL y descarga el EPUB directamente en tu biblioteca.
@@ -67,7 +67,7 @@ de instalar esta: las dos no pueden estar instaladas a la vez.
 
 ## Fuentes
 
-Las 62 fuentes vienen de `app/src/main/java/com/lagradost/quicknovel/util/Apis.kt`: 60 scrapers,
+Las 63 fuentes vienen de `app/src/main/java/com/lagradost/quicknovel/util/Apis.kt`: 61 scrapers,
 ordenados por nombre en tiempo de ejecución, y dos catálogos OPDS.
 
 ### Añadir un catálogo OPDS
@@ -141,6 +141,7 @@ Para quitar un catálogo que hayas añadido, mantén pulsada su fila.
 - https://www.asianovel.net
 - https://www.fanmtl.com
 - https://www.gutenberg.org/ebooks.opds/
+- https://www.hassenoblog.com
 - https://www.mvlempyr.io
 - https://www.nobadnovel.com
 - https://www.quanben.io

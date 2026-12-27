@@ -37,7 +37,7 @@ QuickNovel ничего общего, кроме унаследованного 
 
 ## Возможности
 
-- **62 источника.** Поиск и загрузка через независимые скраперы: если сайт перестал работать, теряется
+- **63 источника.** Поиск и загрузка через независимые скраперы: если сайт перестал работать, теряется
   только он.
 - **Каталоги OPDS.** Project Gutenberg и Wolne Lektury без регистрации, любой другой каталог OPDS
   добавляется по ссылке, а EPUB скачивается прямо в библиотеку.
@@ -67,7 +67,7 @@ QuickNovel ничего общего, кроме унаследованного 
 
 ## Провайдеры
 
-Источников 62: в `app/src/main/java/com/lagradost/quicknovel/util/Apis.kt` включены 60 скраперов, при
+Источников 63: в `app/src/main/java/com/lagradost/quicknovel/util/Apis.kt` включён 61 скрапер, при
 запуске они сортируются по названию, плюс два каталога OPDS.
 
 ### Как добавить каталог OPDS
@@ -141,6 +141,7 @@ QuickNovel ничего общего, кроме унаследованного 
 - https://www.asianovel.net
 - https://www.fanmtl.com
 - https://www.gutenberg.org/ebooks.opds/
+- https://www.hassenoblog.com
 - https://www.mvlempyr.io
 - https://www.nobadnovel.com
 - https://www.quanben.io

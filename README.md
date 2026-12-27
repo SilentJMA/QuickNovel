@@ -70,7 +70,7 @@ this build — the two cannot be installed side by side.
 
 ## Screenshots
 
-<img src="./.github/library.jpg" height="400"/><img src="./.github/search.jpg" height="400"/><img src="./.github/history.jpg" height="400"/><img src="./.github/updates.jpg" height="400"/><img src="./.github/theme.jpg" height="400"/>
+<img src="./.github/library.jpg" height="400"/><img src="./.github/search.jpg" height="400"/><img src="./.github/history.jpg" height="400"/><img src="./.github/updates.jpg" height="400"/><img src="./.github/releases.jpg" height="400"/><img src="./.github/theme.jpg" height="400"/>
 
 ## Providers
 

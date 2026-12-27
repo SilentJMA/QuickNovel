@@ -193,6 +193,8 @@
     <string name="related">Похожие</string>
     <string name="votes_format">%d голосов</string>
     <string name="latest_format">Последнее: %s</string>
+    <string name="show_more">Больше</string>
+    <string name="show_less">Меньше</string>
     <string name="new_update_found_format">Найдено обновление!
  %s -> %s</string>
     <string name="download_failed">Ошибка загрузки</string>

@@ -83,6 +83,8 @@
     <string name="reload_chapter">Recargar capítulo</string>
     <string name="reload_chapter_format">Recargando capítulo %s</string>
     <string name="latest_format">Último: %s</string>
+    <string name="show_more">Más</string>
+    <string name="show_less">Menos</string>
     <string name="chapter_format" formatted="true">Capítulo %s</string>
     <string name="read_display_settings">Pantalla</string>
     <string name="tab_translation">Traductor</string>

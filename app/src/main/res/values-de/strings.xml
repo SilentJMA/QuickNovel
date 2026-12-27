@@ -106,6 +106,8 @@
     <string name="related">Ähnliche</string>
     <string name="votes_format">%d Stimmen</string>
     <string name="latest_format">Neuestes: %s</string>
+    <string name="show_more">Mehr</string>
+    <string name="show_less">Weniger</string>
     <string name="poster_descript">Cover</string>
     <string name="shadow_descript">Schatten</string>
     <string name="user_image_avatar">Profilbild</string>

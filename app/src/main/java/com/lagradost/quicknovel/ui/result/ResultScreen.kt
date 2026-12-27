@@ -17,7 +17,6 @@ import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -57,9 +56,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FlexibleBottomAppBar
-import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -86,6 +83,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Alignment.Companion.CenterHorizontally
+import androidx.compose.ui.Alignment.Companion.CenterVertically
+import androidx.compose.ui.Alignment.Companion.Top
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
@@ -148,7 +148,6 @@ import com.lagradost.quicknovel.ui.common.LoadingButton
 import com.lagradost.quicknovel.ui.common.LoadingLine
 import com.lagradost.quicknovel.ui.common.LoadingPoster
 import com.lagradost.quicknovel.ui.common.LoadingWeight
-import com.lagradost.quicknovel.ui.common.LoadingWidth
 import com.lagradost.quicknovel.ui.common.SearchList
 import com.lagradost.quicknovel.ui.common.SearchResponseAction
 import com.lagradost.quicknovel.ui.common.SearchResponseOperation
@@ -206,6 +205,12 @@ object ResultScreen : Screen {
         ResultScreen(state,viewModel::onAction)
     }
 }*/
+
+private val activeDownloadStatuses = setOf(
+    BookDownloadStatus.Pending,
+    BookDownloadStatus.Downloading,
+    BookDownloadStatus.Paused
+)
 
 object ResultScreen {
     @Composable
@@ -465,9 +470,9 @@ object ResultScreen {
                 .padding(horizontal = MaterialTheme.padding.medium),
             verticalArrangement = Arrangement.spacedBy(
                 space = MaterialTheme.padding.medium,
-                alignment = Alignment.CenterVertically
+                alignment = CenterVertically
             ),
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = CenterHorizontally
         ) {
             Text(
                 style = MaterialTheme.typography.titleLarge,
@@ -559,14 +564,14 @@ object ResultScreen {
         val tabNames = persistentListOf(
             R.string.novel
         ).mutate { list ->
+            if (state.chapters != null) {
+                list.add(R.string.chapters)
+            }
             if (!state.loadingResponse && state.api?.hasReviews == true) {
                 list.add(R.string.reviews)
             }
             if (!response.loadData?.related.isNullOrEmpty()) {
                 list.add(R.string.related)
-            }
-            if (state.chapters != null) {
-                list.add(R.string.chapters)
             }
         }
         val pagerState = rememberPagerState(
@@ -703,7 +708,9 @@ object ResultScreen {
                         response.loadData?.chapters?.lastOrNull()?.let { chapter ->
                             Text(
                                 text = stringResource(R.string.latest_format, chapter.name),
-                                style = MaterialTheme.typography.bodyMedium
+                                style = MaterialTheme.typography.bodyMedium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
@@ -758,7 +765,7 @@ object ResultScreen {
                         modifier = Modifier
                             .fillParentMaxHeight()
                             .background(MaterialTheme.colorScheme.background),
-                        verticalAlignment = Alignment.Top
+                        verticalAlignment = Top
                     ) { page ->
                         when (tabNames[page]) {
                             R.string.novel -> {
@@ -838,45 +845,6 @@ object ResultScreen {
     }
 
     @Composable
-    fun BoxScope.FloatingStreamRead(
-        response: ImmutableSearchResponse,
-        onAction: (ResultPageAction) -> Unit
-    ) {
-        ExtendedFloatingActionButton(
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(16.dp),
-            onClick = {
-                onAction(
-                    ResultPageAction.ResultAction(
-                        SearchResponseAction(response, SearchResponseOperation.Stream)
-                    )
-                )
-            },
-            // Elevation actually changes the color, because who wanted a sane framework
-            elevation = FloatingActionButtonDefaults.elevation(
-                defaultElevation = 0.dp,
-                pressedElevation = 0.dp,
-                focusedElevation = 0.dp,
-                hoveredElevation = 0.dp
-            ),
-            containerColor = MaterialTheme.colorScheme.onBackground,
-            contentColor = MaterialTheme.colorScheme.surfaceVariant,
-            text = {
-                Text(stringResource(R.string.stream_read))
-            },
-            icon = {
-                Icon(
-                    modifier = Modifier.size(24.dp),
-                    painter = painterResource(R.drawable.netflix_play),
-                    contentDescription = stringResource(R.string.stream_read)
-                )
-            },
-            expanded = false
-        )
-    }
-
-    @Composable
     fun SortHeader(chapters: ImmutableChapterList, onAction: (ResultPageAction) -> Unit) {
         var selectSortingMethodDialog by remember { mutableStateOf(false) }
 
@@ -940,7 +908,7 @@ object ResultScreen {
             modifier = Modifier
                 .fillMaxWidth()
                 .horizontalScroll(state = rememberScrollState()),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = CenterVertically
         ) {
             Spacer(modifier = Modifier.width(MaterialTheme.padding.small))
             SelectSingleButton(
@@ -1094,7 +1062,7 @@ object ResultScreen {
 
         CompositionLocalProvider(LocalContentColor provides contentColor) {
             Row(
-                verticalAlignment = Alignment.CenterVertically,
+                verticalAlignment = CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
                 modifier = modifier
                     .fillMaxWidth()
@@ -1211,7 +1179,7 @@ object ResultScreen {
                 .fillMaxWidth()
                 .padding(MaterialTheme.padding.medium),
             horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.medium),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = CenterVertically,
         ) {
             StrokeLine(
                 color = MaterialTheme.colorScheme.primary,
@@ -1316,7 +1284,7 @@ object ResultScreen {
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small)
         ) {
             Row(
-                verticalAlignment = Alignment.CenterVertically,
+                verticalAlignment = CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.medium)
             ) {
                 Box(
@@ -1355,7 +1323,7 @@ object ResultScreen {
         ) {
             Row(
                 modifier = Modifier.padding(horizontal = MaterialTheme.padding.medium),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalAlignment = CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.medium)
             ) {
                 if (review.avatarUrl != null) {
@@ -1383,7 +1351,7 @@ object ResultScreen {
                     }
 
                     Row(
-                        verticalAlignment = Alignment.CenterVertically,
+                        verticalAlignment = CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(
                             MaterialTheme.padding.small
                         )
@@ -1491,47 +1459,62 @@ object ResultScreen {
         onAction: (ResultPageAction) -> Unit,
         innerListState: LazyListState,
     ) {
-        val expanded = rememberSaveable { mutableStateOf(false) }
         val response = state.response ?: return
+        val expanded = rememberSaveable(response.name, response.synopsis) { mutableStateOf(false) }
+        val synopsisOverflows = remember(response.synopsis) { mutableStateOf(false) }
+        val stats = novelStats(
+            chapters = response.chapters,
+            readChapters = response.chaptersRead?.cardinality() ?: 0,
+            rating = response.rating,
+            views = response.loadData?.views?.toLong()
+        )
 
         LazyColumn(state = innerListState) {
-            item(key = "infobar") {
-                Row(
-                    modifier = Modifier
-                        .padding(5.dp)
-                        .fillMaxWidth()
-                        .height(60.dp)
-                ) {
-                    TextInfo(
-                        response.loadData?.views?.let(::humanReadableByteCountSI)
-                            ?: stringResource(R.string.no_data), stringResource(R.string.views)
-                    )
-                    TextInfo(response.rating?.let {
-                        LocalContext.current.getRating(it)
-                    } ?: stringResource(R.string.no_data),
-                        response.loadData?.peopleVoted?.let {
-                            stringResource(
-                                R.string.votes_format,
-                                it
-                            )
+            if (stats.isNotEmpty()) {
+                item(key = "stats") {
+                    Row(
+                        modifier = Modifier
+                            .padding(5.dp)
+                            .fillMaxWidth()
+                            .height(60.dp)
+                    ) {
+                        stats.forEach { stat ->
+                            when (stat.kind) {
+                                NovelStatKind.Chapters -> TextInfo(
+                                    text = stat.value.toString(),
+                                    subText = stringResource(R.string.chapters)
+                                )
+
+                                NovelStatKind.Read -> TextInfo(
+                                    text = stat.value.toString(),
+                                    subText = stringResource(R.string.read)
+                                )
+
+                                NovelStatKind.Rating -> TextInfo(
+                                    text = LocalContext.current.getRating(stat.value),
+                                    subText = response.loadData?.peopleVoted?.let {
+                                        stringResource(R.string.votes_format, it)
+                                    } ?: ""
+                                )
+
+                                NovelStatKind.Views -> TextInfo(
+                                    text = humanReadableByteCountSI(stat.value),
+                                    subText = stringResource(R.string.views)
+                                )
+                            }
                         }
-                            ?: stringResource(R.string.no_data))
-                    TextInfo(
-                        response.loadData?.chapters?.size?.toString()
-                            ?: stringResource(R.string.no_data),
-                        stringResource(R.string.chapters)
+                    }
+                }
+
+                item(key = "spacer") {
+                    Box(
+                        modifier = Modifier
+                            .height(1.dp)
+                            .padding(horizontal = MaterialTheme.padding.medium)
+                            .fillMaxWidth()
+                            .background(color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f))
                     )
                 }
-            }
-
-            item(key = "spacer") {
-                Box(
-                    modifier = Modifier
-                        .height(1.dp)
-                        .padding(horizontal = MaterialTheme.padding.medium)
-                        .fillMaxWidth()
-                        .background(color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f))
-                )
             }
 
             if (!response.synopsis.isNullOrBlank()) {
@@ -1540,18 +1523,31 @@ object ResultScreen {
                     Text(
                         modifier = Modifier
                             .padding(horizontal = MaterialTheme.padding.medium)
-                            .rounded()
-                            .clickable(
-                                onClick = {
-                                    expanded.value = !expanded.value
-                                })
                             .padding(MaterialTheme.padding.small),
                         text = response.synopsis.html(),
                         color = MaterialTheme.colorScheme.onBackground,
                         style = MaterialTheme.typography.bodyMedium,
-                        maxLines = if (expanded.value) Int.MAX_VALUE else 8,
-                        overflow = TextOverflow.Ellipsis
+                        maxLines = if (expanded.value) Int.MAX_VALUE else 6,
+                        overflow = TextOverflow.Ellipsis,
+                        onTextLayout = { layout ->
+                            synopsisOverflows.value = layout.hasVisualOverflow
+                        }
                     )
+                    if (synopsisOverflows.value || expanded.value) {
+                        Text(
+                            modifier = Modifier
+                                .padding(horizontal = MaterialTheme.padding.medium)
+                                .clickable(
+                                    onClick = {
+                                        expanded.value = !expanded.value
+                                    }),
+                            text = stringResource(
+                                if (expanded.value) R.string.show_less else R.string.show_more
+                            ),
+                            color = MaterialTheme.colorScheme.primary,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
                     Spacer(modifier = Modifier.height(MaterialTheme.padding.small))
                 }
             }
@@ -1570,14 +1566,277 @@ object ResultScreen {
                 }
             }
 
-            item(key = "downloads") {
-                if (response.downloadState != null && response.loadData != null) {
-                    DownloadButtons(
+            item(key = "actions") {
+                NovelActionBlock(response = response, onAction = onAction)
+            }
+
+            item(key = "download summary") {
+                val downloadState = response.downloadState
+                if (downloadState != null) {
+                    NovelDownloadSummaryRow(
                         response = response,
-                        downloadState = response.downloadState,
-                        loadData = response.loadData,
-                        onAction = onAction
+                        downloadState = downloadState
                     )
+                }
+            }
+
+            item(key = "end spacer") {
+                Spacer(Modifier.height(60.dp))
+            }
+        }
+    }
+
+    @OptIn(ExperimentalMaterial3ExpressiveApi::class)
+    @Composable
+    fun NovelActionBlock(
+        response: ImmutableSearchResponse,
+        onAction: (ResultPageAction) -> Unit
+    ) {
+        val downloadState = response.downloadState
+        val loadData = response.loadData
+        if (downloadState == null || loadData == null) return
+
+        val offlineChapters =
+            (downloadState.totalDownloadedAfterOffset - downloadState.downloadOffset).coerceAtLeast(0)
+        val action = novelReadAction(offlineChapters)
+
+        Row(Modifier.padding(horizontal = MaterialTheme.padding.medium)) {
+            IconTextButton(
+                modifier = Modifier.weight(1.0f),
+                onClick = {
+                    onAction(
+                        ResultAction(
+                            SearchResponseAction(
+                                response,
+                                if (action == NovelReadAction.Offline) SearchResponseOperation.Read
+                                else SearchResponseOperation.Stream
+                            )
+                        )
+                    )
+                },
+                loading = response.generating,
+                icon = painterResource(
+                    if (action == NovelReadAction.Offline) R.drawable.book_2_24px
+                    else R.drawable.play_arrow_24px
+                ),
+                text = stringResource(
+                    if (action == NovelReadAction.Offline) R.string.read_epub
+                    else R.string.stream_read
+                ),
+                isWhite = true,
+                enabled = !response.generating
+            )
+
+            Spacer(Modifier.width(MaterialTheme.padding.small))
+
+            DownloadOptionsButton(
+                modifier = Modifier.weight(1.0f),
+                response = response,
+                downloadState = downloadState,
+                loadData = loadData,
+                onAction = onAction
+            )
+        }
+
+        if (showsStreamAction(offlineChapters)) {
+            IconTextButton(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = MaterialTheme.padding.medium),
+                onClick = {
+                    onAction(
+                        ResultAction(
+                            SearchResponseAction(response, SearchResponseOperation.Stream)
+                        )
+                    )
+                },
+                icon = painterResource(R.drawable.play_arrow_24px),
+                text = stringResource(R.string.stream_read),
+                isWhite = false,
+                enabled = loadData.chapters?.isNotEmpty() == true
+            )
+        }
+    }
+
+    @Composable
+    fun DownloadOptionsButton(
+        modifier: Modifier = Modifier,
+        response: ImmutableSearchResponse,
+        downloadState: ImmutableDownloadState,
+        loadData: ImmutableLoadData,
+        onAction: (ResultPageAction) -> Unit
+    ) {
+        var partialDownload by remember { mutableStateOf(false) }
+        if (partialDownload) {
+            DownloadFromChapter(
+                response = response,
+                downloadState = downloadState,
+                loadData = loadData,
+                onAction = onAction,
+                onDismissRequest = {
+                    partialDownload = false
+                })
+        }
+
+        val onConfirm = { entry: LocalDownloadSelection ->
+            when (entry) {
+                LocalDownloadSelection.PartialDownload -> {
+                    partialDownload = true
+                }
+
+                LocalDownloadSelection.Pause, LocalDownloadSelection.Stop,
+                LocalDownloadSelection.Resume, LocalDownloadSelection.Delete,
+                LocalDownloadSelection.Download -> onAction(
+                    ResultAction(
+                        SearchResponseAction(
+                            response = response,
+                            operation = when (entry) {
+                                LocalDownloadSelection.Pause -> SearchResponseOperation.Pause
+                                LocalDownloadSelection.Stop -> SearchResponseOperation.Stop
+                                LocalDownloadSelection.Resume -> SearchResponseOperation.Resume
+                                LocalDownloadSelection.Delete -> SearchResponseOperation.AskDelete
+                                LocalDownloadSelection.Download -> SearchResponseOperation.Download
+                            }
+                        )
+                    )
+                )
+            }
+        }
+
+        var downloadPopupEnabled by remember { mutableStateOf(false) }
+        val options = getDownloadOptions(downloadState = downloadState, loadData = loadData)
+        val action = DownloadStateAction(
+            if (downloadState.downloadedChapters.length() >= (response.chapters
+                    ?: 1) && downloadState.downloadStatus == BookDownloadStatus.Idle
+            ) BookDownloadStatus.Done else downloadState.downloadStatus
+        )
+
+        IconTextButton(
+            modifier = modifier,
+            onClick = {
+                if (options.size == 1) {
+                    onConfirm(options.keys.first())
+                } else {
+                    downloadPopupEnabled = true
+                }
+            },
+            content = {
+                DropdownMenu(
+                    expanded = downloadPopupEnabled,
+                    onDismissRequest = { downloadPopupEnabled = false }
+                ) {
+                    options.entries.forEach { (key, value) ->
+                        DropdownMenuItem(
+                            text = { Text(value) },
+                            onClick = {
+                                downloadPopupEnabled = false
+                                onConfirm(key)
+                            }
+                        )
+                    }
+                }
+            },
+            loading = downloadState.downloadStatus == BookDownloadStatus.Pending,
+            icon = action.iconBig?.let { icon -> painterResource(icon) },
+            text = stringResource(action.operationName),
+            isWhite = false,
+            enabled = options.isNotEmpty()
+        )
+    }
+
+    @OptIn(ExperimentalMaterial3ExpressiveApi::class)
+    @Composable
+    fun NovelDownloadSummaryRow(
+        response: ImmutableSearchResponse,
+        downloadState: ImmutableDownloadState
+    ) {
+        val loadData = response.loadData
+        val summary = novelDownloadSummary(
+            completed = downloadState.totalDownloadedAfterOffset,
+            total = loadData?.chapters?.size,
+            active = downloadState.downloadStatus in activeDownloadStatuses
+        )
+        if (summary.phase == NovelDownloadPhase.Hidden) return
+
+        val text = if (downloadState.totalBytes > 0) {
+            val context = LocalContext.current
+            "${
+                formatFileSize(
+                    context,
+                    downloadState.downloadedBytes
+                )
+            } / ${formatFileSize(context, downloadState.totalBytes)}"
+        } else if (downloadState.chapterProgress != null && summary.phase == NovelDownloadPhase.Active) {
+            "${downloadState.chapterProgress.progress}/${downloadState.chapterProgress.total}"
+        } else if (summary.total != null) {
+            "${summary.completed}/${summary.total}"
+        } else {
+            "${summary.completed}"
+        }
+
+        val animatedProgress: Float by animateFloatAsState(
+            response.downloadPercentage ?: 0.0f,
+            label = "alpha",
+            animationSpec = tween(durationMillis = 1000),
+        )
+
+        val animatedWavy: Float by animateFloatAsState(
+            if (summary.phase != NovelDownloadPhase.Active) {
+                0f
+            } else {
+                1f
+            },
+            label = "alpha",
+            animationSpec = tween(durationMillis = 500),
+        )
+
+        Column {
+            if (summary.phase != NovelDownloadPhase.Complete) {
+                LinearWavyProgressIndicator(
+                    progress = { animatedProgress },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(
+                            horizontal = MaterialTheme.padding.medium,
+                            vertical = MaterialTheme.padding.small
+                        ),
+                    amplitude = { animatedWavy },
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        horizontal = MaterialTheme.padding.medium,
+                        vertical = MaterialTheme.padding.small
+                    ),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = CenterVertically
+            ) {
+                Row(verticalAlignment = CenterVertically) {
+                    if (summary.phase == NovelDownloadPhase.Complete) {
+                        Icon(
+                            modifier = Modifier
+                                .padding(end = MaterialTheme.padding.extraSmall)
+                                .size(24.dp),
+                            painter = painterResource(R.drawable.check_circle),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                    Text(
+                        text = "$text ${stringResource(R.string.downloaded)}",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+                if (summary.phase == NovelDownloadPhase.Active) {
+                    downloadState.estimateDownloadTimeFormat?.let { eta ->
+                        Text(
+                            text = eta,
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
                 }
             }
         }
@@ -1814,230 +2073,6 @@ object ResultScreen {
         )
     }
 
-    @OptIn(ExperimentalMaterial3ExpressiveApi::class)
-    @Composable
-    fun DownloadButtons(
-        response: ImmutableSearchResponse,
-        downloadState: ImmutableDownloadState,
-        loadData: ImmutableLoadData,
-        onAction: (ResultPageAction) -> Unit
-    ) {
-        var partialDownload by remember { mutableStateOf(false) }
-        if (partialDownload) {
-            DownloadFromChapter(
-                response = response,
-                downloadState = downloadState,
-                loadData = loadData,
-                onAction = onAction,
-                onDismissRequest = {
-                    partialDownload = false
-                })
-        }
-
-        val onConfirm = { entry: LocalDownloadSelection ->
-            when (entry) {
-                LocalDownloadSelection.PartialDownload -> {
-                    partialDownload = true
-                }
-
-                LocalDownloadSelection.Pause, LocalDownloadSelection.Stop,
-                LocalDownloadSelection.Resume, LocalDownloadSelection.Delete,
-                LocalDownloadSelection.Download -> onAction(
-                    ResultAction(
-                        SearchResponseAction(
-                            response = response,
-                            operation = when (entry) {
-                                LocalDownloadSelection.Pause -> SearchResponseOperation.Pause
-                                LocalDownloadSelection.Stop -> SearchResponseOperation.Stop
-                                LocalDownloadSelection.Resume -> SearchResponseOperation.Resume
-                                LocalDownloadSelection.Delete -> SearchResponseOperation.AskDelete
-                                LocalDownloadSelection.Download -> SearchResponseOperation.Download
-                            }
-                        )
-                    )
-                )
-            }
-        }
-
-        var downloadPopupEnabled by remember { mutableStateOf(false) }
-        val options = getDownloadOptions(downloadState = downloadState, loadData = loadData)
-
-        Row(Modifier.padding(horizontal = MaterialTheme.padding.medium)) {
-            IconTextButton(
-                modifier = Modifier
-                    .weight(1.0f),
-                onClick = {
-                    onAction(
-                        ResultAction(
-                            SearchResponseAction(
-                                response, SearchResponseOperation.Read
-                            )
-                        )
-                    )
-                },
-                loading = response.generating,
-                icon = painterResource(R.drawable.book_2_24px),
-                text = stringResource(R.string.read_epub),
-                isWhite = true,
-                enabled = (downloadState.totalDownloadedAfterOffset > downloadState.downloadOffset) || (downloadState.downloadStatus == BookDownloadStatus.Done && downloadState.totalBytes > 0)
-            )
-
-            Spacer(Modifier.width(MaterialTheme.padding.small))
-
-            // Overwrite nothing to done when we are finished
-            val action =
-                DownloadStateAction(
-                    if (downloadState.downloadedChapters.length() >= (response.chapters
-                            ?: 1) && downloadState.downloadStatus == BookDownloadStatus.Idle
-                    ) BookDownloadStatus.Done else downloadState.downloadStatus
-                )
-
-            IconTextButton(
-                modifier = Modifier.weight(1.0f),
-                onClick = {
-                    if (options.size == 1) {
-                        onConfirm(options.keys.first())
-                    } else {
-                        downloadPopupEnabled = true
-                    }
-                    /*onAction(
-                        ResultAction(
-                            SearchResponseAction(
-                                response, action.operation
-                            )
-                        )
-                    )*/
-                },
-                content = {
-                    DropdownMenu(
-                        expanded = downloadPopupEnabled,
-                        onDismissRequest = { downloadPopupEnabled = false }
-                    ) {
-                        options.entries.forEach { (key, value) ->
-                            DropdownMenuItem(
-                                text = { Text(value) },
-                                onClick = {
-                                    downloadPopupEnabled = false
-                                    onConfirm(key)
-                                }
-                            )
-                        }
-                    }
-                },
-                loading = downloadState.downloadStatus == BookDownloadStatus.Pending,
-                icon = action.iconBig?.let { icon -> painterResource(icon) },
-                text = stringResource(action.operationName),
-                isWhite = false,
-                enabled = options.isNotEmpty()
-            )
-
-
-            /*TextButton(
-                colors = whiteButtonColors,
-                modifier = Modifier
-                    .padding(2.dp)
-                    .weight(1.0f),
-                onClick = {
-                    action(
-                        ResultPageAction.ResultAction(
-                            SearchResponseAction(
-                                response, SearchResponseOperation.Read
-                            )
-                        )
-                    )
-                }) {
-                Text(stringResource(R.string.read_epub))
-            }*/
-        }
-
-        if (loadData.chapters != null) {
-            IconTextButton(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = MaterialTheme.padding.medium),
-                onClick = {
-                    onAction(
-                        ResultAction(
-                            SearchResponseAction(
-                                response, SearchResponseOperation.Stream
-                            )
-                        )
-                    )
-                },
-                icon = painterResource(R.drawable.play_arrow_24px),
-                text = stringResource(R.string.stream_read),
-                isWhite = true,
-                enabled = loadData.chapters.isNotEmpty()
-            )
-        }
-
-        val animatedProgress: Float by animateFloatAsState(
-            response.downloadPercentage ?: 0.0f,
-            label = "alpha",
-            animationSpec = tween(durationMillis = 1000),
-        )
-
-        val animatedWavy: Float by animateFloatAsState(
-            if (downloadState.downloadStatus != BookDownloadStatus.Pending) {
-                0f
-            } else {
-                1f
-            },
-            label = "alpha",
-            animationSpec = tween(durationMillis = 500),
-        )
-        val text = if (downloadState.totalBytes > 0) {
-            val context = LocalContext.current
-            "${
-                formatFileSize(
-                    context,
-                    downloadState.downloadedBytes
-                )
-            } / ${formatFileSize(context, downloadState.totalBytes)}"
-        } else if (downloadState.chapterProgress != null) {
-            "${downloadState.chapterProgress.progress}/${downloadState.chapterProgress.total}"
-        } else if (loadData.chapters != null) {
-            "${downloadState.totalDownloadedAfterOffset}/${loadData.chapters.size}"
-        } else {
-            null
-        }
-
-        LinearWavyProgressIndicator(
-            progress = { animatedProgress },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(
-                    horizontal = MaterialTheme.padding.medium,
-                    vertical = MaterialTheme.padding.small
-                ),
-            amplitude = { animatedWavy },
-            color = MaterialTheme.colorScheme.onBackground
-        )
-        if (text != null) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(
-                        horizontal = MaterialTheme.padding.medium,
-                        vertical = MaterialTheme.padding.small
-                    ),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = "$text ${stringResource(R.string.downloaded)}",
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                downloadState.estimateDownloadTimeFormat?.let { eta ->
-                    Text(
-                        text = eta,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-            }
-        }
-        Spacer(Modifier.height(60.dp))
-    }
-
     @Composable
     fun IconTextButton(
         modifier: Modifier = Modifier,
@@ -2056,7 +2091,7 @@ object ResultScreen {
             onClick = onClick,
             enabled = enabled
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(verticalAlignment = CenterVertically) {
                 content?.invoke()
                 if (loading) {
                     CircularProgressIndicator(
@@ -2098,7 +2133,7 @@ object ResultScreen {
                     onClick = onClick,
                 )
                 .padding(horizontal = MaterialTheme.padding.small),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = CenterVertically
         ) {
             if (loading) {
                 CircularProgressIndicator(
@@ -2125,7 +2160,7 @@ object ResultScreen {
             modifier = modifier,
             onClick = onClick
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(verticalAlignment = CenterVertically) {
                 if (loading) {
                     CircularProgressIndicator(
                         modifier = Modifier
@@ -2259,7 +2294,7 @@ object ResultScreen {
     ) {
         Column(
             verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally,
+            horizontalAlignment = CenterHorizontally,
             modifier = Modifier
                 .weight(1.0f)
                 .fillMaxHeight()
@@ -2281,7 +2316,7 @@ object ResultScreen {
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.medium)
         ) {
             Row(
-                verticalAlignment = Alignment.CenterVertically,
+                verticalAlignment = CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.medium)
             ) {
                 LoadingPoster()
@@ -2292,8 +2327,9 @@ object ResultScreen {
                     LoadingLine(0.7f)
                 }
             }
-            LoadingLine()
             Row(horizontalArrangement = Arrangement.SpaceEvenly) {
+                Spacer(Modifier.weight(0.3f))
+                LoadingWeight()
                 Spacer(Modifier.weight(0.3f))
                 LoadingWeight()
                 Spacer(Modifier.weight(0.3f))
@@ -2304,8 +2340,8 @@ object ResultScreen {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.medium)
             ) {
-                LoadingWidth(100.dp)
-                LoadingWidth(100.dp)
+                LoadingButton()
+                LoadingButton()
             }
             Spacer(Modifier.height(20.dp))
             LoadingLine()
@@ -2318,19 +2354,6 @@ object ResultScreen {
             LoadingLine(0.4f)
             Spacer(Modifier.height(20.dp))
             LoadingLine()
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.medium)
-            ) {
-                LoadingButton()
-                LoadingButton()
-            }
-
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(35.dp)
-                    .loading()
-            )
         }
     }
 }

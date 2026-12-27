@@ -106,6 +106,8 @@
     <string name="related">Similaires</string>
     <string name="votes_format">%d votes</string>
     <string name="latest_format">Dernier : %s</string>
+    <string name="show_more">Plus</string>
+    <string name="show_less">Moins</string>
     <string name="poster_descript">Couverture</string>
     <string name="shadow_descript">Ombre</string>
     <string name="user_image_avatar">Avatar</string>

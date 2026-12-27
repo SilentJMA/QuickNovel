@@ -11,9 +11,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.ui.unit.dp
 import com.lagradost.cloudstream4.compose.BlackButton
 import com.lagradost.cloudstream4.compose.Screen
 import com.lagradost.cloudstream4.compose.WhiteButton
@@ -289,21 +293,34 @@ object GithubScreen : Screen {
                     if (state.choices.isEmpty()) {
                         Text(text = stringResource(R.string.older_releases_empty))
                     } else {
-                        Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                            state.choices.forEach { choice ->
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(max = 400.dp)
+                                .verticalScroll(rememberScrollState()),
+                        ) {
+                            state.choices.forEachIndexed { index, choice ->
                                 Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .clickable { onAction(InstallRelease(choice)) }
+                                        .padding(vertical = MaterialTheme.padding.medium),
                                 ) {
-                                    Text(text = choice.label)
+                                    Text(
+                                        text = choice.label,
+                                        style = MaterialTheme.typography.bodyLarge,
+                                    )
                                     val declared = choice.declaredVersionCode
                                     if (declared != null && declared < BuildConfig.VERSION_CODE) {
                                         Text(
                                             text = stringResource(R.string.older_release_needs_uninstall),
-                                            style = MaterialTheme.typography.bodyMedium,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
                                     }
+                                }
+                                if (index != state.choices.lastIndex) {
+                                    HorizontalDivider()
                                 }
                             }
                         }

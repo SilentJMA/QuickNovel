@@ -11,7 +11,7 @@ data class ReleaseChoice(
     val declaredVersionCode: Int?,
 )
 
-private val VERSION_CODE_LINE = Regex("""versionCode\s+(\d+)""")
+private val VERSION_CODE_LINE = Regex("""\(versionCode\s+(\d+)\)""")
 
 fun declaredVersionCode(changeLog: String): Int? =
     VERSION_CODE_LINE.find(changeLog)?.groupValues?.get(1)?.toIntOrNull()

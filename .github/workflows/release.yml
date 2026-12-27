@@ -105,7 +105,6 @@ jobs:
           printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$KS"
 
           VERSION="$(grep -oP 'versionName "\K[^"]+' app/build.gradle)"
-          CODE="$(grep -oP 'versionCode \K[0-9]+' app/build.gradle)"
           UNSIGNED="app/build/outputs/apk/release/app-release-unsigned.apk"
           OUT="dist/QuickNovel-${VERSION}${RELEASE_STAMP}.apk"
           mkdir -p dist
@@ -122,7 +121,6 @@ jobs:
           {
             echo "APK=$OUT"
             echo "VERSION=$VERSION"
-            echo "VERSION_CODE=$CODE"
           } >> "$GITHUB_ENV"
 
       - name: Upload build artifact
@@ -158,17 +156,6 @@ jobs:
             echo "## What changed"
             echo
             printf '%s\n' "$CHANGES"
-            echo
-            echo "## Build"
-            echo
-            echo "Fork build of QuickNovel ${VERSION} (versionCode ${VERSION_CODE})."
-            echo
-            echo "- Commit: \`${GITHUB_SHA}\`"
-            echo "- Build stamp: \`${RELEASE_STAMP}\` (UTC, \`DDMMYYHHMMSS\`)"
-            echo "- Application ID: \`com.lagradost.quicknovel\`"
-            echo "- Signed with the fork release key; check with \`apksigner verify --print-certs\`."
-            echo
-            echo "The application ID matches upstream, so uninstall the official app before installing this build."
           } > "$NOTES"
 
           if gh release view "$TAG" > /dev/null 2>&1; then

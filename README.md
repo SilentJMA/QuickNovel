@@ -60,6 +60,9 @@ this build — the two cannot be installed side by side.
   plan to read or completed, sort the whole library, and the selection survives a restart.
 - **Updates.** One screen for what changed: the download queue first, then novels that gained chapters
   since you last read them, grouped into Today, Yesterday and Earlier.
+- **App updates.** Check the published releases from inside the app, and switch to a different one
+  when a build misbehaves. A release with a lower version code is saved for you instead of installed,
+  because Android refuses that install from any app.
 - **Cloudflare bypass.** A local FlareSolverr instance when one is reachable, otherwise an in-app
   WebView challenge.
 - **Backups.** Export and restore your library to a file, plus per-provider language selection and

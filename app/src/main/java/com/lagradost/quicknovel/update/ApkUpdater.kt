@@ -6,11 +6,16 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
+import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import androidx.core.content.FileProvider
 import com.lagradost.cloudstream4.AppSettings
 import com.lagradost.cloudstream4.viewmodels.AppUpdater
 import com.lagradost.cloudstream4.viewmodels.DigestPair
+import com.lagradost.cloudstream4.viewmodels.DigestPair.Companion.parse
+import com.lagradost.cloudstream4.viewmodels.GithubFile
+import com.lagradost.quicknovel.BaseApplication
 import com.lagradost.quicknovel.BuildConfig
 import com.lagradost.quicknovel.CommonActivity
 import com.lagradost.quicknovel.ErrorLoadingException
@@ -22,6 +27,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.FileOutputStream
 import java.io.InputStream
 import java.io.OutputStream
 import java.security.DigestException
@@ -66,6 +72,79 @@ object ApkUpdater : AppUpdater {
         }
     }
 
+    @Throws
+    override suspend fun download(file: GithubFile, onProgress: (Long, Long?) -> Unit): File =
+        withContext(Dispatchers.IO) {
+            val activity = CommonActivity.activity ?: throw ErrorLoadingException("No activity found")
+            clearOldFiles(activity)
+
+            val request = app.get(file.downloadUrl)
+            val length = request.size ?: request.body.contentLength()
+            val target = updateFile(activity, file.tagName)
+            request.body.use { body ->
+                target.outputStream().use { writeStream ->
+                    transfer(
+                        writeStream = writeStream,
+                        readStream = body.byteStream(),
+                        length = length,
+                        downloadProgress = onProgress,
+                        digest = parse(file.digest),
+                    )
+                }
+            }
+            target
+        }
+
+    override fun versionCode(apk: File): Long? {
+        val context = BaseApplication.context ?: return null
+        if (!apk.isFile) return null
+        val info = context.packageManager.getPackageArchiveInfo(
+            apk.absolutePath,
+            PackageManager.GET_META_DATA,
+        ) ?: return null
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            info.longVersionCode
+        } else {
+            @Suppress("DEPRECATION")
+            info.versionCode.toLong()
+        }
+    }
+
+    @Throws
+    override suspend fun install(settings: AppSettings, file: File) {
+        val activity = CommonActivity.activity ?: throw ErrorLoadingException("No activity found")
+        if (settings.updates.apkInstaller.get() == 0) {
+            packageInstallerInstall(activity, file)
+        } else {
+            openApk(activity, file)
+        }
+    }
+
+    @Throws
+    override suspend fun save(file: File, target: Uri) = withContext(Dispatchers.IO) {
+        val context = BaseApplication.context ?: throw ErrorLoadingException("No context found")
+        if (!file.isFile) throw ErrorLoadingException("No downloaded file")
+
+        val descriptor = context.contentResolver.openFileDescriptor(target, "w")
+            ?: throw ErrorLoadingException("No save stream")
+        descriptor.use { descriptor ->
+            FileOutputStream(descriptor.fileDescriptor).use { writeStream ->
+                file.inputStream().use { readStream ->
+                    transfer(writeStream, readStream, file.length(), { _, _ -> }, null)
+                }
+            }
+        }
+    }
+
+    private fun updateFile(activity: Activity, tagName: String): File {
+        val name = if (tagName.isEmpty()) {
+            APP_UPDATE_NAME
+        } else {
+            "$APP_UPDATE_NAME-${tagName.removePrefix("v")}"
+        }
+        return File.createTempFile(name, ".$APP_UPDATE_SUFFIX", activity.cacheDir)
+    }
+
     fun clearOldFiles(activity: Activity) {
         // Delete old files
         activity.cacheDir.listFiles()?.filter {
@@ -84,6 +163,28 @@ object ApkUpdater : AppUpdater {
         length: Long?,
         digest: DigestPair?,
         downloadProgress: (Long, Long?) -> Unit,
+    ) = withContext(Dispatchers.IO) {
+        writeToSession(activity, length) { writeStream ->
+            transfer(writeStream, readStream, length, downloadProgress, digest)
+        }
+    }
+
+    @SuppressLint("RequestInstallPackagesPolicy")
+    @Throws
+    suspend fun packageInstallerInstall(activity: Activity, file: File) =
+        withContext(Dispatchers.IO) {
+            writeToSession(activity, file.length()) { writeStream ->
+                file.inputStream().use { readStream ->
+                    transfer(writeStream, readStream, file.length(), { _, _ -> }, null)
+                }
+            }
+        }
+
+    @SuppressLint("RequestInstallPackagesPolicy")
+    private suspend fun writeToSession(
+        activity: Activity,
+        length: Long?,
+        writeBody: suspend (OutputStream) -> Unit,
     ) = withContext(Dispatchers.IO) {
         var sessionId: Int? = null
         val packageInstaller = activity.packageManager.packageInstaller
@@ -104,7 +205,7 @@ object ApkUpdater : AppUpdater {
             // We do not need to buffer this because transfer has large writes
             session.openWrite(activity.packageName, 0, length ?: -1L)
                 .use { writeStream ->
-                    transfer(writeStream, readStream, length, downloadProgress, digest)
+                    writeBody(writeStream)
                     session.fsync(writeStream)
                 }
 

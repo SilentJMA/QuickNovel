@@ -365,4 +365,11 @@
     <string name="settings_search_hint">البحث في الإعدادات…</string>
     <string name="settings_search_clear">مسح البحث</string>
     <string name="settings_search_no_results">لم يتم العثور على نتائج</string>
+    <string name="older_releases">الإصدارات السابقة</string>
+    <string name="older_releases_desc">تثبيت إصدار قديم</string>
+    <string name="older_releases_empty">لا توجد إصدارات أخرى</string>
+    <string name="older_release_needs_uninstall">يتطلّب إلغاء التثبيت أولًا</string>
+    <string name="downgrade_blocked_title">يمنع أندرويد عملية التثبيت هذه</string>
+    <string name="downgrade_blocked_body">لا يمكن تثبيت QuickNovel %1$d فوق الإصدار المثبَّت %2$d. احفظ ملف APK، ثم ألغِ تثبيت QuickNovel وثبّته بعد ذلك.</string>
+    <string name="save_apk">حفظ ملف APK</string>
 </resources>

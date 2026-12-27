@@ -76,6 +76,14 @@ object AdvancedSettingsScreen : SearchableSettings {
                             githubViewModel?.onAction(GithubAction.SearchForUpdate)
                         }
                     ),
+                    Preference.PreferenceItem.TextPreference(
+                        icon = painterResource(R.drawable.save_as_24px),
+                        title = stringResource(R.string.older_releases),
+                        subtitle = stringResource(R.string.older_releases_desc),
+                        onClick = {
+                            githubViewModel?.onAction(GithubAction.ShowOlderReleases)
+                        }
+                    ),
 
                     Preference.PreferenceItem.ListPreference(
                         title = stringResource(R.string.apk_installer_settings),

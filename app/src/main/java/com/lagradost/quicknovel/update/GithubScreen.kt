@@ -4,6 +4,9 @@ import android.content.Context
 import android.text.format.Formatter.formatFileSize
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,6 +37,8 @@ import com.lagradost.cloudstream4.viewmodels.GithubAction.Dismiss
 import com.lagradost.cloudstream4.viewmodels.GithubAction.SearchForUpdate
 import com.lagradost.cloudstream4.viewmodels.GithubAction.SkipUpdate
 import com.lagradost.cloudstream4.viewmodels.GithubAction.Update
+import com.lagradost.cloudstream4.viewmodels.GithubAction.InstallRelease
+import com.lagradost.cloudstream4.viewmodels.GithubAction.SaveReleaseApk
 import com.lagradost.cloudstream4.viewmodels.GithubState
 import com.lagradost.cloudstream4.viewmodels.GithubUpdateDialogState
 import com.lagradost.cloudstream4.viewmodels.GithubViewModel
@@ -116,6 +121,13 @@ object GithubScreen : Screen {
     @Composable
     fun GithubState(updaterState: GithubState, onAction: (GithubAction) -> Unit) {
         val dialog = updaterState.dialog ?: return
+
+        val saveRelease =
+            rememberLauncherForActivityResult(
+                ActivityResultContracts.CreateDocument("application/vnd.android.package-archive")
+            ) { uri ->
+                uri?.let { onAction(SaveReleaseApk(it)) }
+            }
 
         val title: String
         val body: @Composable () -> Unit
@@ -263,6 +275,65 @@ object GithubScreen : Screen {
                     }
                 }
                 confirmButton = {}
+                dismissButton = {
+                    BlackButton(text = stringResource(R.string.cancel), onClick = {
+                        onAction(Dismiss)
+                    })
+                }
+            }
+
+            is GithubUpdateDialogState.ReleasesFound -> {
+                cancelable = true
+                title = stringResource(R.string.older_releases)
+                body = {
+                    if (state.choices.isEmpty()) {
+                        Text(text = stringResource(R.string.older_releases_empty))
+                    } else {
+                        Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                            state.choices.forEach { choice ->
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable { onAction(InstallRelease(choice)) }
+                                ) {
+                                    Text(text = choice.label)
+                                    val declared = choice.declaredVersionCode
+                                    if (declared != null && declared < BuildConfig.VERSION_CODE) {
+                                        Text(
+                                            text = stringResource(R.string.older_release_needs_uninstall),
+                                            style = MaterialTheme.typography.bodyMedium,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                confirmButton = {}
+                dismissButton = {
+                    BlackButton(text = stringResource(R.string.cancel), onClick = {
+                        onAction(Dismiss)
+                    })
+                }
+            }
+
+            is GithubUpdateDialogState.ManualInstallRequired -> {
+                cancelable = true
+                title = stringResource(R.string.downgrade_blocked_title)
+                body = {
+                    Text(
+                        text = stringResource(
+                            R.string.downgrade_blocked_body,
+                            state.candidateVersionCode,
+                            BuildConfig.VERSION_CODE,
+                        )
+                    )
+                }
+                confirmButton = {
+                    WhiteButton(text = stringResource(R.string.save_apk), onClick = {
+                        saveRelease.launch("${state.choice.file.displayName}.apk")
+                    })
+                }
                 dismissButton = {
                     BlackButton(text = stringResource(R.string.cancel), onClick = {
                         onAction(Dismiss)

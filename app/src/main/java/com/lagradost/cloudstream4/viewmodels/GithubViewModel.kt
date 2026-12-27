@@ -1,10 +1,16 @@
 package com.lagradost.cloudstream4.viewmodels
 
+import android.net.Uri
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.lagradost.quicknovel.BuildConfig
 import com.lagradost.quicknovel.mvvm.safe
+import com.lagradost.quicknovel.update.InstallRoute
+import com.lagradost.quicknovel.update.ReleaseChoice
+import com.lagradost.quicknovel.update.installRoute
 import com.lagradost.quicknovel.update.isCurrentRelease
+import com.lagradost.quicknovel.update.releaseChoices
 import com.lagradost.cloudstream4.AppSettings
 import com.lagradost.cloudstream4.state.ActionHandler
 import com.lagradost.cloudstream4.state.DefaultStateContainer
@@ -14,6 +20,7 @@ import com.lagradost.quicknovel.util.Coroutines.ioSafe
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import java.io.File
 
 @Immutable
 data class GithubState(
@@ -30,6 +37,13 @@ sealed class GithubUpdateDialogState {
         val file: GithubFile,
         val newSha: String?,
         val oldSha: String?,
+    ) : GithubUpdateDialogState()
+
+    data class ReleasesFound(val choices: List<ReleaseChoice>) : GithubUpdateDialogState()
+
+    data class ManualInstallRequired(
+        val choice: ReleaseChoice,
+        val candidateVersionCode: Long,
     ) : GithubUpdateDialogState()
 }
 
@@ -65,6 +79,9 @@ sealed class GithubAction {
     data class SkipThisUpdate(val file: GithubFile) : GithubAction()
     data class Update(val file: GithubFile) : GithubAction()
     data class SkipUpdate(val file: GithubFile) : GithubAction()
+    object ShowOlderReleases : GithubAction()
+    data class InstallRelease(val choice: ReleaseChoice) : GithubAction()
+    data class SaveReleaseApk(val target: Uri) : GithubAction()
 }
 
 interface AppUpdater {
@@ -75,6 +92,18 @@ interface AppUpdater {
         digest: DigestPair?,
         downloadProgress: (Long, Long?) -> Unit,
     )
+
+    @Throws
+    suspend fun download(file: GithubFile, onProgress: (Long, Long?) -> Unit): File
+
+    /** The version code the APK declares, or null when it cannot be parsed. */
+    fun versionCode(apk: File): Long?
+
+    @Throws
+    suspend fun install(settings: AppSettings, file: File)
+
+    @Throws
+    suspend fun save(file: File, target: Uri)
 }
 
 interface GithubRepository {
@@ -93,6 +122,13 @@ interface GithubRepository {
         repository: String,
         tag: String,
     ): String
+
+    @Throws
+    suspend fun getReleases(
+        userName: String,
+        repository: String,
+        contentType: String,
+    ): List<GithubFile>
 }
 
 /** The digest pair to verify that a file is correctly downloaded */
@@ -164,9 +200,11 @@ class GithubViewModel(
     val settings: AppSettings,
     val updater: AppUpdater,
     val repository: GithubRepository,
+    val installedVersionCode: Long = BuildConfig.VERSION_CODE.toLong(),
 ) : ViewModel(), StateContainer<GithubState> by DefaultStateContainer(GithubState()),
     ActionHandler<GithubAction> {
     private val updateDispatcher = SingleActiveQuery(Dispatchers.IO)
+    private var releaseFile: File? = null
 
     override fun onAction(action: GithubAction) {
         when (action) {
@@ -179,6 +217,7 @@ class GithubViewModel(
             GithubAction.Dismiss -> {
                 viewModelScope.launch {
                     updateDispatcher.cancel()
+                    releaseFile = null
                     updateState { copy(dialog = null) }
                 }
             }
@@ -202,6 +241,24 @@ class GithubViewModel(
             is GithubAction.Update -> {
                 ioSafe {
                     installUpdate(action.file.downloadUrl, action.file.digest)
+                }
+            }
+
+            GithubAction.ShowOlderReleases -> {
+                ioSafe {
+                    publishOlderReleases()
+                }
+            }
+
+            is GithubAction.InstallRelease -> {
+                ioSafe {
+                    installRelease(action.choice)
+                }
+            }
+
+            is GithubAction.SaveReleaseApk -> {
+                ioSafe {
+                    saveRelease(action.target)
                 }
             }
         }
@@ -247,6 +304,72 @@ class GithubViewModel(
                 dialog = null
             )
         }
+    }
+
+    private suspend fun publishOlderReleases() = dispatchUpdate {
+        val baseDialog = GithubDialog(
+            isPrerelease = false,
+            isFromUser = true,
+            state = GithubUpdateDialogState.Loading,
+        )
+        updateState { copy(dialog = baseDialog) }
+
+        val releases = repository.getReleases(
+            userName = remoteUserName,
+            repository = remoteRepository,
+            contentType = remoteContentType,
+        )
+        updateState {
+            copy(
+                dialog = baseDialog.copy(
+                    state = GithubUpdateDialogState.ReleasesFound(
+                        choices = releaseChoices(releases, updateTag, versionName),
+                    ),
+                ),
+            )
+        }
+    }
+
+    private suspend fun installRelease(choice: ReleaseChoice) = dispatchUpdate {
+        val baseDialog = GithubDialog(
+            isPrerelease = false,
+            isFromUser = true,
+            state = GithubUpdateDialogState.Loading,
+        )
+        updateState { copy(dialog = baseDialog) }
+
+        val file = updater.download(choice.file) { progress, total ->
+            updateState {
+                copy(
+                    dialog = dialog?.copy(
+                        state = GithubUpdateDialogState.DownloadProgress(progress, total),
+                    ),
+                )
+            }
+        }
+        releaseFile = file
+
+        val candidate = updater.versionCode(file)
+        if (candidate == null || installRoute(installedVersionCode, candidate) == InstallRoute.INSTALL) {
+            updater.install(settings, file)
+            releaseFile = null
+            updateState { copy(dialog = null) }
+        } else {
+            updateState {
+                copy(
+                    dialog = baseDialog.copy(
+                        state = GithubUpdateDialogState.ManualInstallRequired(choice, candidate),
+                    ),
+                )
+            }
+        }
+    }
+
+    private suspend fun saveRelease(target: Uri) = dispatchUpdate {
+        val file = releaseFile ?: return@dispatchUpdate
+        updater.save(file, target)
+        releaseFile = null
+        updateState { copy(dialog = null) }
     }
 
     private suspend fun searchForUpdate(

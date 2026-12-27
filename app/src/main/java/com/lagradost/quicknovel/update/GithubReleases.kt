@@ -85,22 +85,32 @@ object GithubReleases : GithubRepository {
             headers = defaultHeaders
         ).parsed<GithubRelease>()
 
-        // Find the first correct asset, given that we might have other binaries we release in the same version
-        val foundAsset = latestRelease.assets.firstOrNull { asset ->
-            asset.contentType == contentType
-        }
+        return latestRelease.toGithubFile(contentType) ?: throw FileNotFoundException()
+    }
 
-        if (foundAsset == null) {
-            throw FileNotFoundException()
-        }
+    @Throws
+    override suspend fun getReleases(
+        userName: String,
+        repository: String,
+        contentType: String,
+    ): List<GithubFile> {
+        return app.get(
+            url = "https://api.github.com/repos/$userName/$repository/releases?per_page=100",
+            headers = defaultHeaders
+        ).parsed<Array<GithubRelease>>().mapNotNull { it.toGithubFile(contentType) }
+    }
+
+    private fun GithubRelease.toGithubFile(contentType: String): GithubFile? {
+        val foundAsset = assets.firstOrNull { asset -> asset.contentType == contentType }
+            ?: return null
 
         return GithubFile(
             digest = foundAsset.digest,
             downloadUrl = foundAsset.browserDownloadUrl,
             displayName = foundAsset.name.substringBeforeLast("."),
-            changeLog = latestRelease.body,
-            tagName = latestRelease.tagName,
-            nodeId = latestRelease.nodeId
+            changeLog = body,
+            tagName = tagName,
+            nodeId = nodeId
         )
     }
 }

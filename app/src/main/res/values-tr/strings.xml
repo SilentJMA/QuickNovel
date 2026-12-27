@@ -241,4 +241,11 @@
     <string name="settings_search_hint">Ayarlarda ara…</string>
     <string name="settings_search_clear">Aramayı temizle</string>
     <string name="settings_search_no_results">Sonuç bulunamadı</string>
+    <string name="older_releases">Eski sürümler</string>
+    <string name="older_releases_desc">Önceki bir derlemeyi yükle</string>
+    <string name="older_releases_empty">Başka sürüm bulunamadı</string>
+    <string name="older_release_needs_uninstall">Önce kaldırma gerektirir</string>
+    <string name="downgrade_blocked_title">Android bu yüklemeyi engelliyor</string>
+    <string name="downgrade_blocked_body">QuickNovel %1$d, yüklü %2$d sürümünün üzerine yüklenemez. APK\'yı kaydet, QuickNovel\'i kaldır, sonra yükle.</string>
+    <string name="save_apk">APK kaydet</string>
 </resources>

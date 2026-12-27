@@ -365,4 +365,11 @@
     <string name="settings_search_hint">Rechercher les paramètres…</string>
     <string name="settings_search_clear">Effacer la recherche</string>
     <string name="settings_search_no_results">Aucun résultat trouvé</string>
+    <string name="older_releases">Versions précédentes</string>
+    <string name="older_releases_desc">Installer une build précédente</string>
+    <string name="older_releases_empty">Aucune autre version trouvée</string>
+    <string name="older_release_needs_uninstall">Nécessite une désinstallation d\'abord</string>
+    <string name="downgrade_blocked_title">Android bloque cette installation</string>
+    <string name="downgrade_blocked_body">Impossible d\'installer QuickNovel %1$d par-dessus la version installée %2$d. Enregistre l\'APK, désinstalle QuickNovel, puis installe-le.</string>
+    <string name="save_apk">Enregistrer l\'APK</string>
 </resources>

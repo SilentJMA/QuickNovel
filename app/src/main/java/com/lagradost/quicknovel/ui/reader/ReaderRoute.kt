@@ -146,6 +146,7 @@ internal fun ReaderRoute(
         onTtsForward = { viewModel.forwardsTTS() },
         onTtsBackward = { viewModel.backwardsTTS() },
         onNotice = { notice -> handleNotice(viewModel, notice) },
+        onEndReached = { viewModel.extendReadArea() },
         onPosition = { page, index, count ->
             pageIndex = index + 1
             pageCount = count
@@ -230,6 +231,7 @@ internal fun ReaderRoute(
             ),
             actions = actions,
             insets = insets,
+            viewportHeightPx = viewport.heightPx,
         )
     }
 

@@ -188,6 +188,10 @@ private const val MAX_SEARCH_HITS = 2_000
 private const val CHAPTER_READY_POLLS = 40
 private const val CHAPTER_READY_POLL_MS = 50L
 
+/** Chapters the reader may hold before and after the one being read. */
+private const val MAX_CHAPTER_PADDING = 10
+private const val CHAPTER_PADDING_STEP = 2
+
 abstract class AbstractBook {
     abstract val id: Int
     abstract val offset: Int
@@ -883,6 +887,7 @@ class ReadActivityViewModel : ViewModel() {
 
     /** upper padding, for preloading current+chapterPaddingTop */
     private var initPaddingTop = 1
+    @Volatile
     private var chapterPaddingTop: Int = 2
 
     fun reloadChapter(index: Int) = ioSafe {
@@ -1085,7 +1090,7 @@ class ReadActivityViewModel : ViewModel() {
         val first = visibility.firstInMemory.index
         val last = visibility.lastInMemory.index
         if (first !in chaptersTitlesInternal.indices || last !in chaptersTitlesInternal.indices) return
-        chapterPaddingTop = minOf(10, maxOf(chapterPaddingTop, (last - first) + 1))
+        chapterPaddingTop = minOf(MAX_CHAPTER_PADDING, maxOf(chapterPaddingTop, (last - first) + 1))
 
         val current = currentIndex
 
@@ -1100,6 +1105,29 @@ class ReadActivityViewModel : ViewModel() {
         // load forwards and backwards
         updateIndex(visibility.firstInMemory.index)
         updateIndex(visibility.lastInMemory.index)
+    }
+
+    /**
+     * Adds chapters after the page window because the reader shows its end and the window does not
+     * fill the screen.
+     *
+     * The padding is written on the main thread, where the reader's own scroll reports write it, so
+     * two growth requests cannot read the same old value; the loads that follow run on IO. At the
+     * end of the book there is nothing left to add.
+     */
+    fun extendReadArea() {
+        viewModelScope.launch(Dispatchers.Main) {
+            if (!::book.isInitialized) return@launch
+            if (currentIndex < 0 || currentIndex + chapterPaddingTop >= book.size() - 1) return@launch
+            val grown = minOf(MAX_CHAPTER_PADDING, chapterPaddingTop + CHAPTER_PADDING_STEP)
+            if (grown == chapterPaddingTop) return@launch
+            chapterPaddingTop = grown
+            val loadUpTo = currentIndex + chapterPaddingTop
+            ioSafe {
+                updateIndexAsync(loadUpTo, notify = false)
+                updateReadArea()
+            }
+        }
     }
 
     private fun chapterIdxToSpanDisplay(index: Int): List<SpanDisplay> {

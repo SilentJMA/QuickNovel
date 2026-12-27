@@ -101,6 +101,7 @@ internal data class ReaderActions(
     val onTtsBackward: () -> Unit,
     val onNotice: (ReaderNotice) -> Unit,
     val onPosition: (page: ReaderPage, index: Int, count: Int) -> Unit,
+    val onEndReached: () -> Unit,
 )
 
 @Composable
@@ -108,6 +109,7 @@ internal fun ReaderScreen(
     ui: ReaderUi,
     actions: ReaderActions,
     insets: ReaderInsets,
+    viewportHeightPx: Int,
     modifier: Modifier = Modifier,
 ) {
     val style = ui.style
@@ -127,10 +129,12 @@ internal fun ReaderScreen(
                     anchor = ui.anchor,
                     lockScroll = ui.lockScroll,
                     onPosition = actions.onPosition,
+                    onEndReached = actions.onEndReached,
                     onTapText = actions.onToggleChrome,
                     onNotice = actions.onNotice,
                     pageTurns = ui.pageTurns,
                     insets = insets,
+                    viewportHeightPx = viewportHeightPx,
                 )
             } else {
                 ReaderPager(
@@ -141,10 +145,12 @@ internal fun ReaderScreen(
                     anchor = ui.anchor,
                     lockScroll = ui.lockScroll,
                     onPosition = actions.onPosition,
+                    onEndReached = actions.onEndReached,
                     onTapText = actions.onToggleChrome,
                     onNotice = actions.onNotice,
                     pageTurns = ui.pageTurns,
                     insets = insets,
+                    viewportHeightPx = viewportHeightPx,
                 )
             }
 

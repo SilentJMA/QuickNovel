@@ -47,6 +47,9 @@ internal class ReaderPage(
 
     val titleHeight: Int get() = title?.let { it.height + titleGap } ?: 0
 
+    /** The height the page draws into, which is what decides whether a window fills the screen. */
+    val heightPx: Int get() = lines.lastOrNull()?.bottom ?: titleHeight
+
     val innerIndex: Int get() = innerIndexFor(startChar)
 
     val identity: Long get() = chapter.toLong() * 1_000_000L + startChar
@@ -141,6 +144,33 @@ internal class ReaderDocument(
         return 0
     }
 
+    /**
+     * The page index this document must show so the reader keeps the page it was reading, given
+     * the index [current] the pager held for the document it replaced.
+     *
+     * Rebuilding the window re-paginates every chapter in it, so a stored index stops naming the
+     * page being read as soon as a chapter leaves the front of the window. [anchor] names the page
+     * by chapter and character and survives that rebuild; an anchor this window does not hold, and
+     * no anchor at all, leave the pager where it is.
+     */
+    fun pageForAnchor(anchor: ScrollIndex?, current: Int): Int {
+        val page = anchor?.let { indexOfPage(it.index, it.char) } ?: current
+        return page.coerceIn(0, maxOf(pages.lastIndex, 0))
+    }
+
+    /**
+     * Whether the reader must ask for more chapters: the window ends on screen and does not fill
+     * it, so neither swiping nor tapping has anywhere to go. A window that already covers the
+     * screen keeps its chapters, however many pages that takes.
+     */
+    fun needsMoreChapters(lastVisible: Int, viewportHeightPx: Int): Boolean =
+        contentFitsScreen(
+            lastVisible = lastVisible,
+            lastIndex = pages.lastIndex,
+            contentHeightPx = pages.sumOf { it.heightPx },
+            viewportHeightPx = viewportHeightPx,
+        )
+
     companion object {
         val Empty = ReaderDocument(emptyList())
     }
@@ -148,6 +178,18 @@ internal class ReaderDocument(
 
 /** A page as the visual lines of its chapter it holds; [endLine] is exclusive. */
 internal data class ReaderLinePage(val firstLine: Int, val endLine: Int)
+
+/**
+ * Whether a window that ends on screen draws less content than one screen holds, so reading on
+ * needs more chapters rather than another swipe or tap. A window with no pages or whose end is
+ * still below the screen needs nothing.
+ */
+internal fun contentFitsScreen(
+    lastVisible: Int,
+    lastIndex: Int,
+    contentHeightPx: Int,
+    viewportHeightPx: Int,
+): Boolean = lastIndex >= 0 && lastVisible >= lastIndex && contentHeightPx < viewportHeightPx
 
 /** Screen room the text has to stay out of, such as the display cutout, in pixels. */
 internal data class ReaderInsets(
@@ -260,11 +302,13 @@ internal object ReaderPaginator {
 
                 is LoadingSpanned -> {
                     flushChapter()
+                    pages.dropTitlePlaceholder(item.index)
                     pages.add(noticePage(item.index, ReaderNotice.Loading(item.text.asString(context))))
                 }
 
                 is FailedSpanned -> {
                     flushChapter()
+                    pages.dropTitlePlaceholder(item.index)
                     pages.add(
                         noticePage(
                             item.index,
@@ -395,4 +439,16 @@ internal object ReaderPaginator {
         .setBreakStrategy(Layout.BREAK_STRATEGY_SIMPLE)
         .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE)
         .build()
+}
+
+/**
+ * Removes the title-only page a chapter shows before its text arrives, so the notice that takes
+ * its place does not stack on top of it: both name the same chapter and first character, and the
+ * reader would draw two pages under one key.
+ */
+internal fun MutableList<ReaderPage>.dropTitlePlaceholder(chapter: Int) {
+    val last = lastOrNull() ?: return
+    if (last.chapter == chapter && last.startChar == 0 && last.body == null && last.notice == null) {
+        removeAt(lastIndex)
+    }
 }

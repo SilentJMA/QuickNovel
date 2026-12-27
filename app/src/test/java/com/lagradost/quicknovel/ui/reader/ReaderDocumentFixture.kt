@@ -17,6 +17,18 @@ internal fun readerPage(span: PageSpan, innerIndex: Int = 0): ReaderPage = Reade
 internal fun readerDocument(vararg spans: PageSpan): ReaderDocument =
     ReaderDocument(spans.map { readerPage(it) })
 
+/** A page that holds a notice instead of chapter text, as a loading or failed chapter draws it. */
+internal fun readerNoticePage(chapter: Int, startChar: Int = 0): ReaderPage = ReaderPage(
+    chapter = chapter,
+    startChar = startChar,
+    endChar = startChar,
+    title = null,
+    body = null,
+    notice = ReaderNotice.Loading("loading"),
+    titleGap = 0,
+    innerIndexFor = { 0 },
+)
+
 internal fun chapterPages(text: String, perPage: Int, chapter: Int = 0): ReaderDocument {
     val spans = (0 until text.length step perPage).map { start ->
         PageSpan(chapter, start, minOf(start + perPage, text.length))

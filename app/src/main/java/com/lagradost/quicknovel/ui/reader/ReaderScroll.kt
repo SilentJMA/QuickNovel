@@ -29,14 +29,17 @@ internal fun ReaderScroll(
     lockScroll: Boolean,
     pageTurns: Flow<Int>,
     insets: ReaderInsets,
+    viewportHeightPx: Int,
     modifier: Modifier = Modifier,
     onPosition: (page: ReaderPage, index: Int, count: Int) -> Unit,
+    onEndReached: () -> Unit,
     onTapText: () -> Unit,
     onNotice: (ReaderNotice) -> Unit,
 ) {
     val pageCount = document.pages.size
     if (pageCount == 0) return
 
+    val currentDocument by rememberUpdatedState(document)
     val density = LocalDensity.current
     val start = with(density) { (style.horizontalPaddingPx + insets.left).toDp() }
     val top = with(density) { (style.verticalPaddingPx + insets.top).toDp() }
@@ -46,13 +49,22 @@ internal fun ReaderScroll(
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = initialPage)
     val lockScrollNow by rememberUpdatedState(lockScroll)
     val onTapNow by rememberUpdatedState(onTapText)
+    val endReached by rememberUpdatedState(onEndReached)
+    val viewportHeight by rememberUpdatedState(viewportHeightPx)
+    val report: (Int) -> Unit = { index ->
+        currentDocument.pages.getOrNull(index)?.let { shown ->
+            onPosition(shown, index, currentDocument.pages.size)
+            val lastVisible = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: index
+            if (currentDocument.needsMoreChapters(lastVisible, viewportHeight)) endReached()
+        }
+    }
 
     LaunchedEffect(document, anchor?.index, anchor?.char) {
-        if (anchor == null) return@LaunchedEffect
-        val target = document.indexOfPage(anchor).coerceIn(0, pageCount - 1)
+        val target = document.pageForAnchor(anchor, listState.firstVisibleItemIndex)
         if (listState.firstVisibleItemIndex != target) {
             listState.scrollToItem(target)
         }
+        report(listState.firstVisibleItemIndex)
     }
 
     val spokenChar = speech?.sentence?.first
@@ -71,11 +83,11 @@ internal fun ReaderScroll(
         }
     }
 
-    LaunchedEffect(listState, document) {
+    LaunchedEffect(listState) {
         snapshotFlow { listState.firstVisibleItemIndex to listState.isScrollInProgress }
             .collect { (index, scrolling) ->
                 if (scrolling) return@collect
-                document.pages.getOrNull(index)?.let { onPosition(it, index, pageCount) }
+                report(index)
             }
     }
 

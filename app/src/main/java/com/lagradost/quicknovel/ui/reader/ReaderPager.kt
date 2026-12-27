@@ -31,14 +31,25 @@ internal fun ReaderPager(
     lockScroll: Boolean,
     pageTurns: Flow<Int>,
     insets: ReaderInsets,
+    viewportHeightPx: Int,
     modifier: Modifier = Modifier,
     onPosition: (page: ReaderPage, index: Int, count: Int) -> Unit,
+    onEndReached: () -> Unit,
     onTapText: () -> Unit,
     onNotice: (ReaderNotice) -> Unit,
 ) {
     val pageCount = document.pages.size
     if (pageCount == 0) return
 
+    val currentDocument by rememberUpdatedState(document)
+    val endReached by rememberUpdatedState(onEndReached)
+    val viewportHeight by rememberUpdatedState(viewportHeightPx)
+    val report: (Int) -> Unit = { page ->
+        currentDocument.pages.getOrNull(page)?.let { shown ->
+            onPosition(shown, page, currentDocument.pages.size)
+            if (currentDocument.needsMoreChapters(page, viewportHeight)) endReached()
+        }
+    }
     val initialPage = anchor?.let { document.indexOfPage(it) }?.coerceIn(0, pageCount - 1) ?: 0
     val pagerState = rememberPagerState(initialPage = initialPage, pageCount = { pageCount })
     val density = LocalDensity.current
@@ -51,11 +62,11 @@ internal fun ReaderPager(
     val scope = rememberCoroutineScope()
 
     LaunchedEffect(document, anchor?.index, anchor?.char) {
-        if (anchor == null) return@LaunchedEffect
-        val target = document.indexOfPage(anchor).coerceIn(0, pageCount - 1)
+        val target = document.pageForAnchor(anchor, pagerState.currentPage)
         if (pagerState.currentPage != target) {
             pagerState.scrollToPage(target)
         }
+        report(pagerState.currentPage)
     }
 
     val spokenChar = speech?.sentence?.first
@@ -76,11 +87,11 @@ internal fun ReaderPager(
         }
     }
 
-    LaunchedEffect(pagerState, document) {
+    LaunchedEffect(pagerState) {
         snapshotFlow { pagerState.currentPage to pagerState.isScrollInProgress }
             .collect { (page, scrolling) ->
                 if (scrolling) return@collect
-                document.pages.getOrNull(page)?.let { onPosition(it, page, pageCount) }
+                report(page)
             }
     }
 

@@ -29,7 +29,6 @@ import com.lagradost.quicknovel.SpanDisplay
 import com.lagradost.quicknovel.TTSHelper
 import com.lagradost.quicknovel.mvvm.Resource
 import com.lagradost.quicknovel.search.SearchOutcome
-import com.lagradost.quicknovel.ui.ScrollIndex
 import com.lagradost.quicknovel.ui.ScrollVisibilityIndex
 import com.lagradost.quicknovel.util.divCeil
 import kotlinx.coroutines.Dispatchers
@@ -99,7 +98,7 @@ internal fun ReaderRoute(
     }
 
     val chrome = remember { ReaderChrome() }
-    var anchor by remember { mutableStateOf<ScrollIndex?>(null) }
+    var place by remember { mutableStateOf(ReaderPlace()) }
     var pageIndex by remember { mutableStateOf(1) }
     var pageCount by remember { mutableStateOf(0) }
     var searchVisible by remember { mutableStateOf(false) }
@@ -107,7 +106,7 @@ internal fun ReaderRoute(
 
     LaunchedEffect(chapter) {
         if (chapter?.seekToDesired == true) {
-            anchor = viewModel.desiredIndex
+            place = place.requested(viewModel.desiredIndex)
         }
     }
 
@@ -147,11 +146,12 @@ internal fun ReaderRoute(
         onTtsBackward = { viewModel.backwardsTTS() },
         onNotice = { notice -> handleNotice(viewModel, notice) },
         onEndReached = { viewModel.extendReadArea() },
+        onSeekApplied = { place = place.applied() },
         onPosition = { page, index, count ->
             pageIndex = index + 1
             pageCount = count
-            if (!page.isNotice) {
-                anchor = page.scrollIndex()
+            if (!page.isNotice && !place.isStaleReport(page.chapter)) {
+                place = place.reported(page.scrollIndex())
                 val first = page.firstLine()
                 viewModel.onScroll(
                     ScrollVisibilityIndex(
@@ -205,7 +205,7 @@ internal fun ReaderRoute(
                     )
                 },
                 search = search,
-                anchor = anchor,
+                place = place,
                 chromeVisible = bottomVisible != false,
                 bookTitle = title.orEmpty(),
                 chapterTitle = chapterTile?.asString(context).orEmpty(),

@@ -17,7 +17,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
-import com.lagradost.quicknovel.ui.ScrollIndex
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
@@ -27,7 +26,7 @@ internal fun ReaderPager(
     style: ReaderStyle,
     speech: ReaderSpeech?,
     search: List<ReaderSearchMark>,
-    anchor: ScrollIndex?,
+    place: ReaderPlace,
     lockScroll: Boolean,
     pageTurns: Flow<Int>,
     insets: ReaderInsets,
@@ -35,6 +34,7 @@ internal fun ReaderPager(
     modifier: Modifier = Modifier,
     onPosition: (page: ReaderPage, index: Int, count: Int) -> Unit,
     onEndReached: () -> Unit,
+    onSeekApplied: () -> Unit,
     onTapText: () -> Unit,
     onNotice: (ReaderNotice) -> Unit,
 ) {
@@ -50,7 +50,7 @@ internal fun ReaderPager(
             if (currentDocument.needsMoreChapters(page, viewportHeight)) endReached()
         }
     }
-    val initialPage = anchor?.let { document.indexOfPage(it) }?.coerceIn(0, pageCount - 1) ?: 0
+    val initialPage = place.anchor?.let { document.indexOfPage(it) }?.coerceIn(0, pageCount - 1) ?: 0
     val pagerState = rememberPagerState(initialPage = initialPage, pageCount = { pageCount })
     val density = LocalDensity.current
     val horizontal = with(density) { style.horizontalPaddingPx.toDp() }
@@ -61,12 +61,13 @@ internal fun ReaderPager(
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val scope = rememberCoroutineScope()
 
-    LaunchedEffect(document, anchor?.index, anchor?.char) {
-        val target = document.pageForAnchor(anchor, pagerState.currentPage)
+    LaunchedEffect(document, place.anchor?.index, place.anchor?.char, place.seek?.index, place.seek?.char) {
+        val target = place.pageFor(document, pagerState.currentPage)
         if (pagerState.currentPage != target) {
             pagerState.scrollToPage(target)
         }
         report(pagerState.currentPage)
+        if (place.carriesSeek(document)) onSeekApplied()
     }
 
     val spokenChar = speech?.sentence?.first

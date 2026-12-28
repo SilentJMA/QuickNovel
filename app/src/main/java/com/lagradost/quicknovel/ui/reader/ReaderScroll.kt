@@ -16,7 +16,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
-import com.lagradost.quicknovel.ui.ScrollIndex
 import kotlinx.coroutines.flow.Flow
 
 @Composable
@@ -25,7 +24,7 @@ internal fun ReaderScroll(
     style: ReaderStyle,
     speech: ReaderSpeech?,
     search: List<ReaderSearchMark>,
-    anchor: ScrollIndex?,
+    place: ReaderPlace,
     lockScroll: Boolean,
     pageTurns: Flow<Int>,
     insets: ReaderInsets,
@@ -33,6 +32,7 @@ internal fun ReaderScroll(
     modifier: Modifier = Modifier,
     onPosition: (page: ReaderPage, index: Int, count: Int) -> Unit,
     onEndReached: () -> Unit,
+    onSeekApplied: () -> Unit,
     onTapText: () -> Unit,
     onNotice: (ReaderNotice) -> Unit,
 ) {
@@ -45,7 +45,7 @@ internal fun ReaderScroll(
     val top = with(density) { (style.verticalPaddingPx + insets.top).toDp() }
     val end = with(density) { (style.horizontalPaddingPx + insets.right).toDp() }
     val bottom = with(density) { (style.verticalPaddingPx + insets.bottom).toDp() }
-    val initialPage = anchor?.let { document.indexOfPage(it) }?.coerceIn(0, pageCount - 1) ?: 0
+    val initialPage = place.anchor?.let { document.indexOfPage(it) }?.coerceIn(0, pageCount - 1) ?: 0
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = initialPage)
     val lockScrollNow by rememberUpdatedState(lockScroll)
     val onTapNow by rememberUpdatedState(onTapText)
@@ -59,12 +59,13 @@ internal fun ReaderScroll(
         }
     }
 
-    LaunchedEffect(document, anchor?.index, anchor?.char) {
-        val target = document.pageForAnchor(anchor, listState.firstVisibleItemIndex)
+    LaunchedEffect(document, place.anchor?.index, place.anchor?.char, place.seek?.index, place.seek?.char) {
+        val target = place.pageFor(document, listState.firstVisibleItemIndex)
         if (listState.firstVisibleItemIndex != target) {
             listState.scrollToItem(target)
         }
         report(listState.firstVisibleItemIndex)
+        if (place.carriesSeek(document)) onSeekApplied()
     }
 
     val spokenChar = speech?.sentence?.first

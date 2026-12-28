@@ -41,7 +41,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.lagradost.quicknovel.R
-import com.lagradost.quicknovel.ui.ScrollIndex
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import java.text.DateFormat
@@ -65,7 +64,7 @@ internal data class ReaderUi(
     val style: ReaderStyle,
     val speech: ReaderSpeech?,
     val search: List<ReaderSearchMark>,
-    val anchor: ScrollIndex?,
+    val place: ReaderPlace,
     val chromeVisible: Boolean,
     val bookTitle: String,
     val chapterTitle: String,
@@ -102,6 +101,7 @@ internal data class ReaderActions(
     val onNotice: (ReaderNotice) -> Unit,
     val onPosition: (page: ReaderPage, index: Int, count: Int) -> Unit,
     val onEndReached: () -> Unit,
+    val onSeekApplied: () -> Unit,
 )
 
 @Composable
@@ -126,10 +126,11 @@ internal fun ReaderScreen(
                     style = style,
                     speech = ui.speech,
                     search = ui.search,
-                    anchor = ui.anchor,
+                    place = ui.place,
                     lockScroll = ui.lockScroll,
                     onPosition = actions.onPosition,
                     onEndReached = actions.onEndReached,
+                    onSeekApplied = actions.onSeekApplied,
                     onTapText = actions.onToggleChrome,
                     onNotice = actions.onNotice,
                     pageTurns = ui.pageTurns,
@@ -142,10 +143,11 @@ internal fun ReaderScreen(
                     style = style,
                     speech = ui.speech,
                     search = ui.search,
-                    anchor = ui.anchor,
+                    place = ui.place,
                     lockScroll = ui.lockScroll,
                     onPosition = actions.onPosition,
                     onEndReached = actions.onEndReached,
+                    onSeekApplied = actions.onSeekApplied,
                     onTapText = actions.onToggleChrome,
                     onNotice = actions.onNotice,
                     pageTurns = ui.pageTurns,

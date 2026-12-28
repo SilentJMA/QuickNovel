@@ -157,6 +157,7 @@ fun MainPageScreen(state: MainPageState, action: (MainPageAction) -> Unit) {
                     top = innerPadding.calculateTopPadding()
                 ),
             searchAction = searchAction,
+            showTitles = true,
         )
 
         LaunchedEffect(shouldLoadMore.value) {
@@ -237,6 +238,7 @@ fun SearchResponseDialog(
                 modifier = Modifier
                     .fillMaxSize(),
                 searchAction = action,
+                showTitles = true,
             )
         }
     }

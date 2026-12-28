@@ -500,6 +500,7 @@ private fun SearchRow(
                 SearchResponseItem(
                     response = response,
                     action = searchAction,
+                    showTitle = true,
                     modifier = Modifier.width(120.dp)
                 )
             }

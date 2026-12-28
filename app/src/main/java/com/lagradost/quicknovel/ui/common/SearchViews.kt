@@ -51,6 +51,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
@@ -76,6 +77,7 @@ fun SearchList(
     modifier: Modifier,
     state: ImmutableSearchList,
     searchAction: (SearchResponseAction) -> Unit,
+    showTitles: Boolean = false,
     footer: @Composable (() -> Unit)? = null,
 ) {
     if (isRow) {
@@ -92,6 +94,7 @@ fun SearchList(
             modifier = modifier,
             state = state,
             searchAction = searchAction,
+            showTitles = showTitles,
             footer = footer
         )
     }
@@ -104,6 +107,7 @@ fun SearchList(
     modifier: Modifier,
     items: ImmutableList<ImmutableSearchResponse>,
     searchAction: (SearchResponseAction) -> Unit,
+    showTitles: Boolean = false,
     footer: @Composable (() -> Unit)? = null,
 ) {
     if (isRow) {
@@ -120,6 +124,7 @@ fun SearchList(
             modifier = modifier,
             items = items,
             searchAction = searchAction,
+            showTitles = showTitles,
             footer = footer
         )
     }
@@ -558,6 +563,7 @@ fun Modifier.downloadOutline(downloadState: BookDownloadStatus?): Modifier {
 fun SearchResponseItem(
     response: ImmutableSearchResponse,
     action: (SearchResponseAction) -> Unit,
+    showTitle: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -666,6 +672,24 @@ fun SearchResponseItem(
                 }
             }
         }
+
+        if (showTitle) {
+            Text(
+                text = gridTitle(response.name) ?: return@Column,
+                color = MaterialTheme.colorScheme.onBackground,
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        start = MaterialTheme.padding.extraSmall,
+                        end = MaterialTheme.padding.extraSmall,
+                        top = MaterialTheme.padding.extraSmall
+                    )
+            )
+        }
     }
 }
 
@@ -676,6 +700,7 @@ fun SearchResponseGrid(
     state: ImmutableSearchList,
     searchAction: (SearchResponseAction) -> Unit,
     modifier: Modifier,
+    showTitles: Boolean = false,
     footer: @Composable (() -> Unit)? = null,
 ) {
     LazyVerticalGrid(
@@ -693,6 +718,7 @@ fun SearchResponseGrid(
             SearchResponseItem(
                 response = state.data[id]!!,
                 action = searchAction,
+                showTitle = showTitles,
                 modifier = Modifier
                     .animateItem()
                     .fillMaxWidth()
@@ -714,6 +740,7 @@ fun SearchResponseGrid(
     items: ImmutableList<ImmutableSearchResponse>,
     searchAction: (SearchResponseAction) -> Unit,
     modifier: Modifier,
+    showTitles: Boolean = false,
     footer: @Composable (() -> Unit)? = null,
 ) {
     LazyVerticalGrid(
@@ -731,6 +758,7 @@ fun SearchResponseGrid(
             SearchResponseItem(
                 response = response,
                 action = searchAction,
+                showTitle = showTitles,
                 modifier = Modifier
                     .animateItem()
                     .fillMaxWidth()

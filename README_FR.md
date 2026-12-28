@@ -37,7 +37,7 @@ d'installer celle-ci, les deux ne peuvent pas coexister.
 
 ## Fonctionnalités
 
-- **63 sources.** Cherche et télécharge sur des scrapers indépendants, si bien qu'un site qui meurt ne
+- **64 sources.** Cherche et télécharge sur des scrapers indépendants, si bien qu'un site qui meurt ne
   coûte que cette source.
 - **Catalogues OPDS.** Parcours Project Gutenberg et Wolne Lektury sans compte, cherche dans le
   catalogue ouvert, ajoute n'importe quel autre catalogue OPDS par son URL et télécharge l'EPUB
@@ -70,7 +70,7 @@ d'installer celle-ci, les deux ne peuvent pas coexister.
 
 ## Sources
 
-Les 63 sources viennent de `app/src/main/java/com/lagradost/quicknovel/util/Apis.kt` : 61 scrapers,
+Les 64 sources viennent de `app/src/main/java/com/lagradost/quicknovel/util/Apis.kt` : 62 scrapers,
 triés par nom à l'exécution, et deux catalogues OPDS.
 
 ### Ajouter un catalogue OPDS
@@ -108,6 +108,7 @@ Pour retirer un catalogue ajouté, maintiens sa ligne enfoncée.
 - https://galaxynovels.com
 - https://hiraethtranslation.com
 - https://indowebnovel.id
+- https://jadescrolls.com
 - https://kolnovel.com
 - https://libread.com
 - https://lightnovel.to

@@ -29,6 +29,7 @@ import com.lagradost.quicknovel.providers.GalaxyNovelsProvider
 import com.lagradost.quicknovel.providers.HassenoBlogProvider
 import com.lagradost.quicknovel.providers.HiraethTranslationProvider
 import com.lagradost.quicknovel.providers.IndoWebNovelProvider
+import com.lagradost.quicknovel.providers.JadescrollsProvider
 import com.lagradost.quicknovel.providers.LnoriProvider
 import com.lagradost.quicknovel.providers.KolNovelProvider
 import com.lagradost.quicknovel.providers.LibReadProvider
@@ -111,6 +112,7 @@ class Apis {
             HassenoBlogProvider,
             HiraethTranslationProvider,
             IndoWebNovelProvider,
+            JadescrollsProvider,
             KolNovelProvider,
             LibReadProvider,
             LightNovelToProvider,

@@ -38,7 +38,7 @@ this build — the two cannot be installed side by side.
 
 ## Features
 
-- **63 sources.** Search and download across independent scrapers, so a site that dies only costs you
+- **64 sources.** Search and download across independent scrapers, so a site that dies only costs you
   that one source.
 - **OPDS catalogs.** Browse Project Gutenberg and Wolne Lektury without an account, search the
   catalog you are in, add any other OPDS catalog by URL, and download the EPUB straight into your
@@ -74,7 +74,7 @@ this build — the two cannot be installed side by side.
 
 ## Providers
 
-63 sources come from `app/src/main/java/com/lagradost/quicknovel/util/Apis.kt`: 61 scrapers, sorted by
+64 sources come from `app/src/main/java/com/lagradost/quicknovel/util/Apis.kt`: 62 scrapers, sorted by
 name at runtime, and two OPDS catalogs.
 
 ### Adding an OPDS catalog
@@ -112,6 +112,7 @@ you added, long-press its row.
 - https://galaxynovels.com
 - https://hiraethtranslation.com
 - https://indowebnovel.id
+- https://jadescrolls.com
 - https://kolnovel.com
 - https://libread.com
 - https://lightnovel.to

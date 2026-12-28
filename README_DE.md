@@ -37,7 +37,7 @@ diesen Build installierst: beide zusammen lassen sich nicht installieren.
 
 ## Funktionen
 
-- **63 Quellen.** Suche und Download über unabhängige Scraper, eine sterbende Seite kostet dich also
+- **64 Quellen.** Suche und Download über unabhängige Scraper, eine sterbende Seite kostet dich also
   nur diese eine Quelle.
 - **OPDS-Kataloge.** Durchstöbere Project Gutenberg und Wolne Lektury ohne Konto, füge jeden anderen
   OPDS-Katalog per URL hinzu und lade das EPUB direkt in deine Bibliothek.
@@ -67,7 +67,7 @@ diesen Build installierst: beide zusammen lassen sich nicht installieren.
 
 ## Quellen
 
-63 Quellen kommen aus `app/src/main/java/com/lagradost/quicknovel/util/Apis.kt`: 61 Scraper, zur
+64 Quellen kommen aus `app/src/main/java/com/lagradost/quicknovel/util/Apis.kt`: 62 Scraper, zur
 Laufzeit nach Namen sortiert, und zwei OPDS-Kataloge.
 
 ### Einen OPDS-Katalog hinzufügen
@@ -107,6 +107,7 @@ geführt. Einen selbst hinzugefügten Katalog entfernst du per langem Druck auf 
 - https://galaxynovels.com
 - https://hiraethtranslation.com
 - https://indowebnovel.id
+- https://jadescrolls.com
 - https://kolnovel.com
 - https://libread.com
 - https://lightnovel.to

@@ -35,6 +35,7 @@ internal fun ReaderScroll(
     onSeekApplied: () -> Unit,
     onTapText: () -> Unit,
     onNotice: (ReaderNotice) -> Unit,
+    onImageTap: (String) -> Unit,
 ) {
     val pageCount = document.pages.size
     if (pageCount == 0) return
@@ -113,6 +114,7 @@ internal fun ReaderScroll(
                     search = search,
                     onTapAction = onTapText,
                     onNotice = onNotice,
+                    onImageTap = onImageTap,
                 )
             }
         }

@@ -37,6 +37,7 @@ internal fun ReaderPager(
     onSeekApplied: () -> Unit,
     onTapText: () -> Unit,
     onNotice: (ReaderNotice) -> Unit,
+    onImageTap: (String) -> Unit,
 ) {
     val pageCount = document.pages.size
     if (pageCount == 0) return
@@ -139,6 +140,7 @@ internal fun ReaderPager(
                 search = search,
                 onTapAction = onTapText,
                 onNotice = onNotice,
+                onImageTap = onImageTap,
             )
         }
     }

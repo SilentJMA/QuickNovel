@@ -102,6 +102,7 @@ internal data class ReaderActions(
     val onPosition: (page: ReaderPage, index: Int, count: Int) -> Unit,
     val onEndReached: () -> Unit,
     val onSeekApplied: () -> Unit,
+    val onImageTap: (String) -> Unit,
 )
 
 @Composable
@@ -133,6 +134,7 @@ internal fun ReaderScreen(
                     onSeekApplied = actions.onSeekApplied,
                     onTapText = actions.onToggleChrome,
                     onNotice = actions.onNotice,
+                    onImageTap = actions.onImageTap,
                     pageTurns = ui.pageTurns,
                     insets = insets,
                     viewportHeightPx = viewportHeightPx,
@@ -150,6 +152,7 @@ internal fun ReaderScreen(
                     onSeekApplied = actions.onSeekApplied,
                     onTapText = actions.onToggleChrome,
                     onNotice = actions.onNotice,
+                    onImageTap = actions.onImageTap,
                     pageTurns = ui.pageTurns,
                     insets = insets,
                     viewportHeightPx = viewportHeightPx,

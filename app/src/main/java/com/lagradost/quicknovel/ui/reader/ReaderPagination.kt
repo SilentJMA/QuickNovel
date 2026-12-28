@@ -5,6 +5,7 @@ import android.graphics.Path
 import android.graphics.RectF
 import android.text.Layout
 import android.text.SpannableStringBuilder
+import android.text.Spanned
 import android.text.StaticLayout
 import android.text.TextPaint
 import com.lagradost.quicknovel.ChapterLoadSpanned
@@ -16,6 +17,7 @@ import com.lagradost.quicknovel.SpanDisplay
 import com.lagradost.quicknovel.TextSpan
 import com.lagradost.quicknovel.ui.ScrollIndex
 import com.lagradost.quicknovel.ui.TextVisualLine
+import io.noties.markwon.image.AsyncDrawableSpan
 
 /** A single visual line of a page, in chapter character offsets and page pixels. */
 internal data class ReaderLine(
@@ -33,6 +35,23 @@ internal sealed interface ReaderNotice {
     data class ChapterLink(val message: String, val chapter: Int) : ReaderNotice
 }
 
+/**
+ * A picture a page draws: the box it occupies in page pixels, and [source], the image name the
+ * book loads it from again. The box comes from the layout the page draws, so it names the pixels
+ * the picture actually covers and not the line it sits on.
+ */
+internal data class ReaderImage(
+    val source: String,
+    val left: Float,
+    val top: Float,
+    val right: Float,
+    val bottom: Float,
+)
+
+/** The picture whose box holds the point [x], [y] in page pixels, or null on bare text. */
+internal fun imageHit(images: List<ReaderImage>, x: Float, y: Float): ReaderImage? =
+    images.firstOrNull { x >= it.left && x <= it.right && y >= it.top && y <= it.bottom }
+
 internal class ReaderPage(
     val chapter: Int,
     val startChar: Int,
@@ -42,6 +61,7 @@ internal class ReaderPage(
     val notice: ReaderNotice?,
     private val titleGap: Int,
     private val innerIndexFor: (Int) -> Int,
+    val images: List<ReaderImage> = emptyList(),
 ) {
     val isNotice: Boolean get() = body == null && title == null
 
@@ -123,6 +143,9 @@ internal class ReaderPage(
         path.computeBounds(bounds, true)
         return bounds
     }
+
+    /** The picture under the page point [x], [y], or null where the page draws text. */
+    fun imageAt(x: Float, y: Float): ReaderImage? = imageHit(images, x, y)
 
 }
 
@@ -383,20 +406,18 @@ internal object ReaderPaginator {
         ).mapIndexed { index, page ->
             val startChar = layout.getLineStart(page.firstLine)
             val endChar = layout.getLineEnd(page.endLine - 1)
+            val pageText = text.subSequence(startChar, endChar)
+            val body = buildLayout(pageText, paint, widthPx, lineSpacingPx)
             ReaderPage(
                 chapter = chapter,
                 startChar = startChar,
                 endChar = endChar,
                 title = if (index == 0) titleLayout else null,
-                body = buildLayout(
-                    text.subSequence(startChar, endChar),
-                    paint,
-                    widthPx,
-                    lineSpacingPx,
-                ),
+                body = body,
                 notice = null,
                 titleGap = paint.textSize.toInt(),
                 innerIndexFor = innerIndexOf,
+                images = imageBoxes(body, pageText, if (index == 0) titleSpace else 0),
             )
         }
     }
@@ -439,6 +460,37 @@ internal object ReaderPaginator {
         .setBreakStrategy(Layout.BREAK_STRATEGY_SIMPLE)
         .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE)
         .build()
+
+    /**
+     * The pictures [layout] draws onto a page that starts [titleHeightPx] below the page top, as
+     * the box each one covers. An image span names its own rectangle, so the box is the picture
+     * rather than the line it sits on and a tap beside it keeps its usual meaning.
+     */
+    private fun imageBoxes(
+        layout: StaticLayout,
+        text: CharSequence,
+        titleHeightPx: Int,
+    ): List<ReaderImage> {
+        val spanned = text as? Spanned ?: return emptyList()
+        val path = Path()
+        val bounds = RectF()
+        return spanned.getSpans(0, spanned.length, AsyncDrawableSpan::class.java).mapNotNull { span ->
+            val start = spanned.getSpanStart(span)
+            val end = spanned.getSpanEnd(span)
+            if (start < 0 || end <= start) return@mapNotNull null
+            path.reset()
+            layout.getSelectionPath(start, end, path)
+            if (path.isEmpty) return@mapNotNull null
+            path.computeBounds(bounds, true)
+            ReaderImage(
+                source = span.drawable.destination,
+                left = bounds.left,
+                top = bounds.top + titleHeightPx,
+                right = bounds.right,
+                bottom = bounds.bottom + titleHeightPx,
+            )
+        }
+    }
 }
 
 /**

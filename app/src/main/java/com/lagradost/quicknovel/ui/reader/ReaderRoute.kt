@@ -103,6 +103,7 @@ internal fun ReaderRoute(
     var pageCount by remember { mutableStateOf(0) }
     var searchVisible by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
+    var previewImage by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(chapter) {
         if (chapter?.seekToDesired == true) {
@@ -146,6 +147,7 @@ internal fun ReaderRoute(
         onTtsBackward = { viewModel.backwardsTTS() },
         onNotice = { notice -> handleNotice(viewModel, notice) },
         onEndReached = { viewModel.extendReadArea() },
+        onImageTap = { source -> previewImage = source },
         onSeekApplied = { place = place.applied() },
         onPosition = { page, index, count ->
             pageIndex = index + 1
@@ -233,6 +235,14 @@ internal fun ReaderRoute(
             insets = insets,
             viewportHeightPx = viewport.heightPx,
         )
+
+        previewImage?.let { source ->
+            ReaderImagePreview(
+                source = source,
+                load = { image -> viewModel.book.loadImageBitmap(image) },
+                onDismiss = { previewImage = null },
+            )
+        }
     }
 
     val bookLoaded by viewModel.bookLoaded.observeState()

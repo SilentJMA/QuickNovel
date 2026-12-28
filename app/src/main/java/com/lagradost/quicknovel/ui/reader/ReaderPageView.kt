@@ -1,6 +1,9 @@
 package com.lagradost.quicknovel.ui.reader
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,6 +25,7 @@ import androidx.compose.ui.graphics.asComposePath
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -41,6 +45,7 @@ internal object ReaderTags {
     const val SENTENCE = "tts.sentence"
     const val WORD = "tts.word"
     const val SETTINGS_MODE = "reader.settings.mode"
+    const val IMAGE_PREVIEW = "reader.image.preview"
 }
 
 /** The sentence being spoken and, inside it, the word the engine is on. */
@@ -66,12 +71,13 @@ internal fun ReaderPageView(
     modifier: Modifier = Modifier,
     onTapAction: (() -> Unit)?,
     onNotice: (ReaderNotice) -> Unit,
+    onImageTap: ((String) -> Unit)? = null,
 ) {
     Box(modifier = modifier.clipToBounds().testTag(ReaderTags.PAGE)) {
         if (page.isNotice) {
             ReaderNoticePage(page.notice, style, onTapAction, onNotice)
         } else {
-            ReaderTextPage(page, style, speech, search, onTapAction)
+            ReaderTextPage(page, style, speech, search, onTapAction, onImageTap)
         }
     }
 }
@@ -105,6 +111,7 @@ private fun ReaderTextPage(
     speech: ReaderSpeech?,
     search: List<ReaderSearchMark>,
     onTapAction: (() -> Unit)?,
+    onImageTap: ((String) -> Unit)?,
 ) {
     val sentenceColor = Color(style.textColor).copy(alpha = 0.24f)
     val wordColor = Color(style.textColor).copy(alpha = 0.5f)
@@ -117,10 +124,24 @@ private fun ReaderTextPage(
     val marks = search.filter { it.chapter == page.chapter }
     val pageText = page.body?.text?.toString().orEmpty()
     val currentOnTapAction by rememberUpdatedState(onTapAction)
+    val currentOnImageTap by rememberUpdatedState(onImageTap)
 
     Box(
         Modifier
             .fillMaxWidth()
+            .pointerInput(page.identity) {
+                if (currentOnImageTap == null) return@pointerInput
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false)
+                    val up = waitForUpOrCancellation() ?: return@awaitEachGesture
+                    val image = page.imageAt(up.position.x, up.position.y)
+                        ?: return@awaitEachGesture
+                    // Only the tap on a picture is taken: every other tap stays the reader's, so
+                    // page turns and the chrome keep working on bare text.
+                    up.consume()
+                    currentOnImageTap?.invoke(image.source)
+                }
+            }
             .semantics(mergeDescendants = true) {
                 text = AnnotatedString(pageText)
                 if (currentOnTapAction != null) onClick {

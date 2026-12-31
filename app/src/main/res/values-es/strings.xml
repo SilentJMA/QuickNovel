@@ -117,6 +117,7 @@
     <string name="scroll_with_volume_keys">Desplazarse con teclas de volumen</string>
     <string name="keep_screen_active">Mantener pantalla encendida</string>
     <string name="show_battery">Mostrar batería</string>
+    <string name="show_reading_progress">Mostrar progreso de lectura</string>
     <string name="show_time">Mostrar hora</string>
 
     <!-- Rotación de Pantalla -->

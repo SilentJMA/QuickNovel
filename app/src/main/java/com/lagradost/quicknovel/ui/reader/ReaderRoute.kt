@@ -72,6 +72,7 @@ internal fun ReaderRoute(
     val paddingVertical by viewModel.paddingVerticalLive.observeState()
     val showClock by viewModel.showTimeLive.observeState()
     val showBattery by viewModel.showBatteryLive.observeState()
+    val showDivider by viewModel.showDividerLive.observeState()
 
     val font = textFont ?: viewModel.textFont
     val style = remember(
@@ -215,6 +216,7 @@ internal fun ReaderRoute(
                 pageCount = pageCount,
                 showClock = showClock ?: viewModel.showTime,
                 showBattery = showBattery ?: viewModel.showBattery,
+                showDivider = showDivider ?: viewModel.showDivider,
                 batteryPercent = batteryPercent,
                 tts = ReaderTts(
                     running = runningTts,
@@ -233,7 +235,6 @@ internal fun ReaderRoute(
             ),
             actions = actions,
             insets = insets,
-            viewportHeightPx = viewport.heightPx,
         )
 
         previewImage?.let { source ->

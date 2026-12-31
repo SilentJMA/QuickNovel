@@ -46,6 +46,7 @@ internal object ReaderTags {
     const val WORD = "tts.word"
     const val SETTINGS_MODE = "reader.settings.mode"
     const val IMAGE_PREVIEW = "reader.image.preview"
+    const val DIVIDER = "reader.divider"
 }
 
 /** The sentence being spoken and, inside it, the word the engine is on. */

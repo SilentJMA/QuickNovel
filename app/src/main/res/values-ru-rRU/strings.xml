@@ -105,6 +105,7 @@
     <string name="reading_color">Цвет чтения</string>
     <string name="read_color">Тема читалки</string>
     <string name="show_battery">Показать заряд</string>
+    <string name="show_reading_progress">Показывать прогресс чтения</string>
     <string name="show_time">Показать время</string>
     <string name="result_share">Поделиться</string>
     <string name="reader_font">Шрифт читалки</string>

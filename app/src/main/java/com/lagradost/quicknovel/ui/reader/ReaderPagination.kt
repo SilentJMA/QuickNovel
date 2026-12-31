@@ -67,9 +67,6 @@ internal class ReaderPage(
 
     val titleHeight: Int get() = title?.let { it.height + titleGap } ?: 0
 
-    /** The height the page draws into, which is what decides whether a window fills the screen. */
-    val heightPx: Int get() = lines.lastOrNull()?.bottom ?: titleHeight
-
     val innerIndex: Int get() = innerIndexFor(startChar)
 
     val identity: Long get() = chapter.toLong() * 1_000_000L + startChar
@@ -182,17 +179,12 @@ internal class ReaderDocument(
     }
 
     /**
-     * Whether the reader must ask for more chapters: the window ends on screen and does not fill
-     * it, so neither swiping nor tapping has anywhere to go. A window that already covers the
-     * screen keeps its chapters, however many pages that takes.
+     * Whether the reader has run out of window: [index] is the last page this document holds, so
+     * a page turn has nowhere to go and reading on needs the chapters behind it. The end of the
+     * window is what decides, not how tall its pages are: a window whose pages add up to more
+     * than a screen still ends, and the reader must not stop there.
      */
-    fun needsMoreChapters(lastVisible: Int, viewportHeightPx: Int): Boolean =
-        contentFitsScreen(
-            lastVisible = lastVisible,
-            lastIndex = pages.lastIndex,
-            contentHeightPx = pages.sumOf { it.heightPx },
-            viewportHeightPx = viewportHeightPx,
-        )
+    fun endedAt(index: Int): Boolean = pages.isNotEmpty() && index >= pages.lastIndex
 
     companion object {
         val Empty = ReaderDocument(emptyList())
@@ -201,18 +193,6 @@ internal class ReaderDocument(
 
 /** A page as the visual lines of its chapter it holds; [endLine] is exclusive. */
 internal data class ReaderLinePage(val firstLine: Int, val endLine: Int)
-
-/**
- * Whether a window that ends on screen draws less content than one screen holds, so reading on
- * needs more chapters rather than another swipe or tap. A window with no pages or whose end is
- * still below the screen needs nothing.
- */
-internal fun contentFitsScreen(
-    lastVisible: Int,
-    lastIndex: Int,
-    contentHeightPx: Int,
-    viewportHeightPx: Int,
-): Boolean = lastIndex >= 0 && lastVisible >= lastIndex && contentHeightPx < viewportHeightPx
 
 /** Screen room the text has to stay out of, such as the display cutout, in pixels. */
 internal data class ReaderInsets(

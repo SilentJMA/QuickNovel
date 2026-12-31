@@ -86,6 +86,7 @@
     <string name="reading_color">Okuma Rengi</string>
     <string name="read_color">Okuyucu Teması</string>
     <string name="show_battery">Pil Göster</string>
+    <string name="show_reading_progress">Okuma ilerlemesini göster</string>
     <string name="show_time">Zaman Göster</string>
     <string name="result_share">Paylaş</string>
     <string name="reader_font">Okuyucu Yazı Tipi</string>

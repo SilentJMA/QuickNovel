@@ -30,7 +30,6 @@ internal fun ReaderPager(
     lockScroll: Boolean,
     pageTurns: Flow<Int>,
     insets: ReaderInsets,
-    viewportHeightPx: Int,
     modifier: Modifier = Modifier,
     onPosition: (page: ReaderPage, index: Int, count: Int) -> Unit,
     onEndReached: () -> Unit,
@@ -44,11 +43,10 @@ internal fun ReaderPager(
 
     val currentDocument by rememberUpdatedState(document)
     val endReached by rememberUpdatedState(onEndReached)
-    val viewportHeight by rememberUpdatedState(viewportHeightPx)
     val report: (Int) -> Unit = { page ->
         currentDocument.pages.getOrNull(page)?.let { shown ->
             onPosition(shown, page, currentDocument.pages.size)
-            if (currentDocument.needsMoreChapters(page, viewportHeight)) endReached()
+            if (currentDocument.endedAt(page)) endReached()
         }
     }
     val initialPage = place.anchor?.let { document.indexOfPage(it) }?.coerceIn(0, pageCount - 1) ?: 0

@@ -71,6 +71,7 @@ internal data class ReaderSettingsValues(
     val lockTts: Boolean,
     val showClock: Boolean,
     val showBattery: Boolean,
+    val showDivider: Boolean,
     val bionicReading: Boolean,
     val selectableText: Boolean,
     val keepScreenActive: Boolean,
@@ -104,6 +105,7 @@ internal data class ReaderSettingsActions(
     val onLockTts: (Boolean) -> Unit,
     val onShowClock: (Boolean) -> Unit,
     val onShowBattery: (Boolean) -> Unit,
+    val onShowDivider: (Boolean) -> Unit,
     val onBionicReading: (Boolean) -> Unit,
     val onSelectableText: (Boolean) -> Unit,
     val onKeepScreenActive: (Boolean) -> Unit,
@@ -201,6 +203,7 @@ private fun ReaderDisplaySettings(values: ReaderSettingsValues, actions: ReaderS
     ReaderCheck(stringResource(R.string.lock_tts), values.lockTts, actions.onLockTts)
     ReaderCheck(stringResource(R.string.show_time), values.showClock, actions.onShowClock)
     ReaderCheck(stringResource(R.string.show_battery), values.showBattery, actions.onShowBattery)
+    ReaderCheck(stringResource(R.string.show_reading_progress), values.showDivider, actions.onShowDivider)
     ReaderCheck(stringResource(R.string.bionic_reading), values.bionicReading, actions.onBionicReading)
     ReaderCheck(stringResource(R.string.selectable_text), values.selectableText, actions.onSelectableText)
     ReaderCheck(stringResource(R.string.keep_screen_active), values.keepScreenActive, actions.onKeepScreenActive)

@@ -17,6 +17,7 @@ class ReaderTagsTest {
         assertEquals("tts.sentence", ReaderTags.SENTENCE)
         assertEquals("tts.word", ReaderTags.WORD)
         assertEquals("reader.settings.mode", ReaderTags.SETTINGS_MODE)
+        assertEquals("reader.divider", ReaderTags.DIVIDER)
     }
 
     @Test
@@ -27,6 +28,7 @@ class ReaderTagsTest {
             ReaderTags.SENTENCE,
             ReaderTags.WORD,
             ReaderTags.SETTINGS_MODE,
+            ReaderTags.DIVIDER,
         )
 
         assertEquals(tags.size, tags.toSet().size)

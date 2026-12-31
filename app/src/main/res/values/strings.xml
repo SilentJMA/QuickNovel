@@ -133,6 +133,7 @@
     <string name="reader_settings">Reader Settings</string>
     <string name="read_color">Reader Theme</string>
     <string name="show_battery">Show Battery</string>
+    <string name="show_reading_progress">Show reading progress</string>
     <string name="show_time">Show Time</string>
     <string name="result_share">Share</string>
     <string name="reader_font">Reader Font</string>

@@ -49,6 +49,7 @@ internal fun ReaderChromeHost(chrome: ReaderChrome, viewModel: ReadActivityViewM
     val screenAwakeLive by viewModel.screenAwakeLive.observeState()
     val showClockLive by viewModel.showTimeLive.observeState()
     val showBatteryLive by viewModel.showBatteryLive.observeState()
+    val showDividerLive by viewModel.showDividerLive.observeState()
     val backgroundLive by viewModel.backgroundColorLive.observeState()
     val textColorLive by viewModel.textColorLive.observeState()
     val translateFromLive by viewModel.mlFromLanguageLive.observeState()
@@ -112,6 +113,7 @@ internal fun ReaderChromeHost(chrome: ReaderChrome, viewModel: ReadActivityViewM
         lockTts = lockTts.value,
         showClock = showClockLive ?: viewModel.showTime,
         showBattery = showBatteryLive ?: viewModel.showBattery,
+        showDivider = showDividerLive ?: viewModel.showDivider,
         bionicReading = bionicLive ?: viewModel.bionicReading,
         selectableText = selectableLive ?: viewModel.isTextSelectable,
         keepScreenActive = screenAwakeLive ?: viewModel.screenAwake,
@@ -167,6 +169,7 @@ internal fun ReaderChromeHost(chrome: ReaderChrome, viewModel: ReadActivityViewM
         onLockTts = { lockTts.value = it; viewModel.ttsLock = it },
         onShowClock = { viewModel.showTime = it },
         onShowBattery = { viewModel.showBattery = it },
+        onShowDivider = { viewModel.showDivider = it },
         onBionicReading = { viewModel.bionicReading = it },
         onSelectableText = { viewModel.isTextSelectable = it },
         onKeepScreenActive = { viewModel.screenAwake = it },

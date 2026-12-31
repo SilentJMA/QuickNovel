@@ -255,6 +255,7 @@
     <string name="background_color">Couleur de fond</string>
     <string name="text_color">Couleur du texte</string>
     <string name="show_battery">Afficher la batterie</string>
+    <string name="show_reading_progress">Afficher la progression de lecture</string>
     <string name="show_time">Afficher l\'heure</string>
     <string name="scroll_type">Type de défilement</string>
     <string name="reading_mode">Mode de lecture</string>

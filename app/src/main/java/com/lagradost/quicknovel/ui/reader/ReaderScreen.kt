@@ -72,6 +72,7 @@ internal data class ReaderUi(
     val pageCount: Int,
     val showClock: Boolean,
     val showBattery: Boolean,
+    val showDivider: Boolean,
     val batteryPercent: Int?,
     val tts: ReaderTts?,
     val searchVisible: Boolean,
@@ -110,7 +111,6 @@ internal fun ReaderScreen(
     ui: ReaderUi,
     actions: ReaderActions,
     insets: ReaderInsets,
-    viewportHeightPx: Int,
     modifier: Modifier = Modifier,
 ) {
     val style = ui.style
@@ -137,7 +137,6 @@ internal fun ReaderScreen(
                     onImageTap = actions.onImageTap,
                     pageTurns = ui.pageTurns,
                     insets = insets,
-                    viewportHeightPx = viewportHeightPx,
                 )
             } else {
                 ReaderPager(
@@ -155,7 +154,6 @@ internal fun ReaderScreen(
                     onImageTap = actions.onImageTap,
                     pageTurns = ui.pageTurns,
                     insets = insets,
-                    viewportHeightPx = viewportHeightPx,
                 )
             }
 
@@ -327,10 +325,15 @@ private fun ReaderIcon(icon: Int, description: Int) {
 @Composable
 private fun ReaderActionBar(ui: ReaderUi, actions: ReaderActions) {
     Column(Modifier.fillMaxWidth()) {
-        LinearProgressIndicator(
-            progress = { progressOf(ui.pageIndex, ui.pageCount) },
-            modifier = Modifier.fillMaxWidth().height(2.dp),
-        )
+        if (ui.showDivider) {
+            LinearProgressIndicator(
+                progress = { progressOf(ui.pageIndex, ui.pageCount) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(2.dp)
+                    .testTag(ReaderTags.DIVIDER),
+            )
+        }
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically,

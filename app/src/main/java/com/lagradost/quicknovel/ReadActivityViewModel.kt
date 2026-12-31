@@ -2356,6 +2356,11 @@ class ReadActivityViewModel : ViewModel() {
         EPUB_HAS_TIME, true, Boolean::class, showTimeLive
     )
 
+    val showDividerLive: MutableLiveData<Boolean> = MutableLiveData(null)
+    var showDivider by PreferenceDelegateLiveView(
+        EPUB_SHOW_DIVIDER, true, Boolean::class, showDividerLive
+    )
+
     val paddingHorizontalLive: MutableLiveData<Int> = MutableLiveData(null)
     var paddingHorizontal by PreferenceDelegateLiveView(
         EPUB_TEXT_PADDING, DEF_HORIZONTAL_PAD, Int::class, paddingHorizontalLive

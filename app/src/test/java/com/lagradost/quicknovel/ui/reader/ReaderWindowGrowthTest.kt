@@ -4,76 +4,55 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** When a window that ends on screen still needs chapters behind it. */
+/**
+ * When the reader has run out of window. The end of the document is what decides, so a window of
+ * tall pages asks for more chapters just like a window of short ones: front matter whose pages
+ * fill several screens must not stop the reader at its last page.
+ */
 class ReaderWindowGrowthTest {
 
-    private val screen = 2400
+    private val fourPages = readerDocument(
+        PageSpan(0, 0, 300),
+        PageSpan(0, 300, 600),
+        PageSpan(1, 0, 200),
+        PageSpan(1, 200, 400),
+    )
 
     @Test
-    fun aShortWindowThatEndsOnScreen_needsMoreChapters() {
-        assertTrue(
-            contentFitsScreen(
-                lastVisible = 2,
-                lastIndex = 2,
-                contentHeightPx = 900,
-                viewportHeightPx = screen,
-            )
-        )
+    fun theLastPageOfTheWindow_endsIt() {
+        assertTrue(fourPages.endedAt(3))
     }
 
     @Test
-    fun aWindowThatFillsTheScreen_keepsItsChapters() {
-        assertFalse(
-            contentFitsScreen(
-                lastVisible = 2,
-                lastIndex = 2,
-                contentHeightPx = screen,
-                viewportHeightPx = screen,
-            )
-        )
-        assertFalse(
-            contentFitsScreen(
-                lastVisible = 2,
-                lastIndex = 2,
-                contentHeightPx = 9_000,
-                viewportHeightPx = screen,
-            )
-        )
-    }
-
-    @Test
-    fun aWindowWhoseEndIsStillBelowTheScreen_keepsItsChapters() {
-        assertFalse(
-            contentFitsScreen(
-                lastVisible = 1,
-                lastIndex = 2,
-                contentHeightPx = 900,
-                viewportHeightPx = screen,
-            )
-        )
+    fun aPageBeforeTheLastOne_doesNotEndIt() {
+        assertFalse(fourPages.endedAt(0))
+        assertFalse(fourPages.endedAt(2))
     }
 
     @Test
     fun anIndexPastTheWindow_stillCountsAsItsEnd() {
-        assertTrue(
-            contentFitsScreen(
-                lastVisible = 9,
-                lastIndex = 2,
-                contentHeightPx = 900,
-                viewportHeightPx = screen,
-            )
-        )
+        assertTrue(fourPages.endedAt(9))
+    }
+
+    @Test
+    fun aSinglePageWindow_endsOnItsOnlyPage() {
+        assertTrue(readerDocument(PageSpan(0, 0, 100)).endedAt(0))
     }
 
     @Test
     fun aDocumentWithoutPages_asksForNothing() {
-        assertFalse(
-            contentFitsScreen(
-                lastVisible = 0,
-                lastIndex = -1,
-                contentHeightPx = 0,
-                viewportHeightPx = screen,
-            )
+        assertFalse(ReaderDocument.Empty.endedAt(0))
+        assertFalse(ReaderDocument.Empty.endedAt(-1))
+    }
+
+    @Test
+    fun aWindowOfTallPages_endsOnItsLastPageToo() {
+        val tall = readerDocument(
+            PageSpan(0, 0, 4000),
+            PageSpan(1, 0, 4000),
         )
+
+        assertTrue(tall.endedAt(1))
+        assertFalse(tall.endedAt(0))
     }
 }

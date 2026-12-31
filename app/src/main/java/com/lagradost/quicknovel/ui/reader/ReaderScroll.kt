@@ -28,7 +28,6 @@ internal fun ReaderScroll(
     lockScroll: Boolean,
     pageTurns: Flow<Int>,
     insets: ReaderInsets,
-    viewportHeightPx: Int,
     modifier: Modifier = Modifier,
     onPosition: (page: ReaderPage, index: Int, count: Int) -> Unit,
     onEndReached: () -> Unit,
@@ -51,12 +50,10 @@ internal fun ReaderScroll(
     val lockScrollNow by rememberUpdatedState(lockScroll)
     val onTapNow by rememberUpdatedState(onTapText)
     val endReached by rememberUpdatedState(onEndReached)
-    val viewportHeight by rememberUpdatedState(viewportHeightPx)
     val report: (Int) -> Unit = { index ->
         currentDocument.pages.getOrNull(index)?.let { shown ->
             onPosition(shown, index, currentDocument.pages.size)
-            val lastVisible = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: index
-            if (currentDocument.needsMoreChapters(lastVisible, viewportHeight)) endReached()
+            if (!listState.canScrollForward) endReached()
         }
     }
 
@@ -86,11 +83,16 @@ internal fun ReaderScroll(
     }
 
     LaunchedEffect(listState) {
-        snapshotFlow { listState.firstVisibleItemIndex to listState.isScrollInProgress }
-            .collect { (index, scrolling) ->
-                if (scrolling) return@collect
-                report(index)
-            }
+        snapshotFlow {
+            Triple(
+                listState.firstVisibleItemIndex,
+                listState.isScrollInProgress,
+                listState.canScrollForward,
+            )
+        }.collect { (index, scrolling, _) ->
+            if (scrolling) return@collect
+            report(index)
+        }
     }
 
     Box(

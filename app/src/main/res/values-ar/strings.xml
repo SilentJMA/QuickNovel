@@ -255,6 +255,7 @@
     <string name="background_color">لون الخلفية</string>
     <string name="text_color">لون النص</string>
     <string name="show_battery">إظهار البطارية</string>
+    <string name="show_reading_progress">إظهار تقدم القراءة</string>
     <string name="show_time">إظهار الوقت</string>
     <string name="scroll_type">نوع التمرير</string>
     <string name="reading_mode">وضع القراءة</string>

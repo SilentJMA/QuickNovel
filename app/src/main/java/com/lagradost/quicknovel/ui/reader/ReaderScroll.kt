@@ -50,10 +50,11 @@ internal fun ReaderScroll(
     val lockScrollNow by rememberUpdatedState(lockScroll)
     val onTapNow by rememberUpdatedState(onTapText)
     val endReached by rememberUpdatedState(onEndReached)
-    val report: (Int) -> Unit = { index ->
+    val report: (Int, Boolean) -> Unit = { index, canScroll ->
         currentDocument.pages.getOrNull(index)?.let { shown ->
             onPosition(shown, index, currentDocument.pages.size)
-            if (!listState.canScrollForward) endReached()
+            val measured = listState.layoutInfo.visibleItemsInfo.isNotEmpty()
+            if (scrollRequestsMore(measured, canScroll)) endReached()
         }
     }
 
@@ -62,7 +63,7 @@ internal fun ReaderScroll(
         if (listState.firstVisibleItemIndex != target) {
             listState.scrollToItem(target)
         }
-        report(listState.firstVisibleItemIndex)
+        report(listState.firstVisibleItemIndex, listState.canScrollForward)
         if (place.carriesSeek(document)) onSeekApplied()
     }
 
@@ -89,9 +90,9 @@ internal fun ReaderScroll(
                 listState.isScrollInProgress,
                 listState.canScrollForward,
             )
-        }.collect { (index, scrolling, _) ->
+        }.collect { (index, scrolling, canScroll) ->
             if (scrolling) return@collect
-            report(index)
+            report(index, canScroll)
         }
     }
 

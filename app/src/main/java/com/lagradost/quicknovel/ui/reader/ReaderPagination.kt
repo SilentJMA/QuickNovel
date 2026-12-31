@@ -194,6 +194,21 @@ internal class ReaderDocument(
 /** A page as the visual lines of its chapter it holds; [endLine] is exclusive. */
 internal data class ReaderLinePage(val firstLine: Int, val endLine: Int)
 
+/**
+ * Whether a forward page turn has nowhere to go, so it must ask for the chapters behind the
+ * window instead of moving. A turn back, or any turn before the window's last page, does not.
+ */
+internal fun turnRequestsMore(delta: Int, shownPage: Int, lastIndex: Int): Boolean =
+    delta > 0 && shownPage >= lastIndex
+
+/**
+ * Whether the vertical list has nothing left to scroll, so it must ask for the chapters behind
+ * the window. A list whose layout has not been measured yet reports no scroll room for a reason
+ * that is not the end of the window, so it asks for nothing.
+ */
+internal fun scrollRequestsMore(layoutMeasured: Boolean, canScrollForward: Boolean): Boolean =
+    layoutMeasured && !canScrollForward
+
 /** Screen room the text has to stay out of, such as the display cutout, in pixels. */
 internal data class ReaderInsets(
     val left: Int = 0,

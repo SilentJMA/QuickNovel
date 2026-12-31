@@ -100,6 +100,8 @@ internal fun ReaderPager(
             val target = (pagerState.currentPage + delta).coerceIn(0, pageCount - 1)
             if (target != pagerState.currentPage) {
                 scope.launch { pagerState.animateScrollToPage(target) }
+            } else if (turnRequestsMore(delta, pagerState.currentPage, pageCount - 1)) {
+                endReached()
             }
         }
     }

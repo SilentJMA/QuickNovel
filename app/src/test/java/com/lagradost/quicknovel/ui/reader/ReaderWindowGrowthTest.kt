@@ -46,6 +46,24 @@ class ReaderWindowGrowthTest {
     }
 
     @Test
+    fun aForwardTurnOnTheLastPage_asksForMore() {
+        assertTrue(turnRequestsMore(delta = 1, shownPage = 3, lastIndex = 3))
+        assertFalse(turnRequestsMore(delta = -1, shownPage = 3, lastIndex = 3))
+        assertFalse(turnRequestsMore(delta = 1, shownPage = 1, lastIndex = 3))
+    }
+
+    @Test
+    fun aListThatCannotScrollFurther_asksForMore() {
+        assertTrue(scrollRequestsMore(layoutMeasured = true, canScrollForward = false))
+        assertFalse(scrollRequestsMore(layoutMeasured = true, canScrollForward = true))
+    }
+
+    @Test
+    fun aListThatHasNotBeenMeasured_asksForNothing() {
+        assertFalse(scrollRequestsMore(layoutMeasured = false, canScrollForward = false))
+    }
+
+    @Test
     fun aWindowOfTallPages_endsOnItsLastPageToo() {
         val tall = readerDocument(
             PageSpan(0, 0, 4000),

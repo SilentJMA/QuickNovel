@@ -85,6 +85,8 @@
     <string name="search_downloads">Rechercher dans les téléchargements…</string>
     <string name="search_chapters_hint">Rechercher des chapitres…</string>
     <string name="search_providers">Rechercher des sources</string>
+    <string name="machine_translated_short">MTL</string>
+    <string name="machine_translated">Traduit automatiquement</string>
     <string name="change_providers_descript">Changer de source</string>
     <string name="poster_open_source_descript">Ouvrir la source</string>
     <string name="back_to_search">Retour à la recherche</string>

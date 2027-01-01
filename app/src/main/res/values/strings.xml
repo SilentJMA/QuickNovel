@@ -52,6 +52,8 @@
     <string name="poster_descript">Poster</string>
     <string name="sort_downloads_descript">Sort Downloads</string>
     <string name="search_providers">Search Providers</string>
+    <string name="machine_translated_short">MTL</string>
+    <string name="machine_translated">Machine translated</string>
     <string name="search">Search</string>
     <string name="selected_format" formatted="true">Selected %d</string>
     <string name="general">General</string>

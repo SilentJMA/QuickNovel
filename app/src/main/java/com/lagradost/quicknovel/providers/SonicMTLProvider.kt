@@ -6,6 +6,7 @@ import org.jsoup.nodes.Element
 object SonicMTLProvider : MainAPI() {
     override val name = "SonicMTL"
     override val mainUrl = "https://www.sonicmtl.com"
+    override val isMachineTranslated = true
     override val hasMainPage = true
     override val iconId = R.drawable.icon_sonicmtl
     override val iconBackgroundId = R.color.colorPrimaryWhite

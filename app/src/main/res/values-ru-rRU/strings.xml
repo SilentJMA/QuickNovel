@@ -177,6 +177,8 @@
 Вся история будет потеряна.</string>
     <string name="remove_history">Удалить историю</string>
     <string name="search_providers">Поисковые провайдеры</string>
+    <string name="machine_translated_short">MTL</string>
+    <string name="machine_translated">Машинный перевод</string>
     <string name="no_more_chapters">Больше нет глав</string>
     <string name="paused">Приостановлено</string>
     <string name="stopped">Остановлено</string>

@@ -85,6 +85,8 @@
     <string name="search_downloads">ابحث في التنزيلات…</string>
     <string name="search_chapters_hint">ابحث في الفصول…</string>
     <string name="search_providers">البحث في المصادر</string>
+    <string name="machine_translated_short">MTL</string>
+    <string name="machine_translated">مترجم آليًا</string>
     <string name="change_providers_descript">تغيير المصدر</string>
     <string name="poster_open_source_descript">فتح المصدر</string>
     <string name="back_to_search">العودة إلى البحث</string>

@@ -22,6 +22,8 @@ abstract class MainAPI {
 
     open val lang = "en" // ISO_639_1 check SubtitleHelper
 
+    open val isMachineTranslated = false
+
     open val usesCloudFlareKiller = false
     val app get() = if (!usesCloudFlareKiller) MainActivity.app else MainActivity.appWithInterceptor
 

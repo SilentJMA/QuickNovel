@@ -19,6 +19,7 @@ import org.jsoup.nodes.Document
 object LnMTLProvider : MainAPI() {
     override val name = "LnMTL"
     override val mainUrl = "https://lnmtl.com"
+    override val isMachineTranslated = true
     override val hasMainPage = true
     override val iconId = R.drawable.icon_lnmtl
     override val iconBackgroundId = R.color.white

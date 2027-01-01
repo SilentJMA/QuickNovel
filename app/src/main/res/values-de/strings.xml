@@ -85,6 +85,8 @@
     <string name="search_downloads">Downloads durchsuchen…</string>
     <string name="search_chapters_hint">Kapitel suchen…</string>
     <string name="search_providers">Quellen suchen</string>
+    <string name="machine_translated_short">MTL</string>
+    <string name="machine_translated">Maschinell übersetzt</string>
     <string name="change_providers_descript">Quelle wechseln</string>
     <string name="poster_open_source_descript">Quelle öffnen</string>
     <string name="back_to_search">Zurück zur Suche</string>

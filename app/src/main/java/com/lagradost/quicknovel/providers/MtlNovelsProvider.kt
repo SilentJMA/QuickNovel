@@ -14,6 +14,7 @@ import com.lagradost.quicknovel.newStreamResponse
 object MtlNovelProvider : MainAPI() {
     override val name = "MtlNovel"
     override val mainUrl = "https://mtlnovel.me"
+    override val isMachineTranslated = true
     override val hasMainPage = true
 
     override val iconId = R.drawable.icon_mtlnovel

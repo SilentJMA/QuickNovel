@@ -21,6 +21,7 @@ object GeneralSettingsScreen : SearchableSettings {
     @Composable
     override fun getPreferences(): List<Preference> {
         val settings = rememberAppSettings()
+        val machineTranslatedTag = stringResource(R.string.machine_translated_short)
 
         return persistentListOf(
             Preference.PreferenceGroup(
@@ -65,8 +66,14 @@ object GeneralSettingsScreen : SearchableSettings {
                         icon = painterResource(R.drawable.extension_24px),
                         title = stringResource(R.string.search_providers),
                         preference = settings.provider.searchProvidersList,
-                        entries = apis.associate { it.name to "${SubtitleHelper.getFlagFromIso(it.lang) ?: "🌐"} ${it.name}" }
-                            .toPersistentMap(),
+                        entries = apis.associate { api ->
+                            val label = "${SubtitleHelper.getFlagFromIso(api.lang) ?: "🌐"} ${api.name}"
+                            api.name to if (api.isMachineTranslated) {
+                                "$label · $machineTranslatedTag"
+                            } else {
+                                label
+                            }
+                        }.toPersistentMap(),
                         subtitleProvider = { v, _ ->
                             stringResource(R.string.active_providers, v.size)
                         }),

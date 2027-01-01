@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -50,6 +51,8 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -285,14 +288,16 @@ fun ShowDialog(
 ) {
     if (!isDialogShown) return
 
-    val entries = remember(filterLanguages) {
+    val machineTranslatedTag = stringResource(R.string.machine_translated_short)
+    val entries = remember(filterLanguages, machineTranslatedTag) {
         apis.filter { api -> filterLanguages.contains(api.lang) }.associate {
-            it.name to
-                    if (filterLanguages.size > 1) {
-                        "${SubtitleHelper.getFlagFromIso(it.lang) ?: "🌐"} ${it.name}"
-                    } else {
-                        it.name
-                    }
+            val label =
+                if (filterLanguages.size > 1) {
+                    "${SubtitleHelper.getFlagFromIso(it.lang) ?: "🌐"} ${it.name}"
+                } else {
+                    it.name
+                }
+            it.name to if (it.isMachineTranslated) "$label · $machineTranslatedTag" else label
         }.toPersistentMap()
     }
 
@@ -364,6 +369,21 @@ fun SearchActionRow(
 }
 
 @Composable
+private fun MachineTranslationBadge(label: String, modifier: Modifier = Modifier) {
+    val description = stringResource(R.string.machine_translated)
+    Text(
+        text = label,
+        modifier = modifier
+            .clearAndSetSemantics { contentDescription = description }
+            .rounded()
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .padding(horizontal = MaterialTheme.padding.extraSmall, vertical = 2.dp),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.labelSmall,
+    )
+}
+
+@Composable
 fun MainAPIRow(
     api: MainAPI,
     action: (HomeAction) -> Unit,
@@ -409,6 +429,12 @@ fun MainAPIRow(
                 overflow = TextOverflow.Ellipsis
             )
         }
+        if (api.isMachineTranslated) {
+            MachineTranslationBadge(
+                label = stringResource(R.string.machine_translated),
+                modifier = Modifier.padding(start = MaterialTheme.padding.small)
+            )
+        }
     }
 }
 
@@ -423,7 +449,7 @@ fun MainAPIItem(
         verticalArrangement = Arrangement.Center,
         modifier = modifier
             .fillMaxWidth()
-            .height(100.dp)
+            .heightIn(min = 100.dp)
             .rounded()
             .background(MaterialTheme.colorScheme.surfaceContainer)
             .combinedClickable(
@@ -440,12 +466,24 @@ fun MainAPIItem(
                 .rounded()
                 .background(colorResource(api.iconBackgroundId))
         )
-        Text(
-            text = api.name,
-            color = MaterialTheme.colorScheme.onBackground,
-            style = MaterialTheme.typography.bodyMedium,
-            textAlign = TextAlign.Center
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
+            Text(
+                text = api.name,
+                color = MaterialTheme.colorScheme.onBackground,
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.weight(1f, fill = false)
+            )
+            if (api.isMachineTranslated) {
+                MachineTranslationBadge(
+                    label = stringResource(R.string.machine_translated_short),
+                    modifier = Modifier.padding(start = MaterialTheme.padding.extraSmall)
+                )
+            }
+        }
     }
 }
 

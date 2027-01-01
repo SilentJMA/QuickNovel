@@ -155,6 +155,8 @@
     <string name="remove_all_history">Emin misiniz?\nTüm geçmiş kaybolacak.</string>
     <string name="remove_history">Geçmişi Kaldır</string>
     <string name="search_providers">Sağlayıcıları Ara</string>
+    <string name="machine_translated_short">MTL</string>
+    <string name="machine_translated">Makine çevirisi</string>
     <string name="no_more_chapters">Başka bölüm yok</string>
     <string name="paused">Duraklatıldı</string>
     <string name="stopped">Durduruldu</string>
